@@ -27,6 +27,14 @@ NumberProblem? checkCardNumber(String raw) {
   return sum % 10 == 0 ? null : NumberProblem.failsCheck;
 }
 
+/// A card's clear number and PIN, for the encrypted backup only. Never log or show these.
+class CardSecretPlain {
+  const CardSecretPlain(this.cardId, this.number, this.pin);
+  final int cardId;
+  final String? number;
+  final String? pin;
+}
+
 /// Full card numbers, encrypted field by field (AES-256-GCM) inside vault.db, on top of the
 /// database's own encryption. Works only while the vault is open. No CVV, ever.
 class CardSecretStore {
@@ -157,5 +165,27 @@ class CardSecretStore {
     await (db.delete(
       db.cardSecrets,
     )..where((t) => t.id.equals('$cardId'))).go();
+  }
+
+  /// Every saved number and PIN, decrypted, for the backup file. Skips any that fail to open.
+  Future<List<CardSecretPlain>> all() async {
+    final db = _session.db;
+    final out = <CardSecretPlain>[];
+    for (final row in await db.select(db.cardSecrets).get()) {
+      final cardId = int.tryParse(row.id);
+      if (cardId == null) continue;
+      final number = await _open(row.id, 'number', row.numberCipher);
+      final pin = await _open(row.id, 'pin', row.pinCipher);
+      if (number != null || pin != null) {
+        out.add(CardSecretPlain(cardId, number, pin));
+      }
+    }
+    return out;
+  }
+
+  /// Removes every saved number and PIN. Used when a restore replaces all cards.
+  Future<void> deleteAll() async {
+    final db = _session.db;
+    await db.delete(db.cardSecrets).go();
   }
 }
