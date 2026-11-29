@@ -86,6 +86,8 @@ class _BillSetupScreenState extends ConsumerState<BillSetupScreen> {
       setState(() => _error = 'Could not save the reminder');
       return;
     }
+    await rescheduleBillReminders(ref, askPermission: true);
+    if (!mounted) return;
     Navigator.of(context).pop();
   }
 

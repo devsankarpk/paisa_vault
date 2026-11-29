@@ -113,6 +113,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       });
       return;
     }
+    await rescheduleBillReminders(ref);
     if (!mounted) return;
     final nav = Navigator.of(context);
     nav.pop();

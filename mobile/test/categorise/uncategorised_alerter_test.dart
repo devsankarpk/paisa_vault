@@ -19,6 +19,15 @@ class _Rec implements AlertNotifier {
     required String title,
     required String body,
   }) async => shown.add((title, body));
+  @override
+  Future<void> schedule({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+  }) async {}
+  @override
+  Future<void> cancel(int id) async {}
 }
 
 void main() {
