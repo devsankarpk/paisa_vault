@@ -32,7 +32,8 @@ class HiddenScreen extends ConsumerStatefulWidget {
 class _HiddenScreenState extends ConsumerState<HiddenScreen>
     with WidgetsBindingObserver {
   List<HiddenTransaction>? _items;
-  bool _true = false;
+  int _tab = 0; // 0 hidden, 1 true budget, 2 activity
+  List<VaultAuditEntry> _audit = const [];
   VaultSession? _session;
 
   @override
@@ -60,7 +61,13 @@ class _HiddenScreenState extends ConsumerState<HiddenScreen>
     _session = await ref.read(vaultSessionProvider.future);
     final service = await ref.read(hideServiceProvider.future);
     final items = await service.list();
-    if (mounted) setState(() => _items = items);
+    final audit = await _session!.openings();
+    if (mounted) {
+      setState(() {
+        _items = items;
+        _audit = audit;
+      });
+    }
   }
 
   Future<void> _open(HiddenTransaction h) async {
@@ -89,20 +96,63 @@ class _HiddenScreenState extends ConsumerState<HiddenScreen>
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: SegmentedButton<bool>(
+                    child: SegmentedButton<int>(
                       segments: const [
-                        ButtonSegment(value: false, label: Text('Hidden')),
-                        ButtonSegment(value: true, label: Text('True budget')),
+                        ButtonSegment(value: 0, label: Text('Hidden')),
+                        ButtonSegment(value: 1, label: Text('True budget')),
+                        ButtonSegment(value: 2, label: Text('Activity')),
                       ],
-                      selected: {_true},
-                      onSelectionChanged: (v) =>
-                          setState(() => _true = v.first),
+                      selected: {_tab},
+                      onSelectionChanged: (v) => setState(() => _tab = v.first),
                     ),
                   ),
-                  Expanded(child: _true ? _TrueBudget(items) : _list(items)),
+                  Expanded(
+                    child: switch (_tab) {
+                      1 => _TrueBudget(items),
+                      2 => _activity(),
+                      _ => _list(items),
+                    },
+                  ),
                 ],
               ),
       ),
+    );
+  }
+
+  /// Every time the vault was opened, newest first.
+  Widget _activity() {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text(
+          'Each time the private vault was opened. If you see an opening you do not recognise, change your PIN.',
+          style: TextStyle(color: PvColors.muted, height: 1.4),
+        ),
+        const SizedBox(height: 12),
+        for (final a in _audit)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${formatDate(a.openedAt)}  ${two(a.openedAt.hour)}:${two(a.openedAt.minute)}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  a.method == 'biometric' ? 'Face ID / fingerprint' : 'PIN',
+                  style: const TextStyle(color: PvColors.muted),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
