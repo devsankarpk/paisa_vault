@@ -22,6 +22,9 @@ class HiddenTransactions extends Table {
   TextColumn get reference => text().nullable()();
   TextColumn get note => text().nullable()();
   TextColumn get fingerprint => text()();
+
+  /// Hash of the saved SMS (not its text), so unhiding can stop treating a repeat as hidden.
+  TextColumn get smsHash => text().nullable()();
   DateTimeColumn get occurredAt => dateTime()();
   DateTimeColumn get createdAt => dateTime()();
 }
@@ -67,5 +70,15 @@ class VaultDatabase extends _$VaultDatabase {
       VaultDatabase(openEncrypted(file, key));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(hiddenTransactions, hiddenTransactions.smsHash);
+      }
+    },
+  );
 }

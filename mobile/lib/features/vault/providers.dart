@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/providers.dart';
 import '../lock/lock_controller.dart';
 import 'card_secret_store.dart';
+import 'hidden_guard.dart';
 import 'hide_service.dart';
 import 'vault_key_service.dart';
 import 'vault_session.dart';
@@ -36,10 +37,19 @@ final cardSecretStoreProvider = FutureProvider<CardSecretStore>((ref) async {
   );
 });
 
+final hiddenGuardProvider = FutureProvider<HiddenGuard>((ref) async {
+  return HiddenGuard(
+    await ref.watch(appDatabaseProvider.future),
+    ref.watch(secretStoreProvider),
+    ref.watch(clockProvider),
+  );
+});
+
 final hideServiceProvider = FutureProvider<HideService>((ref) async {
   return HideService(
     await ref.watch(appDatabaseProvider.future),
     await ref.watch(vaultSessionProvider.future),
     ref.watch(clockProvider),
+    await ref.watch(hiddenGuardProvider.future),
   );
 });

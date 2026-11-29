@@ -8,6 +8,7 @@ import '../budgets/providers.dart';
 import '../categories/providers.dart';
 import '../transactions/format.dart';
 import '../transactions/providers.dart';
+import '../vault/hide_action.dart';
 
 /// Transactions that still have no category. Always on top of the list screen as a banner.
 final uncategorisedProvider = StreamProvider<List<Transaction>>((ref) async* {
@@ -121,6 +122,13 @@ class _AskCardState extends ConsumerState<AskCard> {
               value: _always,
               onChanged: (v) => setState(() => _always = v),
             ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => hideTransaction(context, ref, t.id),
+              child: const Text('Hide this transaction'),
+            ),
+          ),
         ],
       ),
     );

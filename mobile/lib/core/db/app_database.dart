@@ -58,6 +58,7 @@ Future<void> seedCategories(AppDatabase db) async {
     BudgetAlertLog,
     PipelineLog,
     HiddenHash,
+    HiddenQueue,
     Cards,
     CardBillSettings,
   ],
@@ -73,7 +74,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -101,6 +102,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 6) {
         await m.createTable(cards);
         await m.createTable(cardBillSettings);
+      }
+      if (from < 7) {
+        await m.createTable(hiddenQueue);
       }
     },
     beforeOpen: (details) async {

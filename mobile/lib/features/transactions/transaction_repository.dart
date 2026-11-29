@@ -8,6 +8,7 @@ import '../../core/db/app_database.dart';
 import '../categorise/merchant_key.dart';
 import '../search/transaction_filter.dart';
 import '../pipeline/extraction_pipeline.dart';
+import '../vault/hidden_guard.dart';
 import '../pipeline/rule_extractor.dart';
 
 /// The default category list (decision D4). Becomes user-editable in Phase 1B.
@@ -47,9 +48,11 @@ const bankNames = {
 };
 
 class TransactionRepository {
-  TransactionRepository(this._db, this._clock);
+  TransactionRepository(this._db, this._clock, {HiddenGuard? hiddenGuard})
+    : _guard = hiddenGuard;
   final AppDatabase _db;
   final Clock _clock;
+  final HiddenGuard? _guard;
 
   /// Stores a transaction and links it to its account (bank + last 4).
   ///
@@ -63,6 +66,9 @@ class TransactionRepository {
   }) async {
     final when = t.date ?? receivedAt;
     final fingerprint = fingerprintOf(t, when);
+    if (await _queueIfHiddenRepeat(t, when, fingerprint, rawMessageId)) {
+      return null;
+    }
     if (t.reference != null && t.bank != null && t.last4 != null) {
       final same =
           await (_db.select(_db.transactions)
@@ -97,6 +103,56 @@ class TransactionRepository {
             createdAt: _clock.now(),
           ),
         );
+  }
+
+  /// A repeat of a hidden transaction is not shown. Its fields go, encrypted, into a queue
+  /// that moves into the vault on the next unlock, and its saved SMS text is blanked.
+  Future<bool> _queueIfHiddenRepeat(
+    ExtractedTransaction t,
+    DateTime when,
+    String fingerprint,
+    int rawMessageId,
+  ) async {
+    final guard = _guard;
+    if (guard == null) return false;
+    final raw = await (_db.select(
+      _db.rawMessages,
+    )..where((m) => m.id.equals(rawMessageId))).getSingleOrNull();
+    final hasRef = t.reference != null && t.bank != null && t.last4 != null;
+    if (!await guard.isRepeat(
+      fingerprint: fingerprint,
+      hasReference: hasRef,
+      smsHash: raw?.contentHash,
+    )) {
+      return false;
+    }
+    await guard.enqueue(
+      QueuedHidden(
+        amountPaise: t.amountPaise,
+        direction: t.direction,
+        channel: t.channel,
+        merchant: t.merchant,
+        categoryName: await categorise(t.merchant, t.direction, t.category),
+        bankCode: t.bank,
+        last4: t.last4,
+        accountKind: t.accountKind.name,
+        reference: t.reference,
+        fingerprint: fingerprint,
+        occurredAt: when,
+        smsHash: raw?.contentHash,
+      ),
+    );
+    if (raw != null) {
+      await (_db.update(
+        _db.rawMessages,
+      )..where((m) => m.id.equals(raw.id))).write(
+        RawMessagesCompanion(
+          body: const Value(''),
+          status: Value(RawMessageStatus.processed),
+        ),
+      );
+    }
+    return true;
   }
 
   /// Text made comparable: lower case, letters and digits only. The same SMS saved by the

@@ -4933,6 +4933,257 @@ class HiddenHashCompanion extends UpdateCompanion<HiddenHashData> {
   }
 }
 
+class $HiddenQueueTable extends HiddenQueue
+    with TableInfo<$HiddenQueueTable, HiddenQueueData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HiddenQueueTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, payload, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hidden_queue';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HiddenQueueData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HiddenQueueData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HiddenQueueData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $HiddenQueueTable createAlias(String alias) {
+    return $HiddenQueueTable(attachedDatabase, alias);
+  }
+}
+
+class HiddenQueueData extends DataClass implements Insertable<HiddenQueueData> {
+  final int id;
+  final String payload;
+  final DateTime createdAt;
+  const HiddenQueueData({
+    required this.id,
+    required this.payload,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['payload'] = Variable<String>(payload);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  HiddenQueueCompanion toCompanion(bool nullToAbsent) {
+    return HiddenQueueCompanion(
+      id: Value(id),
+      payload: Value(payload),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory HiddenQueueData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HiddenQueueData(
+      id: serializer.fromJson<int>(json['id']),
+      payload: serializer.fromJson<String>(json['payload']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'payload': serializer.toJson<String>(payload),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  HiddenQueueData copyWith({int? id, String? payload, DateTime? createdAt}) =>
+      HiddenQueueData(
+        id: id ?? this.id,
+        payload: payload ?? this.payload,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  HiddenQueueData copyWithCompanion(HiddenQueueCompanion data) {
+    return HiddenQueueData(
+      id: data.id.present ? data.id.value : this.id,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HiddenQueueData(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, payload, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HiddenQueueData &&
+          other.id == this.id &&
+          other.payload == this.payload &&
+          other.createdAt == this.createdAt);
+}
+
+class HiddenQueueCompanion extends UpdateCompanion<HiddenQueueData> {
+  final Value<int> id;
+  final Value<String> payload;
+  final Value<DateTime> createdAt;
+  const HiddenQueueCompanion({
+    this.id = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  HiddenQueueCompanion.insert({
+    this.id = const Value.absent(),
+    required String payload,
+    required DateTime createdAt,
+  }) : payload = Value(payload),
+       createdAt = Value(createdAt);
+  static Insertable<HiddenQueueData> custom({
+    Expression<int>? id,
+    Expression<String>? payload,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (payload != null) 'payload': payload,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  HiddenQueueCompanion copyWith({
+    Value<int>? id,
+    Value<String>? payload,
+    Value<DateTime>? createdAt,
+  }) {
+    return HiddenQueueCompanion(
+      id: id ?? this.id,
+      payload: payload ?? this.payload,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HiddenQueueCompanion(')
+          ..write('id: $id, ')
+          ..write('payload: $payload, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CardsTable extends Cards with TableInfo<$CardsTable, PvCard> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -5999,6 +6250,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BudgetAlertLogTable budgetAlertLog = $BudgetAlertLogTable(this);
   late final $PipelineLogTable pipelineLog = $PipelineLogTable(this);
   late final $HiddenHashTable hiddenHash = $HiddenHashTable(this);
+  late final $HiddenQueueTable hiddenQueue = $HiddenQueueTable(this);
   late final $CardsTable cards = $CardsTable(this);
   late final $CardBillSettingsTable cardBillSettings = $CardBillSettingsTable(
     this,
@@ -6047,6 +6299,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     budgetAlertLog,
     pipelineLog,
     hiddenHash,
+    hiddenQueue,
     cards,
     cardBillSettings,
     rawMessagesHash,
@@ -9433,6 +9686,171 @@ typedef $$HiddenHashTableProcessedTableManager =
       HiddenHashData,
       PrefetchHooks Function()
     >;
+typedef $$HiddenQueueTableCreateCompanionBuilder =
+    HiddenQueueCompanion Function({
+      Value<int> id,
+      required String payload,
+      required DateTime createdAt,
+    });
+typedef $$HiddenQueueTableUpdateCompanionBuilder =
+    HiddenQueueCompanion Function({
+      Value<int> id,
+      Value<String> payload,
+      Value<DateTime> createdAt,
+    });
+
+class $$HiddenQueueTableFilterComposer
+    extends Composer<_$AppDatabase, $HiddenQueueTable> {
+  $$HiddenQueueTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HiddenQueueTableOrderingComposer
+    extends Composer<_$AppDatabase, $HiddenQueueTable> {
+  $$HiddenQueueTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HiddenQueueTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HiddenQueueTable> {
+  $$HiddenQueueTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$HiddenQueueTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HiddenQueueTable,
+          HiddenQueueData,
+          $$HiddenQueueTableFilterComposer,
+          $$HiddenQueueTableOrderingComposer,
+          $$HiddenQueueTableAnnotationComposer,
+          $$HiddenQueueTableCreateCompanionBuilder,
+          $$HiddenQueueTableUpdateCompanionBuilder,
+          (
+            HiddenQueueData,
+            BaseReferences<_$AppDatabase, $HiddenQueueTable, HiddenQueueData>,
+          ),
+          HiddenQueueData,
+          PrefetchHooks Function()
+        > {
+  $$HiddenQueueTableTableManager(_$AppDatabase db, $HiddenQueueTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HiddenQueueTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HiddenQueueTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HiddenQueueTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => HiddenQueueCompanion(
+                id: id,
+                payload: payload,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String payload,
+                required DateTime createdAt,
+              }) => HiddenQueueCompanion.insert(
+                id: id,
+                payload: payload,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HiddenQueueTable, HiddenQueueData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HiddenQueueTable,
+                    HiddenQueueData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HiddenQueueTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HiddenQueueTable,
+      HiddenQueueData,
+      $$HiddenQueueTableFilterComposer,
+      $$HiddenQueueTableOrderingComposer,
+      $$HiddenQueueTableAnnotationComposer,
+      $$HiddenQueueTableCreateCompanionBuilder,
+      $$HiddenQueueTableUpdateCompanionBuilder,
+      (
+        HiddenQueueData,
+        BaseReferences<_$AppDatabase, $HiddenQueueTable, HiddenQueueData>,
+      ),
+      HiddenQueueData,
+      PrefetchHooks Function()
+    >;
 typedef $$CardsTableCreateCompanionBuilder = CardsCompanion Function({
   Value<int> id,
   required int bankId,
@@ -10397,6 +10815,8 @@ class $AppDatabaseManager {
       $$PipelineLogTableTableManager(_db, _db.pipelineLog);
   $$HiddenHashTableTableManager get hiddenHash =>
       $$HiddenHashTableTableManager(_db, _db.hiddenHash);
+  $$HiddenQueueTableTableManager get hiddenQueue =>
+      $$HiddenQueueTableTableManager(_db, _db.hiddenQueue);
   $$CardsTableTableManager get cards =>
       $$CardsTableTableManager(_db, _db.cards);
   $$CardBillSettingsTableTableManager get cardBillSettings =>

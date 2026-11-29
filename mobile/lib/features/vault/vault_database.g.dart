@@ -149,6 +149,17 @@ class $HiddenTransactionsTable extends HiddenTransactions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _smsHashMeta = const VerificationMeta(
+    'smsHash',
+  );
+  @override
+  late final GeneratedColumn<String> smsHash = GeneratedColumn<String>(
+    'sms_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _occurredAtMeta = const VerificationMeta(
     'occurredAt',
   );
@@ -186,6 +197,7 @@ class $HiddenTransactionsTable extends HiddenTransactions
     reference,
     note,
     fingerprint,
+    smsHash,
     occurredAt,
     createdAt,
   ];
@@ -286,6 +298,12 @@ class $HiddenTransactionsTable extends HiddenTransactions
     } else if (isInserting) {
       context.missing(_fingerprintMeta);
     }
+    if (data.containsKey('sms_hash')) {
+      context.handle(
+        _smsHashMeta,
+        smsHash.isAcceptableOrUnknown(data['sms_hash']!, _smsHashMeta),
+      );
+    }
     if (data.containsKey('occurred_at')) {
       context.handle(
         _occurredAtMeta,
@@ -365,6 +383,10 @@ class $HiddenTransactionsTable extends HiddenTransactions
         DriftSqlType.string,
         data['${effectivePrefix}fingerprint'],
       )!,
+      smsHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sms_hash'],
+      ),
       occurredAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}occurred_at'],
@@ -400,6 +422,9 @@ class HiddenTransaction extends DataClass
   final String? reference;
   final String? note;
   final String fingerprint;
+
+  /// Hash of the saved SMS (not its text), so unhiding can stop treating a repeat as hidden.
+  final String? smsHash;
   final DateTime occurredAt;
   final DateTime createdAt;
   const HiddenTransaction({
@@ -416,6 +441,7 @@ class HiddenTransaction extends DataClass
     this.reference,
     this.note,
     required this.fingerprint,
+    this.smsHash,
     required this.occurredAt,
     required this.createdAt,
   });
@@ -455,6 +481,9 @@ class HiddenTransaction extends DataClass
       map['note'] = Variable<String>(note);
     }
     map['fingerprint'] = Variable<String>(fingerprint);
+    if (!nullToAbsent || smsHash != null) {
+      map['sms_hash'] = Variable<String>(smsHash);
+    }
     map['occurred_at'] = Variable<DateTime>(occurredAt);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -489,6 +518,9 @@ class HiddenTransaction extends DataClass
           : Value(reference),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       fingerprint: Value(fingerprint),
+      smsHash: smsHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(smsHash),
       occurredAt: Value(occurredAt),
       createdAt: Value(createdAt),
     );
@@ -515,6 +547,7 @@ class HiddenTransaction extends DataClass
       reference: serializer.fromJson<String?>(json['reference']),
       note: serializer.fromJson<String?>(json['note']),
       fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      smsHash: serializer.fromJson<String?>(json['smsHash']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -538,6 +571,7 @@ class HiddenTransaction extends DataClass
       'reference': serializer.toJson<String?>(reference),
       'note': serializer.toJson<String?>(note),
       'fingerprint': serializer.toJson<String>(fingerprint),
+      'smsHash': serializer.toJson<String?>(smsHash),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -557,6 +591,7 @@ class HiddenTransaction extends DataClass
     Value<String?> reference = const Value.absent(),
     Value<String?> note = const Value.absent(),
     String? fingerprint,
+    Value<String?> smsHash = const Value.absent(),
     DateTime? occurredAt,
     DateTime? createdAt,
   }) => HiddenTransaction(
@@ -573,6 +608,7 @@ class HiddenTransaction extends DataClass
     reference: reference.present ? reference.value : this.reference,
     note: note.present ? note.value : this.note,
     fingerprint: fingerprint ?? this.fingerprint,
+    smsHash: smsHash.present ? smsHash.value : this.smsHash,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -599,6 +635,7 @@ class HiddenTransaction extends DataClass
       fingerprint: data.fingerprint.present
           ? data.fingerprint.value
           : this.fingerprint,
+      smsHash: data.smsHash.present ? data.smsHash.value : this.smsHash,
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
           : this.occurredAt,
@@ -622,6 +659,7 @@ class HiddenTransaction extends DataClass
           ..write('reference: $reference, ')
           ..write('note: $note, ')
           ..write('fingerprint: $fingerprint, ')
+          ..write('smsHash: $smsHash, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -643,6 +681,7 @@ class HiddenTransaction extends DataClass
     reference,
     note,
     fingerprint,
+    smsHash,
     occurredAt,
     createdAt,
   );
@@ -663,6 +702,7 @@ class HiddenTransaction extends DataClass
           other.reference == this.reference &&
           other.note == this.note &&
           other.fingerprint == this.fingerprint &&
+          other.smsHash == this.smsHash &&
           other.occurredAt == this.occurredAt &&
           other.createdAt == this.createdAt);
 }
@@ -681,6 +721,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
   final Value<String?> reference;
   final Value<String?> note;
   final Value<String> fingerprint;
+  final Value<String?> smsHash;
   final Value<DateTime> occurredAt;
   final Value<DateTime> createdAt;
   const HiddenTransactionsCompanion({
@@ -697,6 +738,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
     this.reference = const Value.absent(),
     this.note = const Value.absent(),
     this.fingerprint = const Value.absent(),
+    this.smsHash = const Value.absent(),
     this.occurredAt = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -714,6 +756,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
     this.reference = const Value.absent(),
     this.note = const Value.absent(),
     required String fingerprint,
+    this.smsHash = const Value.absent(),
     required DateTime occurredAt,
     required DateTime createdAt,
   }) : amountPaise = Value(amountPaise),
@@ -735,6 +778,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
     Expression<String>? reference,
     Expression<String>? note,
     Expression<String>? fingerprint,
+    Expression<String>? smsHash,
     Expression<DateTime>? occurredAt,
     Expression<DateTime>? createdAt,
   }) {
@@ -752,6 +796,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
       if (reference != null) 'reference': reference,
       if (note != null) 'note': note,
       if (fingerprint != null) 'fingerprint': fingerprint,
+      if (smsHash != null) 'sms_hash': smsHash,
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -771,6 +816,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
     Value<String?>? reference,
     Value<String?>? note,
     Value<String>? fingerprint,
+    Value<String?>? smsHash,
     Value<DateTime>? occurredAt,
     Value<DateTime>? createdAt,
   }) {
@@ -788,6 +834,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
       reference: reference ?? this.reference,
       note: note ?? this.note,
       fingerprint: fingerprint ?? this.fingerprint,
+      smsHash: smsHash ?? this.smsHash,
       occurredAt: occurredAt ?? this.occurredAt,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -837,6 +884,9 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
     if (fingerprint.present) {
       map['fingerprint'] = Variable<String>(fingerprint.value);
     }
+    if (smsHash.present) {
+      map['sms_hash'] = Variable<String>(smsHash.value);
+    }
     if (occurredAt.present) {
       map['occurred_at'] = Variable<DateTime>(occurredAt.value);
     }
@@ -862,6 +912,7 @@ class HiddenTransactionsCompanion extends UpdateCompanion<HiddenTransaction> {
           ..write('reference: $reference, ')
           ..write('note: $note, ')
           ..write('fingerprint: $fingerprint, ')
+          ..write('smsHash: $smsHash, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -1700,6 +1751,7 @@ typedef $$HiddenTransactionsTableCreateCompanionBuilder =
       Value<String?> reference,
       Value<String?> note,
       required String fingerprint,
+      Value<String?> smsHash,
       required DateTime occurredAt,
       required DateTime createdAt,
     });
@@ -1718,6 +1770,7 @@ typedef $$HiddenTransactionsTableUpdateCompanionBuilder =
       Value<String?> reference,
       Value<String?> note,
       Value<String> fingerprint,
+      Value<String?> smsHash,
       Value<DateTime> occurredAt,
       Value<DateTime> createdAt,
     });
@@ -1794,6 +1847,11 @@ class $$HiddenTransactionsTableFilterComposer
 
   ColumnFilters<String> get fingerprint => $composableBuilder(
     column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get smsHash => $composableBuilder(
+    column: $table.smsHash,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1882,6 +1940,11 @@ class $$HiddenTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get smsHash => $composableBuilder(
+    column: $table.smsHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => ColumnOrderings(column),
@@ -1949,6 +2012,9 @@ class $$HiddenTransactionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get smsHash =>
+      $composableBuilder(column: $table.smsHash, builder: (column) => column);
+
   GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => column,
@@ -2011,6 +2077,7 @@ class $$HiddenTransactionsTableTableManager
                 Value<String?> reference = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<String> fingerprint = const Value.absent(),
+                Value<String?> smsHash = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => HiddenTransactionsCompanion(
@@ -2027,6 +2094,7 @@ class $$HiddenTransactionsTableTableManager
                 reference: reference,
                 note: note,
                 fingerprint: fingerprint,
+                smsHash: smsHash,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
               ),
@@ -2045,6 +2113,7 @@ class $$HiddenTransactionsTableTableManager
                 Value<String?> reference = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 required String fingerprint,
+                Value<String?> smsHash = const Value.absent(),
                 required DateTime occurredAt,
                 required DateTime createdAt,
               }) => HiddenTransactionsCompanion.insert(
@@ -2061,6 +2130,7 @@ class $$HiddenTransactionsTableTableManager
                 reference: reference,
                 note: note,
                 fingerprint: fingerprint,
+                smsHash: smsHash,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
               ),

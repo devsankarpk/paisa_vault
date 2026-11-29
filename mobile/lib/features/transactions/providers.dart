@@ -10,6 +10,7 @@ import '../categories/providers.dart';
 import '../model/model_diagnostics.dart';
 import '../model/model_locator.dart';
 import '../model/model_manifest.dart';
+import '../vault/providers.dart' show hiddenGuardProvider;
 import 'processing_service.dart';
 import 'transaction_repository.dart';
 
@@ -94,7 +95,11 @@ final transactionRepositoryProvider = FutureProvider<TransactionRepository>((
   ref,
 ) async {
   final db = await ref.watch(appDatabaseProvider.future);
-  return TransactionRepository(db, ref.watch(clockProvider));
+  return TransactionRepository(
+    db,
+    ref.watch(clockProvider),
+    hiddenGuard: await ref.watch(hiddenGuardProvider.future),
+  );
 });
 
 final rawMessageRepositoryProvider = FutureProvider<RawMessageRepository>((
