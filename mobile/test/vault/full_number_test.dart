@@ -97,6 +97,10 @@ void main() {
       await work();
       await work();
       expect(find.text('4111 1111 1111 1111'), findsOneWidget);
+      expect(
+        find.byType(SelectableText),
+        findsNothing,
+      ); // no copy to the clipboard
       expect(find.textContaining('Hides in 45'), findsOneWidget);
 
       // Card PIN is off by default; saving needs the warning to be accepted.

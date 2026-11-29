@@ -85,6 +85,15 @@ class VaultSession {
     }
     _db = db;
     _key = List<int>.of(key);
+    _wipe(key); // the session now holds the only copy it needs
+  }
+
+  static void _wipe(List<int> bytes) {
+    try {
+      bytes.fillRange(0, bytes.length, 0);
+    } on UnsupportedError {
+      // a read-only list cannot be overwritten; nothing more to do
+    }
   }
 
   /// The most recent openings, newest first.
@@ -117,7 +126,7 @@ class VaultSession {
     _db = null;
     final k = _key;
     _key = null;
-    if (k != null) k.fillRange(0, k.length, 0);
+    if (k != null) _wipe(k);
     await db?.close();
   }
 }

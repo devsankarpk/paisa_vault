@@ -150,7 +150,7 @@ class _FullNumberSectionState extends ConsumerState<FullNumberSection>
       const Text('Card PIN', style: TextStyle(fontWeight: FontWeight.w700)),
       const SizedBox(height: 6),
       if (_pin != null) ...[
-        SelectableText(
+        Text(
           _pin!,
           style: const TextStyle(
             fontSize: 20,
@@ -193,7 +193,7 @@ class _FullNumberSectionState extends ConsumerState<FullNumberSection>
           ),
           const SizedBox(height: 8),
           if (n != null) ...[
-            SelectableText(
+            Text(
               _spaced(n),
               style: const TextStyle(
                 fontSize: 20,
@@ -279,6 +279,9 @@ class _NumberDialogState extends ConsumerState<_NumberDialog> {
             controller: _ctl,
             keyboardType: TextInputType.number,
             autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
             decoration: InputDecoration(
               labelText: 'Card number',
               errorText: _problem,
@@ -338,6 +341,9 @@ class _CardPinDialogState extends ConsumerState<_CardPinDialog> {
         controller: _ctl,
         keyboardType: TextInputType.number,
         obscureText: true,
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
         autofocus: true,
         decoration: InputDecoration(labelText: 'Card PIN', errorText: _problem),
       ),
