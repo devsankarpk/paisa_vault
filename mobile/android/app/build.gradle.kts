@@ -41,6 +41,9 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Shrinking removed ML Kit classes in the Phase 0 camera spike (crash after a scan).
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

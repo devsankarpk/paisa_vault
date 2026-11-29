@@ -14,6 +14,7 @@ import 'features/sms/native_sms_source.dart';
 import 'features/sms/sms_runner.dart';
 import 'features/transactions/transactions_screen.dart';
 import 'services/local_notifier.dart';
+import 'services/mlkit_text_scanner.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,7 @@ void main() {
         biometricsProvider.overrideWithValue(LocalAuthBiometrics()),
         smsSourceProvider.overrideWithValue(NativeSmsSource()),
         notifierProvider.overrideWithValue(LocalNotifier()),
+        textScannerProvider.overrideWithValue(MlKitTextScanner()),
       ],
       child: const PaisaVaultApp(),
     ),
