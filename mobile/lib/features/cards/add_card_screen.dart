@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/db/app_database.dart';
+import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/ui/screen_guard.dart';
 
@@ -9,6 +14,7 @@ import '../transactions/transaction_repository.dart' show bankNames;
 import 'bill_setup_screen.dart';
 import 'card_labels.dart';
 import 'card_repository.dart';
+import 'card_scan.dart';
 import 'providers.dart';
 
 /// Add a card by typing. Camera scan and NFC come later. There is no field for the CVV, the
@@ -31,6 +37,8 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   final _expiry = TextEditingController();
   String? _error;
   bool _saving = false;
+  bool _scanning = false;
+  String? _scanNote;
 
   @override
   void initState() {
@@ -64,6 +72,55 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
     if (m == null) return null;
     final year = int.parse(m.group(2)!);
     return (int.parse(m.group(1)!), year < 100 ? 2000 + year : year);
+  }
+
+  /// Takes one photo of the front of the card, reads it on the phone and fills the last 4 digits,
+  /// expiry and network. The photo is deleted straight away and the full number is not kept.
+  Future<void> _scan() async {
+    setState(() {
+      _scanning = true;
+      _scanNote = null;
+    });
+    String note;
+    try {
+      final shot = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        maxWidth: 2400,
+      );
+      if (shot == null) {
+        if (mounted) setState(() => _scanning = false);
+        return;
+      }
+      final bytes = await shot.readAsBytes();
+      try {
+        await File(shot.path).delete();
+      } catch (_) {}
+      final lines = await ref.read(textScannerProvider).recognise(bytes);
+      final scan = readCardScan(lines);
+      if (scan == null) {
+        note = 'Could not read the card. Try again in good light, or type it.';
+      } else {
+        note = 'Read the card. Check the details below.';
+        if (mounted) {
+          setState(() {
+            _last4.text = scan.last4;
+            if (scan.expiryMonth != null) {
+              _expiry.text =
+                  '${scan.expiryMonth.toString().padLeft(2, '0')}/${scan.expiryYear! % 100}';
+            }
+            if (scan.network != null) _network = scan.network!;
+          });
+        }
+      }
+    } catch (_) {
+      note = 'The camera could not be used. You can type the details.';
+    }
+    if (mounted) {
+      setState(() {
+        _scanning = false;
+        _scanNote = note;
+      });
+    }
   }
 
   Future<void> _save() async {
@@ -142,10 +199,30 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             const Text(
-              'Enter the card details by hand. Only the last 4 digits and the expiry are kept '
-              'here. The CVV is never asked for or stored.',
+              'Scan the front of the card or type the details. Only the last 4 digits and the '
+              'expiry are kept here. The CVV is never asked for or stored.',
               style: TextStyle(color: PvColors.muted, height: 1.4),
             ),
+            const SizedBox(height: 12),
+            if (widget.editing == null) ...[
+              OutlinedButton.icon(
+                onPressed: _scanning || _saving ? null : _scan,
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(_scanning ? 'Reading…' : 'Scan card with camera'),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(top: 6),
+                child: Text(
+                  'Photo the front only, never the back. It is read on this phone and deleted at once.',
+                  style: TextStyle(color: PvColors.muted, fontSize: 12),
+                ),
+              ),
+              if (_scanNote != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(_scanNote!),
+                ),
+            ],
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _bank,

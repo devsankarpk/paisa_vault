@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/ui/screen_guard.dart';
 
 import '../transactions/format.dart';
+import '../vault/providers.dart';
+import '../vault/unlock_dialog.dart';
 import 'add_card_screen.dart';
 import 'bill_setup_screen.dart';
 import 'card_labels.dart';
@@ -23,7 +25,8 @@ class CardDetailScreen extends ConsumerWidget {
       builder: (_) => AlertDialog(
         title: const Text('Remove this card?'),
         content: const Text(
-          'The card and its bill reminders are removed. Your transactions stay.',
+          'The card, its bill reminders and any saved full number or PIN are removed. '
+          'Your transactions stay. You will be asked for your PIN to clear the saved details.',
         ),
         actions: [
           TextButton(
@@ -40,7 +43,16 @@ class CardDetailScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !context.mounted) return;
+    // The saved number and PIN live in the vault, so the owner opens it to delete them. If they
+    // cancel, the card stays and nothing is left half removed.
+    if (!await unlockVault(context, ref)) return;
+    final session = await ref.read(vaultSessionProvider.future);
+    try {
+      await (await ref.read(cardSecretStoreProvider.future)).delete(cardId);
+    } finally {
+      await session.lock();
+    }
     await (await ref.read(cardRepositoryProvider.future)).remove(cardId);
     await rescheduleBillReminders(ref);
     if (context.mounted) Navigator.of(context).pop();
