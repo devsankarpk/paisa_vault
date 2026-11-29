@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show ComparableExpr, OrderingTerm;
+
 import '../../core/clock.dart';
 import '../lock/biometrics.dart';
 import '../lock/pin_service.dart';
@@ -76,12 +78,37 @@ class VaultSession {
           .insert(
             VaultAuditCompanion.insert(openedAt: clock.now(), method: method),
           );
+      await _pruneAudit(db);
     } catch (_) {
       await db.close();
       rethrow;
     }
     _db = db;
     _key = List<int>.of(key);
+  }
+
+  /// The most recent openings, newest first.
+  Future<List<VaultAuditEntry>> openings({int limit = 50}) {
+    final d = db;
+    return (d.select(d.vaultAudit)
+          ..orderBy([(a) => OrderingTerm.desc(a.id)])
+          ..limit(limit))
+        .get();
+  }
+
+  /// How many openings are kept. Older rows are deleted.
+  static const auditKeep = 200;
+
+  Future<void> _pruneAudit(VaultDatabase db) async {
+    final newest =
+        await (db.select(db.vaultAudit)
+              ..orderBy([(a) => OrderingTerm.desc(a.id)])
+              ..limit(1, offset: auditKeep - 1))
+            .getSingleOrNull();
+    if (newest == null) return;
+    await (db.delete(
+      db.vaultAudit,
+    )..where((a) => a.id.isSmallerThanValue(newest.id))).go();
   }
 
   /// Closes the vault. Safe to call when it is already closed.

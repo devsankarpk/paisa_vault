@@ -135,6 +135,13 @@ void main() {
       await work();
       expect(find.text('Private vault'), findsOneWidget);
       expect(find.text('Secret Shop'), findsOneWidget);
+      await t.tap(find.text('Activity'));
+      await work();
+      expect(find.text('PIN'), findsWidgets);
+      expect(
+        find.textContaining('Each time the private vault was opened'),
+        findsOneWidget,
+      );
       await t.tap(find.text('True budget'));
       await work();
       expect(find.text('This month, including hidden'), findsOneWidget);
