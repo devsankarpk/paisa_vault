@@ -42,6 +42,7 @@ class CardDetailScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     await (await ref.read(cardRepositoryProvider.future)).remove(cardId);
+    await rescheduleBillReminders(ref);
     if (context.mounted) Navigator.of(context).pop();
   }
 

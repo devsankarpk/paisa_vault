@@ -3,6 +3,9 @@ import '../categorise/uncategorised_alerter.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../cards/providers.dart' show rescheduleBillReminders;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
@@ -61,6 +64,8 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
       _needsGuide = ref.read(needsShortcutGuideProvider) && !guideSeen;
     });
     if (granted || ref.read(needsShortcutGuideProvider)) await _drain();
+    // Plan credit card due-date reminders again (they only reach 3 due dates ahead).
+    if (mounted) await rescheduleBillReminders(ref);
   }
 
   Future<void> _drain() async {

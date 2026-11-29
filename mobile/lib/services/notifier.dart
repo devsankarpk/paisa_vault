@@ -9,6 +9,18 @@ abstract class AlertNotifier {
     required String title,
     required String body,
   });
+
+  /// Shows a notification at [at], even when the app is closed. [id] replaces an earlier
+  /// notification with the same id.
+  Future<void> schedule({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+  });
+
+  /// Removes a shown or scheduled notification.
+  Future<void> cancel(int id);
 }
 
 /// Does nothing. Used where no real notifier is set up (tests, unsupported platforms).
@@ -22,4 +34,15 @@ class SilentAlertNotifier implements AlertNotifier {
     required String title,
     required String body,
   }) async {}
+
+  @override
+  Future<void> schedule({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+  }) async {}
+
+  @override
+  Future<void> cancel(int id) async {}
 }
