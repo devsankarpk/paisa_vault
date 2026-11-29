@@ -8,6 +8,7 @@ import '../budgets/providers.dart';
 import '../transactions/format.dart';
 import '../transactions/providers.dart';
 import 'true_budget.dart';
+import 'hidden_detail_screen.dart';
 import 'providers.dart';
 import 'unlock_dialog.dart';
 import 'vault_database.dart';
@@ -62,30 +63,11 @@ class _HiddenScreenState extends ConsumerState<HiddenScreen>
     if (mounted) setState(() => _items = items);
   }
 
-  Future<void> _unhide(HiddenTransaction h) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Show in the normal list?'),
-        content: const Text(
-          'It will appear in your lists, totals, budgets and search again.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Unhide'),
-          ),
-        ],
-      ),
+  Future<void> _open(HiddenTransaction h) async {
+    final unhid = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => HiddenDetailScreen(item: h)),
     );
-    if (ok != true) return;
-    final service = await ref.read(hideServiceProvider.future);
-    await service.unhide(h.id);
-    await _load();
+    if (unhid == true) await _load();
   }
 
   @override
@@ -157,7 +139,7 @@ class _HiddenScreenState extends ConsumerState<HiddenScreen>
                         signedAmount(h.amountPaise, h.direction),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      onTap: () => _unhide(h),
+                      onTap: () => _open(h),
                     ),
                   ),
                 ),

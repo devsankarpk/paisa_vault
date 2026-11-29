@@ -143,7 +143,16 @@ void main() {
       await work();
       await t.tap(find.text('Secret Shop'));
       await work();
+      // The detail screen shows what the vault kept, then Unhide asks again.
+      expect(find.text('Hidden transaction'), findsOneWidget);
+      expect(find.text('Hidden on'), findsOneWidget);
+      expect(
+        find.textContaining('original message text is not kept'),
+        findsOneWidget,
+      );
       await t.tap(find.text('Unhide'));
+      await work();
+      await t.tap(find.text('Unhide').last);
       await work();
       expect(find.textContaining('Nothing hidden'), findsOneWidget);
       expect(
@@ -151,6 +160,7 @@ void main() {
         hasLength(1),
       );
 
+      await t.pump(const Duration(seconds: 1));
       await t.tap(find.byTooltip('Back'));
       await work();
       await t.pump(const Duration(seconds: 1));
