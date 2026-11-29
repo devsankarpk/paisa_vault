@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/backup_exclusion.dart';
 import 'core/crash_log.dart';
 import 'core/providers.dart';
 import 'core/secret_store.dart';
@@ -17,6 +18,7 @@ import 'services/local_notifier.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   CrashLog().install();
+  excludeAppFilesFromBackup();
   runApp(
     ProviderScope(
       overrides: [

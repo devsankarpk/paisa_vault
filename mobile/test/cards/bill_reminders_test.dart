@@ -202,6 +202,17 @@ void main() {
       },
     );
 
+    test(
+      'cancelAll removes every scheduled reminder (Erase everything)',
+      () async {
+        await credit('6464');
+        await service.reschedule();
+        expect(notifier.scheduled, isNotEmpty);
+        await service.cancelAll();
+        expect(notifier.scheduled, isEmpty);
+      },
+    );
+
     test('changing the reminder days changes what is scheduled', () async {
       final id = await credit('6464');
       await service.reschedule();

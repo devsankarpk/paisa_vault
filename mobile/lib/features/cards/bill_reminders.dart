@@ -65,6 +65,16 @@ class BillReminderService {
   static const _idsKey = 'bill_reminder_ids';
   static const _baseId = 100000;
 
+  /// Cancels every scheduled reminder (used by Erase everything).
+  Future<void> cancelAll() async {
+    final old = (await (_db.select(
+      _db.settings,
+    )..where((s) => s.key.equals(_idsKey))).getSingleOrNull())?.value;
+    for (final id in (old ?? '').split(',').where((s) => s.isNotEmpty)) {
+      await _notifier.cancel(int.parse(id));
+    }
+  }
+
   /// Replaces everything scheduled before with a fresh plan. Returns how many reminders are set.
   Future<int> reschedule() async {
     final old = (await (_db.select(

@@ -15,6 +15,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultSms") {
       SmsChannel.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultFiles") {
+      FileGuard.register(messenger: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultScreen") {
       ScreenGuard.register(messenger: registrar.messenger())
     }
@@ -32,7 +35,7 @@ final class ScreenGuard {
     channel.setMethodCallHandler { call, result in
       if call.method == "setProtected" {
         protected = (call.arguments as? Bool) ?? false
-        if !protected { hide() }
+        if !protected { hide() } else if UIScreen.main.isCaptured { show() }
         result(nil)
       } else {
         result(FlutterMethodNotImplemented)
@@ -43,7 +46,12 @@ final class ScreenGuard {
       if protected { show() }
     }
     nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-      hide()
+      if !(protected && UIScreen.main.isCaptured) { hide() }
+    }
+    // A screen recording or mirroring started while a protected page is open: cover it.
+    nc.addObserver(forName: UIScreen.capturedDidChangeNotification, object: nil, queue: .main) { _ in
+      if protected && UIScreen.main.isCaptured { show() }
+      else if UIApplication.shared.applicationState == .active { hide() }
     }
   }
 
@@ -66,5 +74,27 @@ final class ScreenGuard {
   private static func hide() {
     cover?.removeFromSuperview()
     cover = nil
+  }
+}
+
+/// Keeps the app's folder out of iCloud and iTunes backups.
+final class FileGuard {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "paisa_vault/files", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "excludeFromBackup", let path = call.arguments as? String else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      var url = URL(fileURLWithPath: path)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      do {
+        try url.setResourceValues(values)
+        result(nil)
+      } catch {
+        result(FlutterError(code: "exclude_failed", message: nil, details: nil))
+      }
+    }
   }
 }

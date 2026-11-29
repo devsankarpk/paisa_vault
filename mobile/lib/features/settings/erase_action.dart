@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/providers.dart';
+import '../cards/providers.dart' show billReminderServiceProvider;
 import '../vault/providers.dart';
 import 'erase_service.dart';
 
@@ -10,6 +11,10 @@ import 'erase_service.dart';
 Future<void> eraseEverything(WidgetRef ref) async {
   await (await ref.read(vaultSessionProvider.future)).lock();
   final db = await ref.read(appDatabaseProvider.future);
+  try {
+    // Scheduled due-date reminders must not outlive the cards they are for.
+    await (await ref.read(billReminderServiceProvider.future)).cancelAll();
+  } catch (_) {}
   await EraseService(
     appSupport: await getApplicationSupportDirectory(),
     keyStore: ref.read(keyStoreProvider),
