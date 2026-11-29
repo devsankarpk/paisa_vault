@@ -7,8 +7,9 @@ import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/db/app_database.dart';
+import '../vault/card_secret_store.dart';
 
-enum BackupProblem { wrongPassphrase, notABackup, tooNew }
+enum BackupProblem { wrongPassphrase, notABackup, tooNew, vaultNeeded }
 
 class BackupException implements Exception {
   const BackupException(this.problem);
@@ -24,18 +25,26 @@ class BackupCounts {
     required this.accounts,
     required this.rules,
     required this.budgets,
+    this.cards = 0,
+    this.secrets = 0,
   });
   final int transactions;
   final int accounts;
   final int rules;
   final int budgets;
+  final int cards;
+
+  /// Cards that have a full number or PIN in the file. Zero for a backup made without them.
+  final int secrets;
 }
 
 /// An encrypted backup file with its own passphrase. The key comes from the passphrase alone
 /// (PBKDF2), never from this phone's keys, so the file restores on a new phone.
 ///
-/// The file holds transactions, accounts, categories, merchant rules and budgets. It does not
-/// hold the original message text, and never anything hidden.
+/// The file holds transactions, accounts, cards (summary and bill settings), categories, merchant
+/// rules and budgets. It does not hold the original message text, and never anything hidden.
+/// Full card numbers and saved PINs go in only when the owner asks for it while the vault is
+/// open. There is no CVV anywhere.
 ///
 /// Layout: "PVBK" | format 1 byte | iterations 4 bytes | salt 16 | nonce 12 | cipher | mac 16.
 class BackupService {
@@ -46,6 +55,9 @@ class BackupService {
   final int iterations;
   static const defaultIterations = 600000;
   static const minPassphraseLength = 8;
+
+  /// Longer when the file carries card numbers and PINs.
+  static const minSecretPassphraseLength = 12;
   static const _magic = [0x50, 0x56, 0x42, 0x4B]; // PVBK
   static const _format = 1;
   static const _headerLength = 4 + 1 + 4 + 16 + 12;
@@ -59,7 +71,7 @@ class BackupService {
         bits: 256,
       ).deriveKeyFromPassword(password: passphrase, nonce: salt);
 
-  Future<Map<String, Object?>> _snapshot() async {
+  Future<Map<String, Object?>> _snapshot(List<CardSecretPlain>? secrets) async {
     List<Map<String, Object?>> rows<T extends DataClass>(List<T> l) => [
       for (final r in l) r.toJson(),
     ];
@@ -76,18 +88,36 @@ class BackupService {
       'merchantRules': rows(await _db.select(_db.merchantRules).get()),
       'budgets': rows(await _db.select(_db.budgets).get()),
       'budgetAlertLog': rows(await _db.select(_db.budgetAlertLog).get()),
+      'cards': rows(await _db.select(_db.cards).get()),
+      'cardBillSettings': rows(await _db.select(_db.cardBillSettings).get()),
       'transactions': transactions,
+      if (secrets != null)
+        'cardSecrets': [
+          for (final c in secrets)
+            {'cardId': c.cardId, 'number': c.number, 'pin': c.pin},
+        ],
     };
   }
 
-  /// Builds the encrypted file bytes.
-  Future<Uint8List> create(String passphrase) async {
+  /// Builds the encrypted file bytes. [secrets] are full card numbers and PINs read from the open
+  /// vault; pass them only after the owner confirmed. They are encrypted with the passphrase
+  /// like everything else in the file.
+  Future<Uint8List> create(
+    String passphrase, {
+    List<CardSecretPlain>? secrets,
+  }) async {
+    final minimum = secrets == null
+        ? minPassphraseLength
+        : minSecretPassphraseLength;
+    if (passphrase.length < minimum) {
+      throw ArgumentError('passphrase too short');
+    }
     final random = Random.secure();
     List<int> bytes(int n) => List.generate(n, (_) => random.nextInt(256));
     final salt = bytes(16);
     final nonce = bytes(12);
     final plain = GZipCodec().encode(
-      utf8.encode(jsonEncode(await _snapshot())),
+      utf8.encode(jsonEncode(await _snapshot(secrets))),
     );
     final box = await _aes.encrypt(
       plain,
@@ -151,21 +181,36 @@ class BackupService {
       accounts: n('accounts'),
       rules: n('merchantRules'),
       budgets: n('budgets'),
+      cards: n('cards'),
+      secrets: n('cardSecrets'),
     );
   }
 
   /// Replaces everything in the app with the backup, all or nothing. Message text is not
   /// restored, so transactions come back without their original message.
-  Future<BackupCounts> restore(Uint8List file, String passphrase) async {
+  ///
+  /// Cards keep their ids, so [vault] (the open card secret store) is cleared of old card
+  /// numbers and PINs, then filled from the backup. Without it a backup that has cards is
+  /// refused, because stale secrets could end up on the wrong card.
+  Future<BackupCounts> restore(
+    Uint8List file,
+    String passphrase, {
+    CardSecretStore? vault,
+  }) async {
     final data = await _open(file, passphrase);
     if (((data['schema'] as int?) ?? 0) > _db.schemaVersion) {
       throw const BackupException(BackupProblem.tooNew);
     }
     List<Map<String, Object?>> list(String k) =>
         ((data[k] as List?) ?? const []).cast<Map<String, Object?>>();
+    if (list('cards').isNotEmpty && vault == null) {
+      throw const BackupException(BackupProblem.vaultNeeded);
+    }
     await _db.transaction(() async {
       // Children first, so nothing points at a missing parent while deleting.
       await _db.delete(_db.budgetAlertLog).go();
+      await _db.delete(_db.cardBillSettings).go();
+      await _db.delete(_db.cards).go();
       await _db.delete(_db.transactions).go();
       await _db.delete(_db.rawMessages).go();
       await _db.delete(_db.accounts).go();
@@ -188,6 +233,12 @@ class BackupService {
       await put(_db.categories, 'categories', Category.fromJson);
       await put(_db.banks, 'banks', Bank.fromJson);
       await put(_db.accounts, 'accounts', Account.fromJson);
+      await put(_db.cards, 'cards', PvCard.fromJson);
+      await put(
+        _db.cardBillSettings,
+        'cardBillSettings',
+        CardBillSetting.fromJson,
+      );
       await put(_db.merchantRules, 'merchantRules', MerchantRule.fromJson);
       await put(_db.budgets, 'budgets', Budget.fromJson);
       await put(
@@ -197,11 +248,29 @@ class BackupService {
       );
       await put(_db.transactions, 'transactions', Transaction.fromJson);
     });
+    var restored = 0;
+    if (vault != null) {
+      await vault.deleteAll();
+      for (final r in list('cardSecrets')) {
+        final id = r['cardId'] as int?;
+        if (id == null) continue;
+        final number = r['number'] as String?;
+        final pin = r['pin'] as String?;
+        var any = false;
+        if (number != null && await vault.saveNumber(id, number) == null) {
+          any = true;
+        }
+        if (pin != null && await vault.savePin(id, pin)) any = true;
+        if (any) restored++;
+      }
+    }
     return BackupCounts(
       transactions: list('transactions').length,
       accounts: list('accounts').length,
       rules: list('merchantRules').length,
       budgets: list('budgets').length,
+      cards: list('cards').length,
+      secrets: restored,
     );
   }
 }

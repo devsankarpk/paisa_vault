@@ -9,7 +9,11 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../budgets/providers.dart';
+import '../cards/providers.dart';
 import '../transactions/providers.dart';
+import '../vault/providers.dart';
+import '../vault/unlock_dialog.dart';
+import '../vault/card_secret_store.dart';
 import 'backup_service.dart';
 
 /// Make an encrypted backup file, or restore one. The passphrase is never stored: lose it and
@@ -23,25 +27,78 @@ class BackupScreen extends ConsumerStatefulWidget {
 
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   bool _busy = false;
+  bool _withSecrets = false;
   String? _status;
 
   Future<BackupService> _service() async =>
       BackupService(await ref.read(appDatabaseProvider.future));
 
-  Future<String?> _askPassphrase({required bool confirm}) => showDialog<String>(
+  Future<String?> _askPassphrase({
+    required bool confirm,
+    int minLength = BackupService.minPassphraseLength,
+  }) => showDialog<String>(
     context: context,
-    builder: (_) => _PassphraseDialog(confirm: confirm),
+    builder: (_) => _PassphraseDialog(confirm: confirm, minLength: minLength),
   );
 
+  Future<void> _toggleSecrets(bool on) async {
+    if (!on) {
+      setState(() => _withSecrets = false);
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Put card numbers and PINs in the file?'),
+        content: const Text(
+          'The backup file will then hold your full card numbers and any saved card PINs, '
+          'locked with your passphrase. Anyone who gets the file and guesses the passphrase '
+          'could read them.\n\n'
+          'Use a long passphrase (at least ${BackupService.minSecretPassphraseLength} characters) '
+          'and keep the file somewhere private. The CVV is never stored, so it is never in the file.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Include them'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) setState(() => _withSecrets = true);
+  }
+
   Future<void> _backup() async {
-    final pass = await _askPassphrase(confirm: true);
+    final pass = await _askPassphrase(
+      confirm: true,
+      minLength: _withSecrets
+          ? BackupService.minSecretPassphraseLength
+          : BackupService.minPassphraseLength,
+    );
     if (pass == null || !mounted) return;
+    // Card numbers and PINs come from the vault, so the owner proves it is them first.
+    if (_withSecrets && !await unlockVault(context, ref)) return;
+    if (!mounted) return;
     setState(() {
       _busy = true;
       _status = null;
     });
     try {
-      final bytes = await (await _service()).create(pass);
+      List<CardSecretPlain>? secrets;
+      if (_withSecrets) {
+        final session = await ref.read(vaultSessionProvider.future);
+        try {
+          secrets = await (await ref.read(cardSecretStoreProvider.future))
+              .all();
+        } finally {
+          await session.lock();
+        }
+      }
+      final bytes = await (await _service()).create(pass, secrets: secrets);
       final now = ref.read(clockProvider).now();
       final name =
           'PaisaVault-backup-${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}.pvbackup';
@@ -87,7 +144,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           title: const Text('Replace everything?'),
           content: Text(
             'This backup has ${counts.transactions} transactions, ${counts.accounts} accounts, '
-            '${counts.rules} merchant rules and ${counts.budgets} budgets.\n\n'
+            '${counts.rules} merchant rules, ${counts.budgets} budgets and ${counts.cards} cards'
+            '${counts.secrets > 0 ? ', ${counts.secrets} of them with a full number or PIN' : ''}.\n\n'
             'Restoring deletes what is on this phone now and replaces it. Original message text is not part of a backup.',
           ),
           actions: [
@@ -105,13 +163,37 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ],
         ),
       );
-      if (sure != true) return;
-      await service.restore(bytes, pass);
+      if (sure != true || !mounted) return;
+      // Cards come back with the same ids, so the vault's old card numbers are replaced too.
+      if (counts.cards > 0 && !await unlockVault(context, ref)) {
+        if (mounted) setState(() => _status = 'Nothing was changed.');
+        return;
+      }
+      final session = counts.cards > 0
+          ? await ref.read(vaultSessionProvider.future)
+          : null;
+      try {
+        try {
+          await (await ref.read(billReminderServiceProvider.future))
+              .cancelAll();
+        } catch (_) {}
+        await service.restore(
+          bytes,
+          pass,
+          vault: counts.cards > 0
+              ? await ref.read(cardSecretStoreProvider.future)
+              : null,
+        );
+      } finally {
+        await session?.lock();
+      }
       ref.invalidate(processingServiceProvider);
       ref.invalidate(budgetStatusesProvider);
+      await rescheduleBillReminders(ref);
       if (mounted) {
         setState(
-          () => _status = 'Restored ${counts.transactions} transactions.',
+          () => _status =
+              'Restored ${counts.transactions} transactions and ${counts.cards} cards.',
         );
       }
     } on BackupException catch (e) {
@@ -123,6 +205,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             BackupProblem.notABackup =>
               'That is not a Paisa Vault backup file.',
             BackupProblem.tooNew => 'This backup is from a newer version of the app. Update the app first.',
+            BackupProblem.vaultNeeded =>
+              'Unlock the private vault to restore cards.',
           },
         );
       }
@@ -154,11 +238,22 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         _card(
           'Your backup file',
           'An encrypted file you keep yourself (Files, AirDrop, email to yourself). It holds '
-              'transactions, accounts, categories, merchant rules and budgets.\n\n'
+              'transactions, accounts, cards (bank, last 4 digits, bill reminders), categories, '
+              'merchant rules and budgets.\n\n'
               'It does not hold the original message text. It is locked with a passphrase you '
               'choose, which is not stored anywhere: if you forget it, the backup cannot be opened.',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Include full card numbers and saved PINs'),
+          subtitle: const Text(
+            'Off by default. Needs your PIN or fingerprint. The CVV is never kept.',
+          ),
+          value: _withSecrets,
+          onChanged: _busy ? null : _toggleSecrets,
+        ),
+        const SizedBox(height: 4),
         FilledButton(
           onPressed: _busy ? null : _backup,
           child: const Text('Back up now'),
@@ -206,8 +301,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 }
 
 class _PassphraseDialog extends StatefulWidget {
-  const _PassphraseDialog({required this.confirm});
+  const _PassphraseDialog({required this.confirm, required this.minLength});
   final bool confirm;
+  final int minLength;
 
   @override
   State<_PassphraseDialog> createState() => _PassphraseDialogState();
@@ -227,11 +323,8 @@ class _PassphraseDialogState extends State<_PassphraseDialog> {
 
   void _ok() {
     if (widget.confirm) {
-      if (_a.text.length < BackupService.minPassphraseLength) {
-        setState(
-          () => _error =
-              'Use at least ${BackupService.minPassphraseLength} characters',
-        );
+      if (_a.text.length < widget.minLength) {
+        setState(() => _error = 'Use at least ${widget.minLength} characters');
         return;
       }
       if (_a.text != _b.text) {
