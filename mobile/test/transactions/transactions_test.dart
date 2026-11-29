@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show OrderingTerm, Value, driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paisa_vault/core/secret_store.dart';
 import 'package:paisa_vault/core/db/app_database.dart';
 import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
@@ -884,6 +885,7 @@ void main() {
       c = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWith((ref) async => db),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
           clockProvider.overrideWithValue(clock),
           processingServiceProvider.overrideWith(
             (ref) async => service(llm: FakeLlmEngine([goodReply])),
@@ -984,6 +986,7 @@ void main() {
       container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWith((ref) async => db),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
           clockProvider.overrideWithValue(clock),
         ],
       );

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../core/db/key_store.dart';
 import '../../core/secret_store.dart';
 import '../../services/sms_source.dart';
+import '../vault/hidden_guard.dart';
 import '../vault/vault_key_service.dart';
 
 /// "Erase everything": deletes the database and its key, the PIN and lock settings, saved
@@ -36,6 +37,7 @@ class EraseService {
     'pv_sms_disclosure_seen',
     'pv_shortcut_guide_seen',
     ...VaultKeyService.secretKeys,
+    HiddenGuard.keyName,
   ];
 
   static const files = [

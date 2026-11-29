@@ -6,8 +6,7 @@ import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import 'edit_transaction_sheet.dart';
 import 'format.dart';
-import '../vault/providers.dart';
-import '../vault/unlock_dialog.dart';
+import '../vault/hide_action.dart';
 import 'providers.dart';
 
 /// Shows everything the app read from one message, next to the original message, so the owner
@@ -16,22 +15,9 @@ class TransactionDetailScreen extends ConsumerWidget {
   const TransactionDetailScreen({super.key, required this.id});
   final int id;
 
-  /// Moves the transaction to the private vault (PIN or biometrics first), then closes the vault.
   Future<void> _hide(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
-    if (!await unlockVault(context, ref)) return;
-    final service = await ref.read(hideServiceProvider.future);
-    final session = await ref.read(vaultSessionProvider.future);
-    try {
-      await service.hide(id);
-    } finally {
-      await session.lock();
-    }
-    nav.pop();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Moved to your private vault')),
-    );
+    if (await hideTransaction(context, ref, id)) nav.pop();
   }
 
   @override

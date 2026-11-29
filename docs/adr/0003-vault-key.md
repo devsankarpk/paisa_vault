@@ -34,3 +34,11 @@ The biometric copy (point 4) is protected by the app's own biometric check, not 
 Tested (`test/vault/vault_test.dart`): closed until opened; wrong PIN refused and counted; lockout stops even the right PIN; wrong key cannot read the file and the file has no readable text; audit rows; biometric needs the copy, a passing check and a sensor; lock is safe to repeat; key stored wrapped; no CVV column; erase forgets the keys.
 
 Still to do: the hardware-bound biometric key, and a check on both phones once the vault screens exist.
+
+## Repeat SMS while the vault is locked (29 Nov 2026)
+
+The vault key is behind the PIN, so a background SMS cannot open vault.db. main.db therefore keeps keyed hashes (HMAC-SHA256) of a hidden transaction's fingerprint and of its SMS, in `hidden_hash`. The hash key is a separate random key in the Keystore or Keychain (`pv_hidden_guard_key`), so it works in the background. A matching message is not stored as a transaction: its fields are encrypted (AES-256-GCM, key derived from the same root) into `hidden_queue` and move into vault.db at the next unlock.
+
+Known limit: the key is not behind the PIN, so it has the same protection as main.db's own key. Someone who could read both could test guesses of a fingerprint (bank, last 4, amount, reference, day). The hashes never reveal a merchant or message text.
+
+The fingerprint only counts when the message has a bank reference number, the same rule as ordinary duplicates. The SMS hash always counts.

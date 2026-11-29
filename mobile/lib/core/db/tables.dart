@@ -181,14 +181,22 @@ class PipelineLog extends Table {
   IntColumn get rawMessageId => integer().nullable()();
 }
 
-/// Reserved for Phase 2: keyed hashes of hidden transactions, so a re-sent SMS stays hidden
-/// while the vault is locked.
+/// Keyed hashes (HMAC) of hidden transactions and of their SMS, so a re-sent SMS stays hidden
+/// while the vault is locked. The key is in the Keystore / Keychain; see HiddenGuard.
 class HiddenHash extends Table {
   TextColumn get hash => text()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
   Set<Column<Object>> get primaryKey => {hash};
+}
+
+/// A repeat of a hidden transaction that arrived while the vault was locked. The payload is
+/// encrypted (AES-256-GCM); it moves into vault.db the next time the owner opens the vault.
+class HiddenQueue extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get payload => text()();
+  DateTimeColumn get createdAt => dateTime()();
 }
 
 /// A card the user added: only what the list may show (bank, type, network, last 4, expiry).

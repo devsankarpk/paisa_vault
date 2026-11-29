@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
 import '../../core/db/app_database.dart';
+import 'hidden_guard.dart';
 import 'vault_database.dart';
 import 'vault_session.dart';
 
@@ -9,7 +10,8 @@ import 'vault_session.dart';
 /// the PIN first); a locked vault throws StateError. After a hide the transaction is gone from
 /// main.db, so no list, total, chart, budget, search, export or household sync can see it.
 class HideService {
-  HideService(this._main, this._vault, this._clock);
+  HideService(this._main, this._vault, this._clock, this._guard);
+  final HiddenGuard _guard;
   final AppDatabase _main;
   final VaultSession _vault;
   final Clock _clock;
@@ -21,6 +23,12 @@ class HideService {
       _main.transactions,
     )..where((x) => x.id.equals(transactionId))).getSingleOrNull();
     if (t == null) return false;
+    final rawRow = t.rawMessageId == null
+        ? null
+        : await (_main.select(
+            _main.rawMessages,
+          )..where((m) => m.id.equals(t.rawMessageId!))).getSingleOrNull();
+    final smsHash = rawRow?.contentHash;
     // The vault copy comes first: if the second step fails, nothing is lost.
     await vault.transaction(() async {
       await vault
@@ -39,6 +47,7 @@ class HideService {
               reference: Value(t.reference),
               note: Value(t.note),
               fingerprint: t.fingerprint,
+              smsHash: Value(smsHash),
               occurredAt: t.occurredAt,
               createdAt: _clock.now(),
             ),
@@ -53,6 +62,7 @@ class HideService {
             mode: InsertMode.insertOrIgnore,
           );
     });
+    await _guard.remember(fingerprint: t.fingerprint, smsHash: smsHash);
     await _main.transaction(() async {
       final raw = t.rawMessageId;
       await (_main.delete(
@@ -80,13 +90,55 @@ class HideService {
   }
 
   /// Hidden transactions, newest first.
-  Future<List<HiddenTransaction>> list() {
+  Future<List<HiddenTransaction>> list() async {
+    await drainQueue();
     final vault = _vault.db;
     return (vault.select(vault.hiddenTransactions)..orderBy([
           (h) => OrderingTerm.desc(h.occurredAt),
           (h) => OrderingTerm.desc(h.id),
         ]))
         .get();
+  }
+
+  /// Moves repeats that arrived while the vault was locked into the vault. Returns how many.
+  Future<int> drainQueue() async {
+    final vault = _vault.db;
+    var n = 0;
+    for (final (id, q) in await _guard.queued()) {
+      await vault.transaction(() async {
+        await vault
+            .into(vault.hiddenTransactions)
+            .insert(
+              HiddenTransactionsCompanion.insert(
+                amountPaise: q.amountPaise,
+                direction: q.direction,
+                channel: Value(q.channel),
+                merchant: Value(q.merchant),
+                categoryName: Value(q.categoryName),
+                bankCode: Value(q.bankCode),
+                last4: Value(q.last4),
+                accountKind: Value(q.accountKind),
+                reference: Value(q.reference),
+                fingerprint: q.fingerprint,
+                smsHash: Value(q.smsHash),
+                occurredAt: q.occurredAt,
+                createdAt: _clock.now(),
+              ),
+            );
+        await vault
+            .into(vault.hiddenFingerprints)
+            .insert(
+              HiddenFingerprintsCompanion.insert(
+                fingerprint: q.fingerprint,
+                createdAt: _clock.now(),
+              ),
+              mode: InsertMode.insertOrIgnore,
+            );
+      });
+      await _guard.done(id);
+      n++;
+    }
+    return n;
   }
 
   /// Puts a hidden transaction back in the normal lists. It comes back as confirmed and
@@ -136,6 +188,7 @@ class HideService {
         vault.hiddenTransactions,
       )..where((x) => x.fingerprint.equals(h.fingerprint))).get();
       if (more.isEmpty) {
+        await _guard.forget(fingerprint: h.fingerprint, smsHash: h.smsHash);
         await (vault.delete(
           vault.hiddenFingerprints,
         )..where((x) => x.fingerprint.equals(h.fingerprint))).go();

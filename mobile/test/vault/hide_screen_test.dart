@@ -65,6 +65,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           appDatabaseProvider.overrideWith((ref) async => db),
+          secretStoreProvider.overrideWithValue(secrets),
           vaultSessionProvider.overrideWith((ref) async => vault),
           vaultKeyServiceProvider.overrideWithValue(keys),
           pinServiceProvider.overrideWithValue(pin),
@@ -134,6 +135,12 @@ void main() {
       await work();
       expect(find.text('Private vault'), findsOneWidget);
       expect(find.text('Secret Shop'), findsOneWidget);
+      await t.tap(find.text('True budget'));
+      await work();
+      expect(find.text('This month, including hidden'), findsOneWidget);
+      expect(find.textContaining('Hidden spending: ₹500'), findsOneWidget);
+      await t.tap(find.text('Hidden'));
+      await work();
       await t.tap(find.text('Secret Shop'));
       await work();
       await t.tap(find.text('Unhide'));
