@@ -31,6 +31,13 @@ Two phones of one household share chosen transactions over the same Wi-Fi, end t
 - **Home network only.** Both sides refuse any address that is not 10.x, 172.16 to 31.x, 192.168.x or 169.254.x. The address picked for the QR skips mobile-data interfaces.
 - **Permissions.** Android: INTERNET (new, needed for sockets), CAMERA (QR scan), ACCESS_NETWORK_STATE kept out. iPhone: local-network permission text. The phone asks the owner the first time; the Household screen explains it beforehand.
 
+## Finding and talking to the paired phone (built 30 Nov)
+
+- Each phone's server binds to its home-network address only and announces `_paisavault._tcp` with a TXT tag: 8 bytes of the SHA-256 of its identity key, base64url. The tag identifies a phone to its pair without showing a name; it is not secret.
+- `POST /session/open` carries a Hello. The server answers only if the key is an active (not removed) paired phone, and the Hello's signature, which names the server's own key, checks out. `POST /session/msg` carries a session id and a sealed request; the reply is sealed too. Request and reply counters run per direction, requests go one at a time per session.
+- The client checks the server's Hello against the stored key, so a phone at the right address that is not the paired phone is detected. A removed phone loses even an open session on its next message.
+- Limits: 4 sessions, 2 minutes idle, 8 MB per message. Connections from a non-home address are refused. If mDNS cannot find the phone (isolated Wi-Fi), the owner types the address shown on the other phone; if the network blocks phone-to-phone traffic altogether, the file export is the fallback.
+
 ## Phase 4 still to do
 
 Discovery by name (mDNS, with the iPhone Bonjour keys and the Android multicast lock), delta sync over the secure session, shared flag and share rules, received transactions, duplicate handling for joint accounts, conflict rules, home budget, file fallback, network test, and a security review of the whole of Phase 4.

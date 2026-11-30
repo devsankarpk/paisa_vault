@@ -4,6 +4,10 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera reads the front of your card, or the pairing code of your partner's phone. Photos are deleted right after and nothing leaves the phone.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_paisavault._tcp</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Paisa Vault talks to the phone you pair with, on your home Wi-Fi, to share the transactions you choose. It never uses the internet.</string>
 	<key>NSFaceIDUsageDescription</key>
