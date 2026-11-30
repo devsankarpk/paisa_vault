@@ -8,6 +8,8 @@
          any address that is not a home network address. ML Kit (card scan) also asks for network
          state, which nothing here needs, so that one is removed. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
     <application
         android:label="Paisa Vault"

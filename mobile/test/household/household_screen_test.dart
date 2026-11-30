@@ -11,6 +11,7 @@ import 'package:paisa_vault/core/providers.dart';
 import 'package:paisa_vault/features/household/household_screen.dart';
 import 'package:paisa_vault/features/household/pairing_screens.dart';
 import 'package:paisa_vault/features/household/peer_repository.dart';
+import 'package:paisa_vault/features/household/providers.dart';
 import 'package:paisa_vault/testing/fakes.dart';
 
 void main() {
@@ -32,6 +33,8 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWith((ref) async => db),
           clockProvider.overrideWithValue(clock),
+          // No real server or network in a screen test.
+          householdNodeProvider.overrideWith((ref) async => null),
         ],
       );
       t.view.physicalSize = const Size(800, 2000);
@@ -57,7 +60,9 @@ void main() {
       expect(find.textContaining('hidden transactions never'), findsOneWidget);
       expect(find.textContaining('local network'), findsOneWidget);
       expect(find.text('This phone is called "My phone"'), findsOneWidget);
+      expect(find.textContaining('Not on a Wi-Fi network'), findsOneWidget);
       expect(find.text('Ravi phone'), findsOneWidget);
+      expect(find.text('Test'), findsOneWidget);
       expect(find.textContaining('not synced yet'), findsOneWidget);
       expect(find.text('Show my QR code'), findsOneWidget);
       expect(find.text('Scan their QR code'), findsOneWidget);

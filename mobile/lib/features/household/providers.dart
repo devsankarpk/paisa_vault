@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/providers.dart';
+import 'discovery.dart';
+import 'home_network.dart';
 import 'household_identity.dart';
+import 'household_node.dart';
 import 'peer_repository.dart';
 
 final householdIdentityProvider = Provider<HouseholdIdentity>(
@@ -44,3 +47,25 @@ Future<void> saveDeviceName(WidgetRef ref, String name) async {
       );
   ref.invalidate(deviceNameProvider);
 }
+
+/// This phone's household server, running while a screen that watches it is open. Null when
+/// the phone is not on a Wi-Fi network. It answers only paired phones.
+final householdNodeProvider = FutureProvider.autoDispose<HouseholdNode?>((
+  ref,
+) async {
+  final address = await findHomeAddress();
+  if (address == null) return null;
+  final node = HouseholdNode(
+    identity: ref.watch(householdIdentityProvider),
+    peers: await ref.watch(peerRepositoryProvider.future),
+    discovery: NsdDiscovery(),
+    // Sync requests arrive here in a later step. Anything else is refused.
+    handler: (peer, request) async => {
+      'type': 'error',
+      'reason': 'unknown request',
+    },
+  );
+  ref.onDispose(() => node.stop());
+  await node.start(address);
+  return node;
+});

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import '../transactions/format.dart';
+import 'household_node.dart';
 import 'pairing_screens.dart';
 import 'providers.dart';
 
@@ -79,8 +80,82 @@ class HouseholdScreen extends ConsumerWidget {
     ref.invalidate(peersProvider);
   }
 
+  /// Opens a sealed connection to [p] and says how long a round trip took. If the phone is not
+  /// found by name, the owner can type the address the other phone shows.
+  Future<void> _test(
+    BuildContext context,
+    WidgetRef ref,
+    HouseholdPeer p,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final node = await ref.read(householdNodeProvider.future);
+    if (node == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Connect to your home Wi-Fi first.')),
+      );
+      return;
+    }
+    Future<String> attempt(String? address) async {
+      try {
+        final link = await node.connect(p, address: address);
+        final took = await link.ping();
+        link.close();
+        return 'Connected to ${p.name} (${took.inMilliseconds} ms).';
+      } on LinkException catch (e) {
+        return e.reason.contains('not found')
+            ? ''
+            : 'Could not connect: ${e.reason}.';
+      }
+    }
+
+    messenger.showSnackBar(SnackBar(content: Text('Looking for ${p.name}…')));
+    var result = await attempt(null);
+    if (result.isEmpty && context.mounted) {
+      final ctl = TextEditingController();
+      final typed = await showDialog<String>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text('${p.name} was not found'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Some Wi-Fi networks block phones from finding each other. On the other '
+                'phone open this screen and type the address it shows, like 192.168.1.7:5050.',
+              ),
+              TextField(
+                controller: ctl,
+                autofocus: true,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(labelText: 'Address'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, ctl.text.trim()),
+              child: const Text('Connect'),
+            ),
+          ],
+        ),
+      );
+      ctl.dispose();
+      result = typed == null || typed.isEmpty
+          ? 'Not found on this Wi-Fi.'
+          : await attempt(typed);
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(result)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final node = ref.watch(householdNodeProvider);
     final peers = ref.watch(peersProvider);
     final name =
         ref.watch(deviceNameProvider).asData?.value ?? defaultDeviceName;
@@ -128,6 +203,18 @@ class HouseholdScreen extends ConsumerWidget {
               ],
             ),
           ),
+          box(
+            Text(
+              node.when(
+                loading: () => 'Starting…',
+                error: (_, _) => 'Could not start on this network.',
+                data: (n) => n == null
+                    ? 'Not on a Wi-Fi network. Connect to your home Wi-Fi to share.'
+                    : 'Ready on your home Wi-Fi at ${n.address}:${n.port}',
+              ),
+              style: const TextStyle(color: PvColors.muted),
+            ),
+          ),
           const Padding(
             padding: EdgeInsets.fromLTRB(4, 8, 4, 8),
             child: Text(
@@ -170,6 +257,10 @@ class HouseholdScreen extends ConsumerWidget {
                                     ),
                                   ],
                                 ),
+                              ),
+                              TextButton(
+                                onPressed: () => _test(context, ref, p),
+                                child: const Text('Test'),
                               ),
                               TextButton(
                                 onPressed: () => _remove(context, ref, p),
