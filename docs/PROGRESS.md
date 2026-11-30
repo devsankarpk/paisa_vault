@@ -186,6 +186,7 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Removing a card deletes its saved number and PIN from the vault (done 29 Nov: Remove card asks for the PIN, clears the vault secret, then removes the card; cancelling the PIN leaves the card; tested)
 - [x] Camera card scan in Add card (built 29 Nov, not yet tried on a phone: one photo of the front, read on the phone by ML Kit, fills last 4, expiry and network only when the card checksum passes, photo deleted at once, full number not kept; ML Kit 0.15.1 pinned as in the spike; Android keeps INTERNET removed from the manifest and shrinking off; Android APK 309 MB; live multi-frame scanning not done, still one photo)
 - [x] Hardware-bound biometric key (built 29 Nov, native code not yet tried on a phone: iPhone Keychain item with biometry access control, Android Keystore RSA key needing a strong biometric per use; invalidated when a fingerprint or face is added; the phone asks once; old copy deleted at next PIN opening; Erase deletes it; Dart side tested with a fake; ADR 0003 and review item F8 updated. Needs both phones to confirm)
+- [x] MPIN and UPI PIN on a card (done 30 Nov, vault.db v3: two optional codes next to the card PIN, each 4 to 6 digits, digits only (letters cannot be typed or pasted), sealed on their own with AES-256-GCM tied to the card, saved only after a warning, shown only after PIN or biometrics with the number, deleted separately; included in the encrypted backup only when the owner includes card secrets; not yet tried on a phone)
 
 **Exit gate**
 
@@ -201,7 +202,7 @@ Status values: Not started, In progress, Blocked, Done.
 
 - [x] self_transfer_reviews table (done 30 Nov, schema v8: suggested transaction and optional paired transaction as plain ids with no foreign keys, reason, answer pending/yes/no, timestamps; one suggestion per transaction; in the backup file; migration v7 to v8 tested)
 - [x] Detection rules (done 30 Nov, `lib/features/transfers/`: two legs with the same amount out of one own account and into another within a window (default 2 hours, setting `self_transfer_window_minutes`), closest pairs first, each transaction used once; credit card bill (a debit naming a card bill, or a payment received on a credit card account, never a refund or reversal); wallet top up; scan saves pending suggestions once, looks back 62 days, ignores already confirmed or Transfer-category rows; hiding a transaction removes suggestions naming it; 21 tests including near misses; nothing is excluded from totals until the owner confirms, the review screen is next; not yet run on real data)
-- [ ] Review screen and exclusion
+- [x] Review screen and exclusion (done 30 Nov: Settings, Self transfers; each suggestion shows its reason and both legs (amount, account, date); Yes, mine marks the transaction and its pair as self transfers so they leave spending, earning and budgets; No, spending keeps them; answers can be changed later; a single leg answered No is not suggested again for that merchant, Yes files that merchant under Transfer from now on; scan runs when the screen opens; tested effect on month totals and budgets; not yet seen on a phone; no banner on the main list yet)
 - [ ] Month-end notification
 - [ ] Report engine
 - [ ] Confirmation gate before reports
@@ -344,3 +345,5 @@ Status values: Not started, In progress, Blocked, Done.
 | 29 Nov 2026 | Camera card scan added to Add card (photo, ML Kit on the phone, checksum must pass). ML Kit adds INTERNET and network-state permissions, so the manifest removes them: release APK still has no INTERNET or READ_SMS. iPhone now uses CocoaPods for ML Kit next to Swift Package Manager. |
 | 29 Nov 2026 | Vault biometric key is now locked by the phone's secure hardware (iPhone Keychain biometry access control, Android Keystore). Closes review item F8 once checked on the phones. |
 | 30 Nov 2026 | Phase 3 started: self_transfer_reviews table (schema v8) and the detector for own-account pairs, credit card bill payments and wallet top ups. No screen yet. |
+| 30 Nov 2026 | Card details: optional MPIN and UPI PIN, numeric only, kept in the vault like the card PIN. Vault database moves to version 3. |
+| 30 Nov 2026 | Self transfers review screen (Settings): Yes, mine / No, spending, change later, remembered per merchant for single legs. Confirmed transfers leave totals and budgets. |

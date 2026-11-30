@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_vault/core/db/app_database.dart';
 import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
+import 'package:paisa_vault/features/budgets/budget_repository.dart';
+import 'package:paisa_vault/features/dashboard/month_summary.dart';
 import 'package:paisa_vault/features/transactions/transaction_repository.dart';
 import 'package:paisa_vault/features/transfers/transfer_repository.dart';
 import 'package:paisa_vault/testing/fakes.dart';
@@ -120,4 +122,97 @@ void main() {
       expect(await repo.pending(), isEmpty);
     },
   );
+
+  group('answers', () {
+    test(
+      'yes takes both legs out of totals and budgets, and can be undone',
+      () async {
+        await db
+            .into(db.budgets)
+            .insert(
+              BudgetsCompanion.insert(
+                categoryName: 'Food',
+                limitPaise: 1000000,
+                createdAt: at,
+              ),
+            );
+        final d = await add(5000, Direction.debit, at, a1);
+        final c = await add(
+          5000,
+          Direction.credit,
+          at.add(const Duration(minutes: 1)),
+          a2,
+        );
+        await (db.update(db.transactions)..where((t) => t.id.equals(d))).write(
+          const TransactionsCompanion(categoryName: Value('Food')),
+        );
+        Future<(int, int, int)> numbers() async {
+          final s = summariseMonth(
+            await db.select(db.transactions).get(),
+            DateTime(2026, 11),
+          );
+          return (
+            s.spendPaise,
+            s.earningPaise,
+            await BudgetRepository(db, clock).spent('Food', at),
+          );
+        }
+
+        expect(await numbers(), (500000, 500000, 500000));
+        await repo.scan();
+        final id = (await repo.pending()).single.id;
+
+        await repo.answer(id, yes: true);
+        expect(await numbers(), (0, 0, 0));
+        expect(await repo.pending(), isEmpty);
+        final flags = (await db.select(db.transactions).get()).map(
+          (t) => (t.id, t.selfTransfer),
+        );
+        expect(flags, containsAll([(d, true), (c, true)]));
+
+        await repo.answer(id, yes: false); // changed their mind
+        expect(await numbers(), (500000, 500000, 500000));
+        expect((await repo.answered()).single.answer, TransferAnswer.no);
+      },
+    );
+
+    test('no on a single leg is remembered for that merchant', () async {
+      await add(100, Direction.debit, at, a1, merchant: 'PAYTM WALLET');
+      await repo.scan();
+      await repo.answer((await repo.pending()).single.id, yes: false);
+      // the same merchant again later is not suggested
+      await add(
+        200,
+        Direction.debit,
+        at.add(const Duration(days: 1)),
+        a1,
+        merchant: 'Paytm Wallet',
+      );
+      expect(await repo.scan(), 0);
+      expect(await repo.pending(), isEmpty);
+    });
+
+    test(
+      'yes on a single leg files that merchant under Transfer from now on',
+      () async {
+        await add(100, Direction.debit, at, a1, merchant: 'PAYTM WALLET');
+        await repo.scan();
+        await repo.answer((await repo.pending()).single.id, yes: true);
+        final rule = await db.select(db.merchantRules).getSingle();
+        expect(
+          (rule.merchantKey, rule.categoryName),
+          ('PAYTM WALLET', 'Transfer'),
+        );
+        // and a later no removes the rule again
+        final id = (await repo.answered()).single.id;
+        await repo.answer(id, yes: false);
+        expect(await db.select(db.merchantRules).get(), isEmpty);
+      },
+    );
+
+    test('answering something that no longer exists changes nothing', () async {
+      await repo.answer(999, yes: true);
+      expect(await db.select(db.transactions).get(), isEmpty);
+    });
+  });
 }

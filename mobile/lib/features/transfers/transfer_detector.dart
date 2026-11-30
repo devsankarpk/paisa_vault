@@ -1,4 +1,5 @@
 import '../../core/db/app_database.dart';
+import '../categorise/merchant_key.dart';
 
 /// One suggestion that a transaction is the owner's own money moving.
 class TransferSuggestion {
@@ -40,12 +41,14 @@ String _text(Transaction t) => '${t.merchant ?? ''} ${t.note ?? ''}';
 ///     card account that reads like a payment received (never a refund or reversal).
 ///  3. Wallet top up: a debit whose text says wallet, top up or add money.
 ///
+/// Single legs whose merchant the owner answered "No, spending" for are not suggested again.
 /// Rows already marked as a self transfer, already in the Transfer category, or without an
 /// account are left alone. Only the owner can say yes, so these are suggestions.
 List<TransferSuggestion> detectSelfTransfers(
   List<Transaction> rows,
   Map<int, Account> accounts, {
   Duration window = defaultTransferWindow,
+  Set<String> notTransferMerchants = const {},
 }) {
   final open = [
     for (final t in rows)
@@ -88,6 +91,8 @@ List<TransferSuggestion> detectSelfTransfers(
   // 2 and 3. Single legs.
   for (final t in open) {
     if (used.contains(t.id)) continue;
+    // The owner already said this shop or payee is not their own money.
+    if (notTransferMerchants.contains(merchantKey(t.merchant))) continue;
     final text = _text(t);
     final account = accounts[t.accountId];
     TransferReason? reason;
