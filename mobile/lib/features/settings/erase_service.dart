@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../core/db/key_store.dart';
 import '../../core/secret_store.dart';
 import '../../services/sms_source.dart';
+import '../vault/biometric_key_store.dart';
 import '../vault/hidden_guard.dart';
 import '../vault/vault_key_service.dart';
 
@@ -18,6 +19,7 @@ class EraseService {
     required this.secrets,
     required this.sms,
     required this.closeDatabase,
+    this.biometricKey,
   });
 
   final Directory appSupport;
@@ -25,6 +27,9 @@ class EraseService {
   final SecretStore secrets;
   final SmsSource sms;
   final Future<void> Function() closeDatabase;
+
+  /// The hardware-bound biometric copy of the vault key, deleted with everything else.
+  final BiometricKeyStore? biometricKey;
 
   /// Everything the app keeps in the secret store.
   static const secretKeys = [
@@ -61,6 +66,7 @@ class EraseService {
       if (await f.exists()) await f.delete();
     }
     await keyStore.delete('main');
+    await biometricKey?.delete();
     for (final k in secretKeys) {
       await secrets.delete(k);
     }

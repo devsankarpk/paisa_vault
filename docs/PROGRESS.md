@@ -185,6 +185,7 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Cards in the backup (done 29 Nov: card summary and bill settings always included; full numbers and saved PINs only if the owner turns on a switch, confirms a warning and unlocks the vault, with a 12 character passphrase; CVV never, hidden never; restore unlocks the vault, replaces old card secrets and re-plans bill reminders; tested round trip, no secrets by default, restore without vault refused; not yet tried on a phone)
 - [x] Removing a card deletes its saved number and PIN from the vault (done 29 Nov: Remove card asks for the PIN, clears the vault secret, then removes the card; cancelling the PIN leaves the card; tested)
 - [x] Camera card scan in Add card (built 29 Nov, not yet tried on a phone: one photo of the front, read on the phone by ML Kit, fills last 4, expiry and network only when the card checksum passes, photo deleted at once, full number not kept; ML Kit 0.15.1 pinned as in the spike; Android keeps INTERNET removed from the manifest and shrinking off; Android APK 309 MB; live multi-frame scanning not done, still one photo)
+- [x] Hardware-bound biometric key (built 29 Nov, native code not yet tried on a phone: iPhone Keychain item with biometry access control, Android Keystore RSA key needing a strong biometric per use; invalidated when a fingerprint or face is added; the phone asks once; old copy deleted at next PIN opening; Erase deletes it; Dart side tested with a fake; ADR 0003 and review item F8 updated. Needs both phones to confirm)
 
 **Exit gate**
 
@@ -341,3 +342,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 29 Nov 2026 | Backup now includes cards and bill settings, and optionally full card numbers and PINs after a warning and vault unlock. Closes review item F7. |
 | 29 Nov 2026 | Remove card now opens the vault (PIN) and deletes the card's saved number and PIN before removing the card. |
 | 29 Nov 2026 | Camera card scan added to Add card (photo, ML Kit on the phone, checksum must pass). ML Kit adds INTERNET and network-state permissions, so the manifest removes them: release APK still has no INTERNET or READ_SMS. iPhone now uses CocoaPods for ML Kit next to Swift Package Manager. |
+| 29 Nov 2026 | Vault biometric key is now locked by the phone's secure hardware (iPhone Keychain biometry access control, Android Keystore). Closes review item F8 once checked on the phones. |

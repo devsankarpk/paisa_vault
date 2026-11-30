@@ -21,6 +21,7 @@ Future<void> eraseEverything(WidgetRef ref) async {
     secrets: ref.read(secretStoreProvider),
     sms: ref.read(smsSourceProvider),
     closeDatabase: db.close,
+    biometricKey: ref.read(biometricKeyStoreProvider),
   ).eraseAll();
   ref.invalidate(appDatabaseProvider);
 }

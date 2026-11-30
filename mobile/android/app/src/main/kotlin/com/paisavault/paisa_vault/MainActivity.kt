@@ -2,6 +2,7 @@ package com.paisavault.paisa_vault
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.util.Base64
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -48,6 +49,28 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         SmsEvents.listener = { ch.invokeMethod("arrived", null) }
+        // The biometric copy of the vault key, locked by the Keystore (see BioKey).
+        val bio = BioKey(this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/bio_key")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "exists" -> result.success(bio.exists())
+                        "save" -> {
+                            bio.save(Base64.decode(call.arguments as String, Base64.NO_WRAP))
+                            result.success(null)
+                        }
+                        "read" -> bio.read(call.arguments as? String ?: "Open the private vault", result)
+                        "delete" -> {
+                            bio.delete()
+                            result.success(null)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("bio_key", e.javaClass.simpleName, null)
+                }
+            }
         // FLAG_SECURE blocks screenshots and recordings and blanks the app switcher card.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/screen")
             .setMethodCallHandler { call, result ->

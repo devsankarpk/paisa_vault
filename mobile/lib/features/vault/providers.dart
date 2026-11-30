@@ -6,14 +6,23 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/providers.dart';
 import '../lock/lock_controller.dart';
+import 'biometric_key_store.dart';
 import 'card_secret_store.dart';
 import 'hidden_guard.dart';
 import 'hide_service.dart';
 import 'vault_key_service.dart';
 import 'vault_session.dart';
 
+/// The biometric copy of the vault key, locked by the phone's secure hardware.
+final biometricKeyStoreProvider = Provider<BiometricKeyStore>(
+  (_) => NativeBiometricKeyStore(),
+);
+
 final vaultKeyServiceProvider = Provider<VaultKeyService>(
-  (ref) => VaultKeyService(ref.watch(secretStoreProvider)),
+  (ref) => VaultKeyService(
+    ref.watch(secretStoreProvider),
+    biometricKey: ref.watch(biometricKeyStoreProvider),
+  ),
 );
 
 /// The private vault. Locked until the owner opens it, and locked again whenever the app locks.
