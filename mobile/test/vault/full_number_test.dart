@@ -104,7 +104,10 @@ void main() {
       expect(find.textContaining('Hides in 45'), findsOneWidget);
 
       // Card PIN is off by default; saving needs the warning to be accepted.
-      expect(find.text('Not saved. Saving it is optional.'), findsOneWidget);
+      expect(
+        find.text('Not saved. Saving it is optional.'),
+        findsNWidgets(3),
+      ); // card PIN, MPIN, UPI PIN
       await t.tap(find.text('Save card PIN'));
       await work();
       expect(
@@ -122,6 +125,33 @@ void main() {
       await work();
       await work();
       expect(find.text('4821'), findsOneWidget);
+
+      // MPIN and UPI PIN: optional, numeric only.
+      expect(find.text('Save MPIN'), findsOneWidget);
+      expect(find.text('Save UPI PIN'), findsOneWidget);
+      await t.tap(find.text('Save MPIN'));
+      await work();
+      await t.tap(find.text('I understand, continue'));
+      await work();
+      await t.enterText(find.byType(TextField), 'ab12cd34');
+      expect(
+        t.widget<TextField>(find.byType(TextField)).controller!.text,
+        '1234',
+      ); // letters never get in
+      await t.tap(find.text('Save'));
+      await work();
+      await work();
+      expect(find.text('1234'), findsOneWidget);
+      await t.tap(find.text('Save UPI PIN'));
+      await work();
+      await t.tap(find.text('I understand, continue'));
+      await work();
+      await t.enterText(find.byType(TextField), '99');
+      await t.tap(find.text('Save'));
+      await work();
+      expect(find.text('A UPI PIN has 4 to 6 digits'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await work();
 
       await t.pump(const Duration(seconds: 46));
       await work();

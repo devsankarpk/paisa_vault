@@ -45,6 +45,10 @@ class CardSecrets extends Table {
   TextColumn get id => text()();
   TextColumn get numberCipher => text().nullable()();
   TextColumn get pinCipher => text().nullable()();
+
+  /// Optional mobile banking PIN and UPI PIN (added in vault schema v3), each sealed on its own.
+  TextColumn get mpinCipher => text().nullable()();
+  TextColumn get upiPinCipher => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -70,7 +74,7 @@ class VaultDatabase extends _$VaultDatabase {
       VaultDatabase(openEncrypted(file, key));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,6 +82,10 @@ class VaultDatabase extends _$VaultDatabase {
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.addColumn(hiddenTransactions, hiddenTransactions.smsHash);
+      }
+      if (from < 3) {
+        await m.addColumn(cardSecrets, cardSecrets.mpinCipher);
+        await m.addColumn(cardSecrets, cardSecrets.upiPinCipher);
       }
     },
   );

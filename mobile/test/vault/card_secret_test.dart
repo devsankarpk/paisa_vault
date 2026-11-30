@@ -121,4 +121,58 @@ void main() {
     );
     expect(await store.readPin(1), isNull);
   });
+
+  test(
+    'MPIN and UPI PIN are saved on their own, numeric only, 4 to 6 digits',
+    () async {
+      expect(await store.saveCode(1, CardCode.mpin, '123456'), isTrue);
+      expect(await store.saveCode(1, CardCode.upiPin, '4821'), isTrue);
+      for (final bad in ['12', '1234567', '12a4', ' 1234', '12.34', '']) {
+        expect(
+          await store.saveCode(1, CardCode.mpin, bad),
+          isFalse,
+          reason: bad,
+        );
+        expect(
+          await store.saveCode(1, CardCode.upiPin, bad),
+          isFalse,
+          reason: bad,
+        );
+      }
+      expect(await store.readCode(1, CardCode.mpin), '123456');
+      expect(await store.readCode(1, CardCode.upiPin), '4821');
+      expect(await store.readPin(1), isNull);
+      expect(await store.readNumber(1), isNull);
+
+      await store.deleteCode(1, CardCode.mpin);
+      expect(await store.readCode(1, CardCode.mpin), isNull);
+      expect(await store.readCode(1, CardCode.upiPin), '4821');
+    },
+  );
+
+  test('saving one code keeps the number and the other codes', () async {
+    await store.saveNumber(1, good);
+    await store.savePin(1, '1111');
+    await store.saveCode(1, CardCode.mpin, '222222');
+    await store.saveCode(1, CardCode.upiPin, '3333');
+    expect(await store.readNumber(1), good);
+    expect(await store.readPin(1), '1111');
+    final all = (await store.all()).single;
+    expect(
+      (all.number, all.pin, all.mpin, all.upiPin),
+      (good, '1111', '222222', '3333'),
+    );
+  });
+
+  test(
+    'a code is not readable in the file and cannot move to another card',
+    () async {
+      await store.saveCode(1, CardCode.upiPin, '987654');
+      final db = vault.db;
+      final row = await db.select(db.cardSecrets).getSingle();
+      expect(row.upiPinCipher, isNot(contains('987654')));
+      await db.customStatement("UPDATE card_secrets SET id = '2'");
+      expect(await store.readCode(2, CardCode.upiPin), isNull);
+    },
+  );
 }

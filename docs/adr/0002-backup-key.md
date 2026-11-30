@@ -31,7 +31,7 @@ The database key lives in the Android Keystore or iOS Keychain and cannot leave 
 ## Cards in the backup (added 29 Nov)
 
 - The card summary (bank, last 4, type, expiry) and credit card bill settings are always in the file.
-- Full card numbers and saved PINs are in only when the owner turns on "Include full card numbers and saved PINs", confirms the warning and unlocks the vault. They sit inside the same passphrase-encrypted payload. That passphrase must then be 12 or more characters.
+- Full card numbers and saved card PIN, MPIN and UPI PIN are in only when the owner turns on "Include sensitive card details", confirms the warning and unlocks the vault. They sit inside the same passphrase-encrypted payload. That passphrase must then be 12 or more characters.
 - There is no CVV, so there is none in the file. Hidden transactions are never in the file.
 - Restore needs the vault unlocked when the file has cards. Cards keep their ids, so all old card numbers and PINs in the vault are cleared first and replaced from the file. Without secrets in the file, the cards come back with no saved number or PIN.
 - Trade-off: the file becomes a second place where card numbers and PINs can exist, if the owner chooses that.
