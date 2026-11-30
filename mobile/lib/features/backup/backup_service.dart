@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-import 'dart:typed_data';
 
-import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/db/app_database.dart';
+import '../../core/sealed_file.dart';
 import '../vault/card_secret_store.dart';
 
 enum BackupProblem { wrongPassphrase, notABackup, tooNew, vaultNeeded }
@@ -59,17 +57,8 @@ class BackupService {
   /// Longer when the file carries card numbers and PINs.
   static const minSecretPassphraseLength = 12;
   static const _magic = [0x50, 0x56, 0x42, 0x4B]; // PVBK
-  static const _format = 1;
-  static const _headerLength = 4 + 1 + 4 + 16 + 12;
 
-  final _aes = AesGcm.with256bits();
-
-  Future<SecretKey> _key(String passphrase, List<int> salt, int rounds) =>
-      Pbkdf2(
-        macAlgorithm: Hmac.sha256(),
-        iterations: rounds,
-        bits: 256,
-      ).deriveKeyFromPassword(password: passphrase, nonce: salt);
+  SealedFile get _sealed => SealedFile(_magic, iterations: iterations);
 
   Future<Map<String, Object?>> _snapshot(List<CardSecretPlain>? secrets) async {
     List<Map<String, Object?>> rows<T extends DataClass>(List<T> l) => [
@@ -121,57 +110,22 @@ class BackupService {
     if (passphrase.length < minimum) {
       throw ArgumentError('passphrase too short');
     }
-    final random = Random.secure();
-    List<int> bytes(int n) => List.generate(n, (_) => random.nextInt(256));
-    final salt = bytes(16);
-    final nonce = bytes(12);
     final plain = GZipCodec().encode(
       utf8.encode(jsonEncode(await _snapshot(secrets))),
     );
-    final box = await _aes.encrypt(
-      plain,
-      secretKey: await _key(passphrase, salt, iterations),
-      nonce: nonce,
-      aad: _magic,
-    );
-    final header = BytesBuilder()
-      ..add(_magic)
-      ..addByte(_format)
-      ..add((ByteData(4)..setUint32(0, iterations)).buffer.asUint8List())
-      ..add(salt)
-      ..add(nonce);
-    return (header
-          ..add(box.cipherText)
-          ..add(box.mac.bytes))
-        .toBytes();
-  }
-
-  static bool _hasMagic(Uint8List f) {
-    for (var i = 0; i < _magic.length; i++) {
-      if (f[i] != _magic[i]) return false;
-    }
-    return true;
+    return _sealed.seal(plain, passphrase);
   }
 
   Future<Map<String, Object?>> _open(Uint8List file, String passphrase) async {
-    if (file.length < _headerLength + 16 || !_hasMagic(file)) {
-      throw const BackupException(BackupProblem.notABackup);
-    }
-    if (file[4] > _format) throw const BackupException(BackupProblem.tooNew);
-    final rounds = ByteData.sublistView(file, 5, 9).getUint32(0);
-    final salt = file.sublist(9, 25);
-    final nonce = file.sublist(25, 37);
-    final cipher = file.sublist(37, file.length - 16);
-    final mac = Mac(file.sublist(file.length - 16));
     final List<int> plain;
     try {
-      plain = await _aes.decrypt(
-        SecretBox(cipher, nonce: nonce, mac: mac),
-        secretKey: await _key(passphrase, salt, rounds),
-        aad: _magic,
-      );
-    } on SecretBoxAuthenticationError {
-      throw const BackupException(BackupProblem.wrongPassphrase);
+      plain = await _sealed.open(file, passphrase);
+    } on SealedFileException catch (e) {
+      throw BackupException(switch (e.problem) {
+        SealedProblem.wrongPassphrase => BackupProblem.wrongPassphrase,
+        SealedProblem.notThisKind => BackupProblem.notABackup,
+        SealedProblem.tooNew => BackupProblem.tooNew,
+      });
     }
     try {
       return jsonDecode(utf8.decode(GZipCodec().decode(plain)))

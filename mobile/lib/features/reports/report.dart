@@ -26,6 +26,16 @@ class ReportRange {
     return !local.isBefore(start) && local.isBefore(endExclusive);
   }
 
+  Map<String, Object?> toJson() => {
+    'from': start.toIso8601String(),
+    'to': lastDay.toIso8601String(),
+  };
+
+  factory ReportRange.fromJson(Map<String, Object?> j) => ReportRange(
+    DateTime.parse(j['from']! as String),
+    DateTime.parse(j['to']! as String),
+  );
+
   bool get isValid =>
       !endExclusive.isBefore(start.add(const Duration(days: 1)));
 }
@@ -95,6 +105,50 @@ class Report {
   bool get isEmpty => spendCount == 0 && earningCount == 0;
 
   static const topMerchantLimit = 10;
+
+  Map<String, Object?> toJson() => {
+    'range': range.toJson(),
+    'spendPaise': spendPaise,
+    'earningPaise': earningPaise,
+    'spendCount': spendCount,
+    'earningCount': earningCount,
+    'byCategory': [
+      for (final c in byCategory) [c.name, c.paise, c.count],
+    ],
+    'topMerchants': [
+      for (final m in topMerchants) [m.name, m.paise, m.count],
+    ],
+    'byCard': [
+      for (final c in byCard) [c.accountId, c.label, c.paise, c.count],
+    ],
+    'excludedTransfers': excludedTransfers,
+    'excludedTransferPaise': excludedTransferPaise,
+  };
+
+  factory Report.fromJson(Map<String, Object?> j) {
+    List<List<Object?>> rows(String k) => (j[k]! as List).cast<List<Object?>>();
+    return Report(
+      range: ReportRange.fromJson((j['range']! as Map).cast<String, Object?>()),
+      spendPaise: j['spendPaise']! as int,
+      earningPaise: j['earningPaise']! as int,
+      spendCount: j['spendCount']! as int,
+      earningCount: j['earningCount']! as int,
+      byCategory: [
+        for (final r in rows('byCategory'))
+          CategoryLine(r[0]! as String, r[1]! as int, r[2]! as int),
+      ],
+      topMerchants: [
+        for (final r in rows('topMerchants'))
+          MerchantLine(r[0]! as String, r[1]! as int, r[2]! as int),
+      ],
+      byCard: [
+        for (final r in rows('byCard'))
+          CardLine(r[0] as int?, r[1]! as String, r[2]! as int, r[3]! as int),
+      ],
+      excludedTransfers: j['excludedTransfers']! as int,
+      excludedTransferPaise: j['excludedTransferPaise']! as int,
+    );
+  }
 
   /// Percentage of spending for [paise], rounded; 0 when nothing was spent.
   int percentOf(int paise) =>

@@ -9,6 +9,8 @@ import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/providers.dart';
 import 'package:paisa_vault/core/secret_store.dart';
+import 'package:paisa_vault/features/reports/encrypted_export.dart';
+import 'package:paisa_vault/features/reports/report.dart';
 import 'package:paisa_vault/features/reports/reports_screen.dart';
 import 'package:paisa_vault/features/transactions/transaction_repository.dart';
 import 'package:paisa_vault/testing/fakes.dart';
@@ -126,6 +128,10 @@ void main() {
       expect(find.text('Where it went'), findsNothing);
       expect(find.text('Earning'), findsNothing);
       expect(find.text('Top merchants'), findsNothing);
+      expect(
+        find.byTooltip('Share'),
+        findsNothing,
+      ); // nothing to share while asking
 
       await t.tap(find.text('Yes, mine'));
       await work(t);
@@ -192,4 +198,46 @@ void main() {
       await finish(t);
     },
   );
+
+  testWidgets('an opened export shows the report read only', (t) async {
+    final report = buildReport([
+      Transaction(
+        id: 1,
+        amountPaise: 43700,
+        currency: 'INR',
+        direction: Direction.debit,
+        merchant: 'Zorbaz Cafe',
+        categoryName: 'Food',
+        status: TransactionStatus.confirmed,
+        userCorrected: false,
+        fingerprint: 'f',
+        occurredAt: DateTime(2026, 11, 5),
+        createdAt: DateTime(2026, 11, 5),
+        selfTransfer: false,
+        shared: false,
+      ),
+    ], ReportRange.month(DateTime(2026, 11)));
+    await t.pumpWidget(
+      MaterialApp(
+        home: OpenedExportScreen(
+          export: OpenedExport(
+            report: report,
+            csv: '',
+            generatedAt: DateTime(2026, 12, 1),
+            unconfirmed: 1,
+          ),
+        ),
+      ),
+    );
+    await t.pump();
+    expect(find.text('Encrypted export'), findsOneWidget);
+    expect(find.textContaining('Made on 1 Dec 2026'), findsOneWidget);
+    expect(find.text('Zorbaz Cafe'), findsOneWidget);
+    expect(find.text('₹437.00'), findsWidgets);
+    expect(
+      find.textContaining('1 possible self transfer counted as spending'),
+      findsOneWidget,
+    );
+    expect(find.text('Review'), findsNothing); // a copy cannot be re-asked
+  });
 }
