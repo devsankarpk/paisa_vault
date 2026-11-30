@@ -21,17 +21,22 @@ String _reasonHelp(TransferReason r) => switch (r) {
     'This looks like adding money to your own wallet.',
 };
 
+/// Saves the owner's answer, refreshes the lists and plans the month-end reminder again.
+Future<void> answerTransfer(
+  WidgetRef ref,
+  SelfTransferReview r,
+  bool yes,
+) async {
+  await (await ref.read(transferRepositoryProvider.future))
+      .answer(r.id, yes: yes);
+  ref.invalidate(transferItemsProvider);
+  await rescheduleTransferReminder(ref);
+}
+
 /// Money that looks like it only moved between the owner's own places. "Yes, mine" takes it out
 /// of spending totals and budgets; "No, spending" keeps it as spending.
 class SelfTransfersScreen extends ConsumerWidget {
   const SelfTransfersScreen({super.key});
-
-  Future<void> _answer(WidgetRef ref, SelfTransferReview r, bool yes) async {
-    await (await ref.read(transferRepositoryProvider.future))
-        .answer(r.id, yes: yes);
-    ref.invalidate(transferItemsProvider);
-    await rescheduleTransferReminder(ref);
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,10 +71,10 @@ class SelfTransfersScreen extends ConsumerWidget {
                 ),
               ),
             for (final i in d.pending) ...[
-              _PendingCard(
+              PendingTransferCard(
                 item: i,
-                onYes: () => _answer(ref, i.review, true),
-                onNo: () => _answer(ref, i.review, false),
+                onYes: () => answerTransfer(ref, i.review, true),
+                onNo: () => answerTransfer(ref, i.review, false),
               ),
               const SizedBox(height: 12),
             ],
@@ -83,7 +88,7 @@ class SelfTransfersScreen extends ConsumerWidget {
               for (final i in d.answered) ...[
                 _AnsweredRow(
                   item: i,
-                  onChange: () => _answer(
+                  onChange: () => answerTransfer(
                     ref,
                     i.review,
                     i.review.answer != TransferAnswer.yes,
@@ -161,8 +166,10 @@ List<Widget> _legs(TransferItem i) {
   return [_LegRow('Out', out), _LegRow('In', into)];
 }
 
-class _PendingCard extends StatelessWidget {
-  const _PendingCard({
+/// One suggestion with its reason, both legs and the two answer buttons.
+class PendingTransferCard extends StatelessWidget {
+  const PendingTransferCard({
+    super.key,
     required this.item,
     required this.onYes,
     required this.onNo,
