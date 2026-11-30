@@ -97,7 +97,13 @@ class BackupService {
       if (secrets != null)
         'cardSecrets': [
           for (final c in secrets)
-            {'cardId': c.cardId, 'number': c.number, 'pin': c.pin},
+            {
+              'cardId': c.cardId,
+              'number': c.number,
+              'pin': c.pin,
+              'mpin': c.mpin,
+              'upiPin': c.upiPin,
+            },
         ],
     };
   }
@@ -270,6 +276,14 @@ class BackupService {
           any = true;
         }
         if (pin != null && await vault.savePin(id, pin)) any = true;
+        final mpin = r['mpin'] as String?;
+        if (mpin != null && await vault.saveCode(id, CardCode.mpin, mpin)) {
+          any = true;
+        }
+        final upi = r['upiPin'] as String?;
+        if (upi != null && await vault.saveCode(id, CardCode.upiPin, upi)) {
+          any = true;
+        }
         if (any) restored++;
       }
     }

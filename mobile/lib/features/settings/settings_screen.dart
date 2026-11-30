@@ -8,6 +8,8 @@ import '../categories/categories_screen.dart';
 import '../categorise/rules_screen.dart';
 import '../diagnostics/diagnostics_screen.dart';
 import '../model/recheck_screen.dart';
+import '../transfers/providers.dart';
+import '../transfers/self_transfers_screen.dart';
 import '../lock/lock_controller.dart';
 import '../sms/raw_message_repository.dart';
 import '../sms/shortcut_guide_screen.dart';
@@ -113,6 +115,28 @@ class SettingsScreen extends ConsumerWidget {
           child: const Text('Re-check with the model'),
         ),
         const SizedBox(height: 16),
+        _Card(
+          title: 'Self transfers',
+          body: _transferText(
+            ref.watch(transferItemsProvider).asData?.value.pending.length,
+          ),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () async {
+            // The month-end reminder needs notification permission; the phone asks only once.
+            await rescheduleTransferReminder(ref, askPermission: true);
+            if (!context.mounted) return;
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const SelfTransfersScreen(),
+              ),
+            );
+            ref.invalidate(transferItemsProvider);
+          },
+          child: const Text('Review self transfers'),
+        ),
+        const SizedBox(height: 16),
         const _Card(
           title: 'Backup',
           body: 'Save an encrypted copy of your transactions, or restore one. Do this before you erase or change phone.',
@@ -151,6 +175,12 @@ class SettingsScreen extends ConsumerWidget {
     ),
   );
 }
+
+String _transferText(int? waiting) => waiting == null
+    ? 'Moves between your own accounts, card bill payments and wallet top ups are not spending.'
+    : waiting == 0
+    ? 'No possible transfers to review. Moves between your own accounts are not spending.'
+    : '$waiting possible self transfer${waiting == 1 ? '' : 's'} to review. They count as spending until you confirm.';
 
 String _lastText(DateTime? last, DateTime now) {
   if (last == null) return 'No bank message has reached the app yet.';

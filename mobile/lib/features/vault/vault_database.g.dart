@@ -1181,6 +1181,28 @@ class $CardSecretsTable extends CardSecrets
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _mpinCipherMeta = const VerificationMeta(
+    'mpinCipher',
+  );
+  @override
+  late final GeneratedColumn<String> mpinCipher = GeneratedColumn<String>(
+    'mpin_cipher',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _upiPinCipherMeta = const VerificationMeta(
+    'upiPinCipher',
+  );
+  @override
+  late final GeneratedColumn<String> upiPinCipher = GeneratedColumn<String>(
+    'upi_pin_cipher',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1197,6 +1219,8 @@ class $CardSecretsTable extends CardSecrets
     id,
     numberCipher,
     pinCipher,
+    mpinCipher,
+    upiPinCipher,
     createdAt,
   ];
   @override
@@ -1231,6 +1255,21 @@ class $CardSecretsTable extends CardSecrets
         pinCipher.isAcceptableOrUnknown(data['pin_cipher']!, _pinCipherMeta),
       );
     }
+    if (data.containsKey('mpin_cipher')) {
+      context.handle(
+        _mpinCipherMeta,
+        mpinCipher.isAcceptableOrUnknown(data['mpin_cipher']!, _mpinCipherMeta),
+      );
+    }
+    if (data.containsKey('upi_pin_cipher')) {
+      context.handle(
+        _upiPinCipherMeta,
+        upiPinCipher.isAcceptableOrUnknown(
+          data['upi_pin_cipher']!,
+          _upiPinCipherMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -1260,6 +1299,14 @@ class $CardSecretsTable extends CardSecrets
         DriftSqlType.string,
         data['${effectivePrefix}pin_cipher'],
       ),
+      mpinCipher: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mpin_cipher'],
+      ),
+      upiPinCipher: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upi_pin_cipher'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1277,11 +1324,17 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
   final String id;
   final String? numberCipher;
   final String? pinCipher;
+
+  /// Optional mobile banking PIN and UPI PIN (added in vault schema v3), each sealed on its own.
+  final String? mpinCipher;
+  final String? upiPinCipher;
   final DateTime createdAt;
   const CardSecret({
     required this.id,
     this.numberCipher,
     this.pinCipher,
+    this.mpinCipher,
+    this.upiPinCipher,
     required this.createdAt,
   });
   @override
@@ -1293,6 +1346,12 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
     }
     if (!nullToAbsent || pinCipher != null) {
       map['pin_cipher'] = Variable<String>(pinCipher);
+    }
+    if (!nullToAbsent || mpinCipher != null) {
+      map['mpin_cipher'] = Variable<String>(mpinCipher);
+    }
+    if (!nullToAbsent || upiPinCipher != null) {
+      map['upi_pin_cipher'] = Variable<String>(upiPinCipher);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -1307,6 +1366,12 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
       pinCipher: pinCipher == null && nullToAbsent
           ? const Value.absent()
           : Value(pinCipher),
+      mpinCipher: mpinCipher == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mpinCipher),
+      upiPinCipher: upiPinCipher == null && nullToAbsent
+          ? const Value.absent()
+          : Value(upiPinCipher),
       createdAt: Value(createdAt),
     );
   }
@@ -1320,6 +1385,8 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
       id: serializer.fromJson<String>(json['id']),
       numberCipher: serializer.fromJson<String?>(json['numberCipher']),
       pinCipher: serializer.fromJson<String?>(json['pinCipher']),
+      mpinCipher: serializer.fromJson<String?>(json['mpinCipher']),
+      upiPinCipher: serializer.fromJson<String?>(json['upiPinCipher']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1330,6 +1397,8 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
       'id': serializer.toJson<String>(id),
       'numberCipher': serializer.toJson<String?>(numberCipher),
       'pinCipher': serializer.toJson<String?>(pinCipher),
+      'mpinCipher': serializer.toJson<String?>(mpinCipher),
+      'upiPinCipher': serializer.toJson<String?>(upiPinCipher),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -1338,11 +1407,15 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
     String? id,
     Value<String?> numberCipher = const Value.absent(),
     Value<String?> pinCipher = const Value.absent(),
+    Value<String?> mpinCipher = const Value.absent(),
+    Value<String?> upiPinCipher = const Value.absent(),
     DateTime? createdAt,
   }) => CardSecret(
     id: id ?? this.id,
     numberCipher: numberCipher.present ? numberCipher.value : this.numberCipher,
     pinCipher: pinCipher.present ? pinCipher.value : this.pinCipher,
+    mpinCipher: mpinCipher.present ? mpinCipher.value : this.mpinCipher,
+    upiPinCipher: upiPinCipher.present ? upiPinCipher.value : this.upiPinCipher,
     createdAt: createdAt ?? this.createdAt,
   );
   CardSecret copyWithCompanion(CardSecretsCompanion data) {
@@ -1352,6 +1425,12 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
           ? data.numberCipher.value
           : this.numberCipher,
       pinCipher: data.pinCipher.present ? data.pinCipher.value : this.pinCipher,
+      mpinCipher: data.mpinCipher.present
+          ? data.mpinCipher.value
+          : this.mpinCipher,
+      upiPinCipher: data.upiPinCipher.present
+          ? data.upiPinCipher.value
+          : this.upiPinCipher,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1362,13 +1441,22 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
           ..write('id: $id, ')
           ..write('numberCipher: $numberCipher, ')
           ..write('pinCipher: $pinCipher, ')
+          ..write('mpinCipher: $mpinCipher, ')
+          ..write('upiPinCipher: $upiPinCipher, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, numberCipher, pinCipher, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    numberCipher,
+    pinCipher,
+    mpinCipher,
+    upiPinCipher,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1376,6 +1464,8 @@ class CardSecret extends DataClass implements Insertable<CardSecret> {
           other.id == this.id &&
           other.numberCipher == this.numberCipher &&
           other.pinCipher == this.pinCipher &&
+          other.mpinCipher == this.mpinCipher &&
+          other.upiPinCipher == this.upiPinCipher &&
           other.createdAt == this.createdAt);
 }
 
@@ -1383,12 +1473,16 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
   final Value<String> id;
   final Value<String?> numberCipher;
   final Value<String?> pinCipher;
+  final Value<String?> mpinCipher;
+  final Value<String?> upiPinCipher;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const CardSecretsCompanion({
     this.id = const Value.absent(),
     this.numberCipher = const Value.absent(),
     this.pinCipher = const Value.absent(),
+    this.mpinCipher = const Value.absent(),
+    this.upiPinCipher = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1396,6 +1490,8 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
     required String id,
     this.numberCipher = const Value.absent(),
     this.pinCipher = const Value.absent(),
+    this.mpinCipher = const Value.absent(),
+    this.upiPinCipher = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1404,6 +1500,8 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
     Expression<String>? id,
     Expression<String>? numberCipher,
     Expression<String>? pinCipher,
+    Expression<String>? mpinCipher,
+    Expression<String>? upiPinCipher,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1411,6 +1509,8 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
       if (id != null) 'id': id,
       if (numberCipher != null) 'number_cipher': numberCipher,
       if (pinCipher != null) 'pin_cipher': pinCipher,
+      if (mpinCipher != null) 'mpin_cipher': mpinCipher,
+      if (upiPinCipher != null) 'upi_pin_cipher': upiPinCipher,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1420,6 +1520,8 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
     Value<String>? id,
     Value<String?>? numberCipher,
     Value<String?>? pinCipher,
+    Value<String?>? mpinCipher,
+    Value<String?>? upiPinCipher,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1427,6 +1529,8 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
       id: id ?? this.id,
       numberCipher: numberCipher ?? this.numberCipher,
       pinCipher: pinCipher ?? this.pinCipher,
+      mpinCipher: mpinCipher ?? this.mpinCipher,
+      upiPinCipher: upiPinCipher ?? this.upiPinCipher,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1444,6 +1548,12 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
     if (pinCipher.present) {
       map['pin_cipher'] = Variable<String>(pinCipher.value);
     }
+    if (mpinCipher.present) {
+      map['mpin_cipher'] = Variable<String>(mpinCipher.value);
+    }
+    if (upiPinCipher.present) {
+      map['upi_pin_cipher'] = Variable<String>(upiPinCipher.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1459,6 +1569,8 @@ class CardSecretsCompanion extends UpdateCompanion<CardSecret> {
           ..write('id: $id, ')
           ..write('numberCipher: $numberCipher, ')
           ..write('pinCipher: $pinCipher, ')
+          ..write('mpinCipher: $mpinCipher, ')
+          ..write('upiPinCipher: $upiPinCipher, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2348,6 +2460,8 @@ typedef $$CardSecretsTableCreateCompanionBuilder =
       required String id,
       Value<String?> numberCipher,
       Value<String?> pinCipher,
+      Value<String?> mpinCipher,
+      Value<String?> upiPinCipher,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -2356,6 +2470,8 @@ typedef $$CardSecretsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String?> numberCipher,
       Value<String?> pinCipher,
+      Value<String?> mpinCipher,
+      Value<String?> upiPinCipher,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -2381,6 +2497,16 @@ class $$CardSecretsTableFilterComposer
 
   ColumnFilters<String> get pinCipher => $composableBuilder(
     column: $table.pinCipher,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mpinCipher => $composableBuilder(
+    column: $table.mpinCipher,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get upiPinCipher => $composableBuilder(
+    column: $table.upiPinCipher,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2414,6 +2540,16 @@ class $$CardSecretsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get mpinCipher => $composableBuilder(
+    column: $table.mpinCipher,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get upiPinCipher => $composableBuilder(
+    column: $table.upiPinCipher,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -2439,6 +2575,16 @@ class $$CardSecretsTableAnnotationComposer
 
   GeneratedColumn<String> get pinCipher =>
       $composableBuilder(column: $table.pinCipher, builder: (column) => column);
+
+  GeneratedColumn<String> get mpinCipher => $composableBuilder(
+    column: $table.mpinCipher,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get upiPinCipher => $composableBuilder(
+    column: $table.upiPinCipher,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -2478,12 +2624,16 @@ class $$CardSecretsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String?> numberCipher = const Value.absent(),
                 Value<String?> pinCipher = const Value.absent(),
+                Value<String?> mpinCipher = const Value.absent(),
+                Value<String?> upiPinCipher = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CardSecretsCompanion(
                 id: id,
                 numberCipher: numberCipher,
                 pinCipher: pinCipher,
+                mpinCipher: mpinCipher,
+                upiPinCipher: upiPinCipher,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -2492,12 +2642,16 @@ class $$CardSecretsTableTableManager
                 required String id,
                 Value<String?> numberCipher = const Value.absent(),
                 Value<String?> pinCipher = const Value.absent(),
+                Value<String?> mpinCipher = const Value.absent(),
+                Value<String?> upiPinCipher = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => CardSecretsCompanion.insert(
                 id: id,
                 numberCipher: numberCipher,
                 pinCipher: pinCipher,
+                mpinCipher: mpinCipher,
+                upiPinCipher: upiPinCipher,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

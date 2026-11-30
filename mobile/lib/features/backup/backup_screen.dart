@@ -49,9 +49,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Put card numbers and PINs in the file?'),
+        title: const Text('Put sensitive card details in the file?'),
         content: const Text(
-          'The backup file will then hold your full card numbers and any saved card PINs, '
+          'The backup file will then hold your full card numbers and any saved card PIN, MPIN and UPI PIN, '
           'locked with your passphrase. Anyone who gets the file and guesses the passphrase '
           'could read them.\n\n'
           'Use a long passphrase (at least ${BackupService.minSecretPassphraseLength} characters) '
@@ -145,7 +145,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           content: Text(
             'This backup has ${counts.transactions} transactions, ${counts.accounts} accounts, '
             '${counts.rules} merchant rules, ${counts.budgets} budgets and ${counts.cards} cards'
-            '${counts.secrets > 0 ? ', ${counts.secrets} of them with a full number or PIN' : ''}.\n\n'
+            '${counts.secrets > 0 ? ', ${counts.secrets} of them with a full number or PINs' : ''}.\n\n'
             'Restoring deletes what is on this phone now and replaces it. Original message text is not part of a backup.',
           ),
           actions: [
@@ -246,9 +246,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Include full card numbers and saved PINs'),
+          title: const Text('Include sensitive card details'),
           subtitle: const Text(
-            'Off by default. Needs your PIN or fingerprint. The CVV is never kept.',
+            'Full card numbers and any saved card PIN, MPIN and UPI PIN. Off by default. Needs your PIN or fingerprint. The CVV is never kept.',
           ),
           value: _withSecrets,
           onChanged: _busy ? null : _toggleSecrets,
