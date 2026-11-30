@@ -61,6 +61,7 @@ Future<void> seedCategories(AppDatabase db) async {
     HiddenQueue,
     Cards,
     CardBillSettings,
+    SelfTransferReviews,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -74,7 +75,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -105,6 +106,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 7) {
         await m.createTable(hiddenQueue);
+      }
+      if (from < 8) {
+        await m.createTable(selfTransferReviews);
+        await m.createIndex(selfTransferOnce);
       }
     },
     beforeOpen: (details) async {

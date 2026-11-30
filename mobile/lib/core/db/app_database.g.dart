@@ -6236,6 +6236,492 @@ class CardBillSettingsCompanion extends UpdateCompanion<CardBillSetting> {
   }
 }
 
+class $SelfTransferReviewsTable extends SelfTransferReviews
+    with TableInfo<$SelfTransferReviewsTable, SelfTransferReview> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SelfTransferReviewsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pairedTransactionIdMeta =
+      const VerificationMeta('pairedTransactionId');
+  @override
+  late final GeneratedColumn<int> pairedTransactionId = GeneratedColumn<int>(
+    'paired_transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<TransferReason, String> reason =
+      GeneratedColumn<String>(
+        'reason',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TransferReason>(
+        $SelfTransferReviewsTable.$converterreason,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<TransferAnswer, String> answer =
+      GeneratedColumn<String>(
+        'answer',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(TransferAnswer.pending.name),
+      ).withConverter<TransferAnswer>(
+        $SelfTransferReviewsTable.$converteranswer,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _answeredAtMeta = const VerificationMeta(
+    'answeredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> answeredAt = GeneratedColumn<DateTime>(
+    'answered_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    transactionId,
+    pairedTransactionId,
+    reason,
+    answer,
+    createdAt,
+    answeredAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'self_transfer_reviews';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SelfTransferReview> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('paired_transaction_id')) {
+      context.handle(
+        _pairedTransactionIdMeta,
+        pairedTransactionId.isAcceptableOrUnknown(
+          data['paired_transaction_id']!,
+          _pairedTransactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('answered_at')) {
+      context.handle(
+        _answeredAtMeta,
+        answeredAt.isAcceptableOrUnknown(data['answered_at']!, _answeredAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SelfTransferReview map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SelfTransferReview(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      pairedTransactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paired_transaction_id'],
+      ),
+      reason: $SelfTransferReviewsTable.$converterreason.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reason'],
+        )!,
+      ),
+      answer: $SelfTransferReviewsTable.$converteranswer.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}answer'],
+        )!,
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      answeredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}answered_at'],
+      ),
+    );
+  }
+
+  @override
+  $SelfTransferReviewsTable createAlias(String alias) {
+    return $SelfTransferReviewsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<TransferReason, String, String> $converterreason =
+      const EnumNameConverter<TransferReason>(TransferReason.values);
+  static JsonTypeConverter2<TransferAnswer, String, String> $converteranswer =
+      const EnumNameConverter<TransferAnswer>(TransferAnswer.values);
+}
+
+class SelfTransferReview extends DataClass
+    implements Insertable<SelfTransferReview> {
+  final int id;
+  final int transactionId;
+  final int? pairedTransactionId;
+  final TransferReason reason;
+  final TransferAnswer answer;
+  final DateTime createdAt;
+  final DateTime? answeredAt;
+  const SelfTransferReview({
+    required this.id,
+    required this.transactionId,
+    this.pairedTransactionId,
+    required this.reason,
+    required this.answer,
+    required this.createdAt,
+    this.answeredAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['transaction_id'] = Variable<int>(transactionId);
+    if (!nullToAbsent || pairedTransactionId != null) {
+      map['paired_transaction_id'] = Variable<int>(pairedTransactionId);
+    }
+    {
+      map['reason'] = Variable<String>(
+        $SelfTransferReviewsTable.$converterreason.toSql(reason),
+      );
+    }
+    {
+      map['answer'] = Variable<String>(
+        $SelfTransferReviewsTable.$converteranswer.toSql(answer),
+      );
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || answeredAt != null) {
+      map['answered_at'] = Variable<DateTime>(answeredAt);
+    }
+    return map;
+  }
+
+  SelfTransferReviewsCompanion toCompanion(bool nullToAbsent) {
+    return SelfTransferReviewsCompanion(
+      id: Value(id),
+      transactionId: Value(transactionId),
+      pairedTransactionId: pairedTransactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pairedTransactionId),
+      reason: Value(reason),
+      answer: Value(answer),
+      createdAt: Value(createdAt),
+      answeredAt: answeredAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(answeredAt),
+    );
+  }
+
+  factory SelfTransferReview.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SelfTransferReview(
+      id: serializer.fromJson<int>(json['id']),
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      pairedTransactionId: serializer.fromJson<int?>(
+        json['pairedTransactionId'],
+      ),
+      reason: $SelfTransferReviewsTable.$converterreason.fromJson(
+        serializer.fromJson<String>(json['reason']),
+      ),
+      answer: $SelfTransferReviewsTable.$converteranswer.fromJson(
+        serializer.fromJson<String>(json['answer']),
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      answeredAt: serializer.fromJson<DateTime?>(json['answeredAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'transactionId': serializer.toJson<int>(transactionId),
+      'pairedTransactionId': serializer.toJson<int?>(pairedTransactionId),
+      'reason': serializer.toJson<String>(
+        $SelfTransferReviewsTable.$converterreason.toJson(reason),
+      ),
+      'answer': serializer.toJson<String>(
+        $SelfTransferReviewsTable.$converteranswer.toJson(answer),
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'answeredAt': serializer.toJson<DateTime?>(answeredAt),
+    };
+  }
+
+  SelfTransferReview copyWith({
+    int? id,
+    int? transactionId,
+    Value<int?> pairedTransactionId = const Value.absent(),
+    TransferReason? reason,
+    TransferAnswer? answer,
+    DateTime? createdAt,
+    Value<DateTime?> answeredAt = const Value.absent(),
+  }) => SelfTransferReview(
+    id: id ?? this.id,
+    transactionId: transactionId ?? this.transactionId,
+    pairedTransactionId: pairedTransactionId.present
+        ? pairedTransactionId.value
+        : this.pairedTransactionId,
+    reason: reason ?? this.reason,
+    answer: answer ?? this.answer,
+    createdAt: createdAt ?? this.createdAt,
+    answeredAt: answeredAt.present ? answeredAt.value : this.answeredAt,
+  );
+  SelfTransferReview copyWithCompanion(SelfTransferReviewsCompanion data) {
+    return SelfTransferReview(
+      id: data.id.present ? data.id.value : this.id,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      pairedTransactionId: data.pairedTransactionId.present
+          ? data.pairedTransactionId.value
+          : this.pairedTransactionId,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      answer: data.answer.present ? data.answer.value : this.answer,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      answeredAt: data.answeredAt.present
+          ? data.answeredAt.value
+          : this.answeredAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SelfTransferReview(')
+          ..write('id: $id, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('pairedTransactionId: $pairedTransactionId, ')
+          ..write('reason: $reason, ')
+          ..write('answer: $answer, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('answeredAt: $answeredAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    transactionId,
+    pairedTransactionId,
+    reason,
+    answer,
+    createdAt,
+    answeredAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SelfTransferReview &&
+          other.id == this.id &&
+          other.transactionId == this.transactionId &&
+          other.pairedTransactionId == this.pairedTransactionId &&
+          other.reason == this.reason &&
+          other.answer == this.answer &&
+          other.createdAt == this.createdAt &&
+          other.answeredAt == this.answeredAt);
+}
+
+class SelfTransferReviewsCompanion extends UpdateCompanion<SelfTransferReview> {
+  final Value<int> id;
+  final Value<int> transactionId;
+  final Value<int?> pairedTransactionId;
+  final Value<TransferReason> reason;
+  final Value<TransferAnswer> answer;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> answeredAt;
+  const SelfTransferReviewsCompanion({
+    this.id = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.pairedTransactionId = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.answer = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.answeredAt = const Value.absent(),
+  });
+  SelfTransferReviewsCompanion.insert({
+    this.id = const Value.absent(),
+    required int transactionId,
+    this.pairedTransactionId = const Value.absent(),
+    required TransferReason reason,
+    this.answer = const Value.absent(),
+    required DateTime createdAt,
+    this.answeredAt = const Value.absent(),
+  }) : transactionId = Value(transactionId),
+       reason = Value(reason),
+       createdAt = Value(createdAt);
+  static Insertable<SelfTransferReview> custom({
+    Expression<int>? id,
+    Expression<int>? transactionId,
+    Expression<int>? pairedTransactionId,
+    Expression<String>? reason,
+    Expression<String>? answer,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? answeredAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (pairedTransactionId != null)
+        'paired_transaction_id': pairedTransactionId,
+      if (reason != null) 'reason': reason,
+      if (answer != null) 'answer': answer,
+      if (createdAt != null) 'created_at': createdAt,
+      if (answeredAt != null) 'answered_at': answeredAt,
+    });
+  }
+
+  SelfTransferReviewsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? transactionId,
+    Value<int?>? pairedTransactionId,
+    Value<TransferReason>? reason,
+    Value<TransferAnswer>? answer,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? answeredAt,
+  }) {
+    return SelfTransferReviewsCompanion(
+      id: id ?? this.id,
+      transactionId: transactionId ?? this.transactionId,
+      pairedTransactionId: pairedTransactionId ?? this.pairedTransactionId,
+      reason: reason ?? this.reason,
+      answer: answer ?? this.answer,
+      createdAt: createdAt ?? this.createdAt,
+      answeredAt: answeredAt ?? this.answeredAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (pairedTransactionId.present) {
+      map['paired_transaction_id'] = Variable<int>(pairedTransactionId.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(
+        $SelfTransferReviewsTable.$converterreason.toSql(reason.value),
+      );
+    }
+    if (answer.present) {
+      map['answer'] = Variable<String>(
+        $SelfTransferReviewsTable.$converteranswer.toSql(answer.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (answeredAt.present) {
+      map['answered_at'] = Variable<DateTime>(answeredAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SelfTransferReviewsCompanion(')
+          ..write('id: $id, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('pairedTransactionId: $pairedTransactionId, ')
+          ..write('reason: $reason, ')
+          ..write('answer: $answer, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('answeredAt: $answeredAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6255,6 +6741,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CardBillSettingsTable cardBillSettings = $CardBillSettingsTable(
     this,
   );
+  late final $SelfTransferReviewsTable selfTransferReviews =
+      $SelfTransferReviewsTable(this);
   late final Index rawMessagesHash = Index(
     'raw_messages_hash',
     'CREATE INDEX raw_messages_hash ON raw_messages (content_hash)',
@@ -6283,6 +6771,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'budget_alert_once',
     'CREATE UNIQUE INDEX budget_alert_once ON budget_alert_log (category_name, period, threshold)',
   );
+  late final Index selfTransferOnce = Index(
+    'self_transfer_once',
+    'CREATE UNIQUE INDEX self_transfer_once ON self_transfer_reviews (transaction_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6302,6 +6794,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     hiddenQueue,
     cards,
     cardBillSettings,
+    selfTransferReviews,
     rawMessagesHash,
     rawMessagesReceived,
     txnDate,
@@ -6309,6 +6802,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     txnCategoryDate,
     txnFingerprint,
     budgetAlertOnce,
+    selfTransferOnce,
   ];
 }
 
@@ -10789,6 +11283,273 @@ typedef $$CardBillSettingsTableProcessedTableManager =
       CardBillSetting,
       PrefetchHooks Function({bool cardId})
     >;
+typedef $$SelfTransferReviewsTableCreateCompanionBuilder =
+    SelfTransferReviewsCompanion Function({
+      Value<int> id,
+      required int transactionId,
+      Value<int?> pairedTransactionId,
+      required TransferReason reason,
+      Value<TransferAnswer> answer,
+      required DateTime createdAt,
+      Value<DateTime?> answeredAt,
+    });
+typedef $$SelfTransferReviewsTableUpdateCompanionBuilder =
+    SelfTransferReviewsCompanion Function({
+      Value<int> id,
+      Value<int> transactionId,
+      Value<int?> pairedTransactionId,
+      Value<TransferReason> reason,
+      Value<TransferAnswer> answer,
+      Value<DateTime> createdAt,
+      Value<DateTime?> answeredAt,
+    });
+
+class $$SelfTransferReviewsTableFilterComposer
+    extends Composer<_$AppDatabase, $SelfTransferReviewsTable> {
+  $$SelfTransferReviewsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pairedTransactionId => $composableBuilder(
+    column: $table.pairedTransactionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TransferReason, TransferReason, String>
+  get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TransferAnswer, TransferAnswer, String>
+  get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SelfTransferReviewsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SelfTransferReviewsTable> {
+  $$SelfTransferReviewsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pairedTransactionId => $composableBuilder(
+    column: $table.pairedTransactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answer => $composableBuilder(
+    column: $table.answer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SelfTransferReviewsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SelfTransferReviewsTable> {
+  $$SelfTransferReviewsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pairedTransactionId => $composableBuilder(
+    column: $table.pairedTransactionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<TransferReason, String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<TransferAnswer, String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SelfTransferReviewsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SelfTransferReviewsTable,
+          SelfTransferReview,
+          $$SelfTransferReviewsTableFilterComposer,
+          $$SelfTransferReviewsTableOrderingComposer,
+          $$SelfTransferReviewsTableAnnotationComposer,
+          $$SelfTransferReviewsTableCreateCompanionBuilder,
+          $$SelfTransferReviewsTableUpdateCompanionBuilder,
+          (
+            SelfTransferReview,
+            BaseReferences<
+              _$AppDatabase,
+              $SelfTransferReviewsTable,
+              SelfTransferReview
+            >,
+          ),
+          SelfTransferReview,
+          PrefetchHooks Function()
+        > {
+  $$SelfTransferReviewsTableTableManager(
+    _$AppDatabase db,
+    $SelfTransferReviewsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SelfTransferReviewsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SelfTransferReviewsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SelfTransferReviewsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> transactionId = const Value.absent(),
+                Value<int?> pairedTransactionId = const Value.absent(),
+                Value<TransferReason> reason = const Value.absent(),
+                Value<TransferAnswer> answer = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> answeredAt = const Value.absent(),
+              }) => SelfTransferReviewsCompanion(
+                id: id,
+                transactionId: transactionId,
+                pairedTransactionId: pairedTransactionId,
+                reason: reason,
+                answer: answer,
+                createdAt: createdAt,
+                answeredAt: answeredAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int transactionId,
+                Value<int?> pairedTransactionId = const Value.absent(),
+                required TransferReason reason,
+                Value<TransferAnswer> answer = const Value.absent(),
+                required DateTime createdAt,
+                Value<DateTime?> answeredAt = const Value.absent(),
+              }) => SelfTransferReviewsCompanion.insert(
+                id: id,
+                transactionId: transactionId,
+                pairedTransactionId: pairedTransactionId,
+                reason: reason,
+                answer: answer,
+                createdAt: createdAt,
+                answeredAt: answeredAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SelfTransferReviewsTable, SelfTransferReview>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SelfTransferReviewsTable,
+                    SelfTransferReview
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SelfTransferReviewsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SelfTransferReviewsTable,
+      SelfTransferReview,
+      $$SelfTransferReviewsTableFilterComposer,
+      $$SelfTransferReviewsTableOrderingComposer,
+      $$SelfTransferReviewsTableAnnotationComposer,
+      $$SelfTransferReviewsTableCreateCompanionBuilder,
+      $$SelfTransferReviewsTableUpdateCompanionBuilder,
+      (
+        SelfTransferReview,
+        BaseReferences<
+          _$AppDatabase,
+          $SelfTransferReviewsTable,
+          SelfTransferReview
+        >,
+      ),
+      SelfTransferReview,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10821,4 +11582,6 @@ class $AppDatabaseManager {
       $$CardsTableTableManager(_db, _db.cards);
   $$CardBillSettingsTableTableManager get cardBillSettings =>
       $$CardBillSettingsTableTableManager(_db, _db.cardBillSettings);
+  $$SelfTransferReviewsTableTableManager get selfTransferReviews =>
+      $$SelfTransferReviewsTableTableManager(_db, _db.selfTransferReviews);
 }

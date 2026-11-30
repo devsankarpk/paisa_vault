@@ -12,6 +12,11 @@ enum Direction { debit, credit }
 
 enum TransactionStatus { confirmed, pleaseConfirm }
 
+/// Why two transactions (or one) look like the owner's own money moving.
+enum TransferReason { ownAccounts, cardBill, walletTopUp }
+
+enum TransferAnswer { pending, yes, no }
+
 enum RawMessageStatus { newMessage, processed, ignored, failed }
 
 /// Key-value app settings.
@@ -235,4 +240,21 @@ class CardBillSettings extends Table {
 
   /// Days before the due date to remind, comma separated, for example "5,1".
   TextColumn get reminderDays => text().withDefault(const Constant('5,1'))();
+}
+
+/// A suggestion that a transaction is the owner's own money moving, not spending. [transactionId]
+/// is the main leg, [pairedTransactionId] the other side when both legs were found. The ids are
+/// plain numbers, not foreign keys: hiding or deleting a transaction must never be blocked by a
+/// suggestion. [answer] is what the owner said.
+@TableIndex(name: 'self_transfer_once', columns: {#transactionId}, unique: true)
+class SelfTransferReviews extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get transactionId => integer()();
+  IntColumn get pairedTransactionId => integer().nullable()();
+  TextColumn get reason => textEnum<TransferReason>()();
+  TextColumn get answer => textEnum<TransferAnswer>().withDefault(
+    Constant(TransferAnswer.pending.name),
+  )();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get answeredAt => dateTime().nullable()();
 }

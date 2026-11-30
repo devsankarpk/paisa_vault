@@ -91,6 +91,9 @@ class BackupService {
       'cards': rows(await _db.select(_db.cards).get()),
       'cardBillSettings': rows(await _db.select(_db.cardBillSettings).get()),
       'transactions': transactions,
+      'selfTransferReviews': rows(
+        await _db.select(_db.selfTransferReviews).get(),
+      ),
       if (secrets != null)
         'cardSecrets': [
           for (final c in secrets)
@@ -209,6 +212,7 @@ class BackupService {
     await _db.transaction(() async {
       // Children first, so nothing points at a missing parent while deleting.
       await _db.delete(_db.budgetAlertLog).go();
+      await _db.delete(_db.selfTransferReviews).go();
       await _db.delete(_db.cardBillSettings).go();
       await _db.delete(_db.cards).go();
       await _db.delete(_db.transactions).go();
@@ -247,6 +251,11 @@ class BackupService {
         BudgetAlertLogData.fromJson,
       );
       await put(_db.transactions, 'transactions', Transaction.fromJson);
+      await put(
+        _db.selfTransferReviews,
+        'selfTransferReviews',
+        SelfTransferReview.fromJson,
+      );
     });
     var restored = 0;
     if (vault != null) {

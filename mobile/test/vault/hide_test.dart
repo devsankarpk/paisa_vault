@@ -75,6 +75,27 @@ void main() {
         );
   }
 
+  test(
+    'hiding a transaction removes self transfer suggestions that name it',
+    () async {
+      final a = await add('Own A', 5000);
+      final b = await add('Own B', 5000);
+      await db
+          .into(db.selfTransferReviews)
+          .insert(
+            SelfTransferReviewsCompanion.insert(
+              transactionId: a,
+              pairedTransactionId: Value(b),
+              reason: TransferReason.ownAccounts,
+              createdAt: DateTime(2026, 11, 20),
+            ),
+          );
+      await vault.openWithPin('2468');
+      await hide.hide(a);
+      expect(await db.select(db.selfTransferReviews).get(), isEmpty);
+    },
+  );
+
   test('a locked vault refuses to hide anything', () async {
     final id = await add('Secret Shop', 50000);
     expect(() => hide.hide(id), throwsStateError);
