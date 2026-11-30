@@ -238,6 +238,8 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Encrypted file export and import (done 30 Nov: .pvhousehold file, same locking as backups, only from a paired phone, import replaces the sender's copies, older file refused; not tried across two phones)
 - [x] LAN-only network test (automated part done 30 Nov: 10 tests, report and real-phone checklist in docs/NETWORK_TEST.md; real Wi-Fi isolation, hotspot and mid-sync Wi-Fi drop still to check on phones)
 - [x] Phase 4 security review (done 30 Nov: docs/SECURITY_REVIEW_PHASE4.md; found the app's server still had a placeholder handler so real phones could not sync, fixed with a test; two small size limits added; not tried on two phones)
+- [ ] Phase review and demo (review written 30 Nov: docs/PHASE4_REVIEW.md with demo script; the demo and the exit gate need two real phones)
+
 **Exit gate**
 
 - [ ] Two phones pair and sync both ways
@@ -253,7 +255,7 @@ Status values: Not started, In progress, Blocked, Done.
 - [ ] Visual polish
 - [ ] Accessibility pass
 - [ ] Mid-range Android performance and battery
-- [ ] Privacy review and SDK audit
+- [ ] Privacy review and SDK audit (SDK audit written 30 Nov: docs/SDK_AUDIT.md; Google ML Kit (card scan, Android QR scan) may send device and usage diagnostics, now that Android has INTERNET; decision needed; privacy review of data inventory still to do)
 - [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing
 - [ ] Apple: privacy label, review notes, listing
 - [ ] Model licence screen if required
@@ -363,3 +365,5 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | Household file fallback: send and import a passphrase-locked file of the shared transactions, from a paired phone only. Network test is next. |
 | 30 Nov 2026 | Network test: only home addresses, network code in two files, isolated Wi-Fi, phone off, silent phone, cut off mid-sync. Fixed a raw error when the partner drops mid-sync. Report in docs/NETWORK_TEST.md. Phase 4 security review is next. |
 | 30 Nov 2026 | Phase 4 security review: 11 findings in docs/SECURITY_REVIEW_PHASE4.md. Biggest: the app's household server answered every request with a placeholder, so two real phones could not have synced; fixed and now covered by the sync tests. Phase review and demo are next. |
+| 30 Nov 2026 | Phase 4 review written (docs/PHASE4_REVIEW.md): built items, test results, exit gate state, demo script. Gate not passed: needs two real phones. |
+| 30 Nov 2026 | Phase 5 started with the SDK audit (docs/SDK_AUDIT.md). All direct dependencies pass except Google ML Kit, which carries Google's logging code and, per Google, collects device and usage diagnostics. Needs a decision: capture traffic, replace, or disclose. |
