@@ -12,6 +12,7 @@ import '../categorise/ask_screen.dart';
 import '../search/search_screen.dart';
 import '../vault/hidden_screen.dart';
 import 'add_message_screen.dart';
+import '../reports/reports_screen.dart';
 import '../settings/settings_screen.dart';
 import 'format.dart';
 import 'providers.dart';
@@ -42,6 +43,13 @@ class TransactionsScreen extends ConsumerWidget {
             icon: const Icon(Icons.insights_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const DashboardScreen()),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Reports',
+            icon: const Icon(Icons.bar_chart_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
             ),
           ),
           IconButton(
