@@ -11,6 +11,8 @@ import 'package:paisa_vault/features/household/household_identity.dart';
 import 'package:paisa_vault/features/household/household_node.dart';
 import 'package:paisa_vault/features/household/household_sync.dart';
 import 'package:paisa_vault/features/household/peer_repository.dart';
+import 'package:paisa_vault/features/household/providers.dart'
+    show buildHouseholdNode;
 import 'package:paisa_vault/testing/fakes.dart';
 
 class _Net {
@@ -95,12 +97,13 @@ void main() {
     final clock = FakeClock(DateTime(2026, 12, 1, 10));
     final peers = PeerRepository(db, clock);
     final sync = HouseholdSync(db, clock);
-    final node = HouseholdNode(
+    // Built the way the app builds it, so a wrong handler in the app shows up here.
+    final node = buildHouseholdNode(
       identity: id,
       peers: peers,
+      sync: sync,
       discovery: _Discovery(net),
       allowLoopback: true,
-      handler: sync.handle,
     );
     return Phone(db, id, peers, sync, node);
   }

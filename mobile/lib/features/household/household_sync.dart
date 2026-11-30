@@ -466,6 +466,9 @@ class HouseholdSync {
       if (items is! List || gone is! List) {
         throw const LinkException('bad batch');
       }
+      if (items.length + gone.length > batchSize) {
+        throw const LinkException('the other phone sent too much at once');
+      }
       await apply(
         peer.id,
         items: [

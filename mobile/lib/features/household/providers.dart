@@ -152,6 +152,23 @@ Future<String> syncWithPeer(
   }
 }
 
+/// Builds this phone's household server. Its only job is to hand paired phones' requests to
+/// [sync]; anything else is refused by the node itself. Separate from the provider so a test
+/// can build exactly what the app builds.
+HouseholdNode buildHouseholdNode({
+  required HouseholdIdentity identity,
+  required PeerRepository peers,
+  required HouseholdSync sync,
+  required PeerDiscovery discovery,
+  bool allowLoopback = false,
+}) => HouseholdNode(
+  identity: identity,
+  peers: peers,
+  discovery: discovery,
+  allowLoopback: allowLoopback,
+  handler: sync.handle,
+);
+
 /// This phone's household server, running while a screen that watches it is open. Null when
 /// the phone is not on a Wi-Fi network. It answers only paired phones.
 final householdNodeProvider = FutureProvider.autoDispose<HouseholdNode?>((
@@ -159,15 +176,11 @@ final householdNodeProvider = FutureProvider.autoDispose<HouseholdNode?>((
 ) async {
   final address = await findHomeAddress();
   if (address == null) return null;
-  final node = HouseholdNode(
+  final node = buildHouseholdNode(
     identity: ref.watch(householdIdentityProvider),
     peers: await ref.watch(peerRepositoryProvider.future),
+    sync: await ref.watch(householdSyncProvider.future),
     discovery: NsdDiscovery(),
-    // Sync requests arrive here in a later step. Anything else is refused.
-    handler: (peer, request) async => {
-      'type': 'error',
-      'reason': 'unknown request',
-    },
   );
   ref.onDispose(() => node.stop());
   await node.start(address);

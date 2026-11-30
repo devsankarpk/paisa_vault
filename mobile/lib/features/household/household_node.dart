@@ -61,6 +61,9 @@ class HouseholdNode {
   /// Largest request or reply accepted.
   static const maxMessage = 8 * 1024 * 1024;
 
+  /// Largest body accepted when opening a session (a hello is about 250 bytes).
+  static const maxOpenBody = 4096;
+
   HttpServer? _server;
   final _sessions = <String, _ServerSession>{};
   int _nextId = 0;
@@ -108,7 +111,11 @@ class HouseholdNode {
       if (r.uri.path != '/session/open' && r.uri.path != '/session/msg') {
         return await _reply(r.response, 404);
       }
-      final body = await _readBody(r);
+      // Opening a session comes before any check of who is calling, so it stays tiny.
+      final body = await _readBody(
+        r,
+        r.uri.path == '/session/open' ? maxOpenBody : maxMessage * 2,
+      );
       if (body == null) return await _reply(r.response, 400);
       switch (r.uri.path) {
         case '/session/open':
@@ -125,12 +132,12 @@ class HouseholdNode {
     }
   }
 
-  Future<Map<String, Object?>?> _readBody(HttpRequest r) async {
-    if (r.contentLength > maxMessage * 2) return null;
+  Future<Map<String, Object?>?> _readBody(HttpRequest r, int limit) async {
+    if (r.contentLength > limit) return null;
     final bytes = BytesBuilder();
     await for (final chunk in r) {
       bytes.add(chunk);
-      if (bytes.length > maxMessage * 2) return null;
+      if (bytes.length > limit) return null;
     }
     try {
       final j = jsonDecode(utf8.decode(bytes.takeBytes()));
@@ -316,6 +323,11 @@ class PeerLink {
         return (jsonDecode(utf8.decode(plain)) as Map).cast<String, Object?>();
       } on ChannelException {
         throw const LinkException('reply was not authentic');
+      } on LinkException {
+        rethrow;
+      } catch (_) {
+        // The other phone went away, the Wi-Fi dropped or it stopped answering.
+        throw const LinkException('lost contact with the other phone');
       } finally {
         turn.complete();
       }
