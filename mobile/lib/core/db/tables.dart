@@ -258,3 +258,16 @@ class SelfTransferReviews extends Table {
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get answeredAt => dateTime().nullable()();
 }
+
+/// A phone paired for household sharing. [publicKey] is its Ed25519 identity key (base64): it is
+/// how this phone recognises the other one. A revoked peer is kept as a record but is never
+/// talked to again. These rows belong to this phone's identity, so they are not in the backup.
+@TableIndex(name: 'household_peer_key', columns: {#publicKey}, unique: true)
+class HouseholdPeers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get publicKey => text()();
+  DateTimeColumn get pairedAt => dateTime()();
+  DateTimeColumn get lastSyncAt => dateTime().nullable()();
+  DateTimeColumn get revokedAt => dateTime().nullable()();
+}

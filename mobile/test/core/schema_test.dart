@@ -34,7 +34,7 @@ void main() {
   }
 
   test('schema creates the planned tables', () async {
-    expect(db.schemaVersion, 8);
+    expect(db.schemaVersion, 9);
     expect(
       await names('table'),
       containsAll([
@@ -76,7 +76,7 @@ void main() {
     db = AppDatabase(openEncrypted(file, key));
     expect((await db.select(db.banks).get()).single.code, 'HDFC');
     final v = await db.customSelect('pragma user_version').getSingle();
-    expect(v.read<int>('user_version'), 8);
+    expect(v.read<int>('user_version'), 9);
   });
 
   test('transaction stores paise and currency, with safe defaults', () async {

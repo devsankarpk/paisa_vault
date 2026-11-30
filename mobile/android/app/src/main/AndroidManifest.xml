@@ -4,9 +4,10 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- ML Kit (card scan) asks for network access to download models and send usage data. The
-         text model is bundled, and this app promises no internet at all, so it is removed. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+    <!-- Household sharing talks to the paired phone on the home Wi-Fi (Phase 4). The app refuses
+         any address that is not a home network address. ML Kit (card scan) also asks for network
+         state, which nothing here needs, so that one is removed. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
     <application
         android:label="Paisa Vault"

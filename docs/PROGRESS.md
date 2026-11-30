@@ -224,10 +224,10 @@ Status values: Not started, In progress, Blocked, Done.
 
 [Details](phases/phase-4-household-sharing.md)
 
-- [ ] Key design and pairing storage
-- [ ] QR pairing with 6-digit code
-- [ ] Unpair and revoke
-- [ ] INTERNET and local-network permissions added
+- [x] Key design and pairing storage (done 30 Nov, docs/adr/0004-household-keys.md: Ed25519 identity per phone with the seed in the Keystore or Keychain; QR text with public key, one-time secret, name and address; pairing proof and 6-digit confirmation code from both keys and the QR secret; household_peers table (schema v9, not in the backup); sessions with fresh X25519 keys signed by the identities, one AES-256-GCM key per direction, counters that reject repeated, skipped, reordered or changed messages; remove and re-pair a phone; erase deletes the seed; 27 tests; no screens, no network yet; Phase 3 exit gate not passed yet, this runs ahead of it)
+- [x] QR pairing with 6-digit code (built 30 Nov, not tried on two phones yet: Settings, Household sharing; one phone shows a QR (works once, 3 minutes, screen protected), the other scans it; both show 6 digits and each owner says match or differ, and nothing is saved unless both match; the phones talk directly over a small local web server on the home Wi-Fi; only home network addresses (10.x, 172.16-31.x, 192.168.x, 169.254.x) are ever used or accepted, never a public address; unlimited junk requests are turned away; 11 protocol tests on a real local socket and 2 screen tests)
+- [x] Unpair and revoke (done 30 Nov: Remove on the Household screen after a confirm that says to remove it on the other phone too; a removed phone is not recognised again until paired afresh; re-pairing the same phone works)
+- [x] INTERNET and local-network permissions added (done 30 Nov: Android INTERNET and CAMERA (for the QR scan) added, ACCESS_NETWORK_STATE kept out; iPhone NSLocalNetworkUsageDescription added, camera text updated; the release APK still has no READ_SMS; discovery keys (NSBonjourServices, Android multicast lock) come with discovery; the app code accepts only home network addresses)
 - [ ] Local transport and mDNS, with IP fallback
 - [ ] E2E encrypted delta sync
 - [ ] Shared flag and share rules
@@ -353,3 +353,5 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | PDF and CSV export from the Reports screen, with a not-encrypted warning. New package pdf. |
 | 30 Nov 2026 | Encrypted export (.pvexport) from Reports, and an Open encrypted export viewer. Backup and export now share one passphrase-locking class. |
 | 30 Nov 2026 | Reconciliation tests for reports: month boundaries, time zones, leap day, extreme amounts, and report vs CSV vs main screen vs budgets. |
+| 30 Nov 2026 | Phase 4 started ahead of the Phase 3 gate: household key design (ADR 0004), pairing and secure session crypto, household_peers table (schema v9). No screens or network yet. |
+| 30 Nov 2026 | Household pairing screens and the local pairing protocol. The Android app now has INTERNET (and CAMERA for the QR scan); the iPhone app asks for local network access. Release APK 330 MB. |

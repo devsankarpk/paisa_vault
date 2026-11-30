@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../core/db/key_store.dart';
 import '../../core/secret_store.dart';
 import '../../services/sms_source.dart';
+import '../household/household_identity.dart';
 import '../vault/biometric_key_store.dart';
 import '../vault/hidden_guard.dart';
 import '../vault/vault_key_service.dart';
@@ -43,6 +44,7 @@ class EraseService {
     'pv_shortcut_guide_seen',
     ...VaultKeyService.secretKeys,
     HiddenGuard.keyName,
+    HouseholdIdentity.seedKey,
   ];
 
   static const files = [
