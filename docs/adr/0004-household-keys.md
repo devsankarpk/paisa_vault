@@ -38,9 +38,54 @@ Two phones of one household share chosen transactions over the same Wi-Fi, end t
 - The client checks the server's Hello against the stored key, so a phone at the right address that is not the paired phone is detected. A removed phone loses even an open session on its next message.
 - Limits: 4 sessions, 2 minutes idle, 8 MB per message. Connections from a non-home address are refused. If mDNS cannot find the phone (isolated Wi-Fi), the owner types the address shown on the other phone; if the network blocks phone-to-phone traffic altogether, the file export is the fallback.
 
+## What is synced and how (built 30 Nov)
+
+- **What is shared:** a transaction whose switch is on, or whose category the owner chose. Never a confirmed self transfer, the Transfer category, a transaction still to be checked, a hidden transaction (it is not in main.db), the note, the message text or any account number. The other phone gets amount, currency, direction, date, merchant, category, channel, bank, last 4, account kind, reference and the fingerprint (needed for duplicate matching).
+- **Changes only:** `household_sent` keeps, per paired phone, the version hash of each transaction it was told about. The next sync sends what is new or changed, and ids that stopped being shared as "gone". A row is written only after the other phone's confirmation. Applying an item is an upsert on (phone, remote id) and the same version twice is ignored, so repeating or resuming a sync is safe.
+- **Order of a sync:** push own changes (batches of 400, each acknowledged), then pull the other's (each confirmed). Either phone can start it; both end up with both sides' changes.
+- **Validation:** the receiving side checks every item (types, positive integer amount, direction, string lengths) and skips what is wrong. A batch over 400 or a wrong shape is refused.
+- **Not in the backup:** received transactions, sent state and the log belong to the pairing, which is not restored with a backup.
+
+## Duplicates on a joint account (built 30 Nov)
+
+A joint account sends the same bank SMS to both phones, so both make the same transaction. Each phone keeps its own copy and marks the partner's copy as a duplicate, so the payment is counted and shown once on each phone (the combined home budget will use own copies plus received copies that are not duplicates).
+
+- **Match:** same bank, last 4 digits, amount, direction and bank reference, within 36 hours. Without a bank reference on either copy nothing matches, the same rule as the ordinary duplicate check, so two real payments of one amount are never merged.
+- **Hidden payments:** if the owner hid their copy, the partner's copy of the same payment (same fingerprint, which needs a reference) is marked with the value 0 and not shown, so a hidden payment cannot be seen through the partner's phone. Unhide makes it show again.
+- **Self-healing:** matching runs again after every sync and whenever the shared list opens, so an own copy that arrives later, is deleted or is hidden changes the result.
+
+## Conflict rules (edits on both phones)
+
+The rule is **one writer per transaction**, so there is nothing to merge.
+
+- **The owner decides.** A phone's own transactions are changed only by that phone. The partner receives a separate copy (in household_transactions), and an edit, an unshare or a delete on the owner's phone replaces or removes that copy at the next sync. The partner's copy can never change the owner's data.
+- **Same payment on both phones (joint account).** Each phone keeps its own copy as made, including its own category. If the two phones filed it differently, each phone shows its **own** category and the partner's copy is listed as a duplicate. Neither phone's edit overwrites the other.
+- **No clocks.** The payment's date comes from the SMS, and nothing in sync is decided by comparing times, so a wrong clock on either phone changes nothing. Versions are a hash of the shared fields: same hash, nothing to do.
+- **No overlapping syncs.** While a phone runs its own sync with a peer it refuses that peer's requests ("busy"), and it refuses to start a second sync with the same peer. This stops an older batch landing after a newer one. The user just syncs again.
+- **Sharing again** after an unshare brings the copy back; a lost answer is repaired by sending again, because a change is marked sent only after the confirmation.
+
+## Home budget
+
+A combined view of this month's spending per household category (the categories you share, plus any with a home limit). Money out only.
+
+- **What counts:** this phone's shared transactions (the share switch or a shared category, never self transfers, never unconfirmed) plus the partner's received ones, each payment once. A partner copy that matches one of my shared copies is skipped. If my copy of a joint payment is not shared, the partner's copy counts, because it is the one the household sees. A partner copy that matches something I hid never counts.
+- **What does not:** personal budgets, unshared transactions, hidden transactions, other months, money in. Nothing from the vault is read.
+- **Limits:** one per category, kept on this phone only (settings key `household_budgets`), not synced, so the screen asks you to set the same figure on both phones. No alerts for the home budget yet.
+
+## File fallback
+
+When Wi-Fi sync is not possible, **Send a file instead of syncing** makes a `.pvhousehold` file and **Import a file from your partner** reads one.
+
+- **Locking:** the same as backups and exports (passphrase only, PBKDF2 600,000 rounds, AES-256-GCM), with its own file type (PVHH), so a backup or export cannot be opened as one. Passphrase at least 8 characters, never stored.
+- **Content:** exactly what sync sends: the shared transactions with the same fields (no notes, no message text, no account numbers, nothing hidden, no self transfers), always the full current set, plus a short tag of the sender's identity key and the time it was made.
+- **Only from a paired phone.** The file names its sender by that tag; a tag that matches no active paired phone, or a removed phone, is refused. The passphrase protects the file in transit, it does not make anyone a household member. So pairing (once, on the same Wi-Fi) still comes first.
+- **Import replaces:** the sender's copies become the file's contents: new and edited ones are added, ones no longer in the file are removed. Duplicate matching runs as for sync.
+- **Order:** a file older than one already imported from the same phone is refused, so an old WhatsApp attachment cannot undo newer data. This compares times made by the same sender, never two phones' clocks.
+- Sending a file marks nothing as sent, because nobody confirmed it; the next Wi-Fi sync sends the same changes again and the receiver ignores what it already has.
+
 ## Phase 4 still to do
 
-Discovery by name (mDNS, with the iPhone Bonjour keys and the Android multicast lock), delta sync over the secure session, shared flag and share rules, received transactions, duplicate handling for joint accounts, conflict rules, home budget, file fallback, network test, and a security review of the whole of Phase 4.
+network test, and a security review of the whole of Phase 4.
 
 ## Checks
 

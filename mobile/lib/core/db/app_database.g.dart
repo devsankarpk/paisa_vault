@@ -7127,6 +7127,1784 @@ class HouseholdPeersCompanion extends UpdateCompanion<HouseholdPeer> {
   }
 }
 
+class $HouseholdTransactionsTable extends HouseholdTransactions
+    with TableInfo<$HouseholdTransactionsTable, HouseholdTransaction> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HouseholdTransactionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _peerIdMeta = const VerificationMeta('peerId');
+  @override
+  late final GeneratedColumn<int> peerId = GeneratedColumn<int>(
+    'peer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<int> remoteId = GeneratedColumn<int>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPaiseMeta = const VerificationMeta(
+    'amountPaise',
+  );
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+    'amount_paise',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('INR'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Direction, String> direction =
+      GeneratedColumn<String>(
+        'direction',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Direction>(
+        $HouseholdTransactionsTable.$converterdirection,
+      );
+  static const VerificationMeta _merchantMeta = const VerificationMeta(
+    'merchant',
+  );
+  @override
+  late final GeneratedColumn<String> merchant = GeneratedColumn<String>(
+    'merchant',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryNameMeta = const VerificationMeta(
+    'categoryName',
+  );
+  @override
+  late final GeneratedColumn<String> categoryName = GeneratedColumn<String>(
+    'category_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bankCodeMeta = const VerificationMeta(
+    'bankCode',
+  );
+  @override
+  late final GeneratedColumn<String> bankCode = GeneratedColumn<String>(
+    'bank_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _last4Meta = const VerificationMeta('last4');
+  @override
+  late final GeneratedColumn<String> last4 = GeneratedColumn<String>(
+    'last4',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _accountKindMeta = const VerificationMeta(
+    'accountKind',
+  );
+  @override
+  late final GeneratedColumn<String> accountKind = GeneratedColumn<String>(
+    'account_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _referenceMeta = const VerificationMeta(
+    'reference',
+  );
+  @override
+  late final GeneratedColumn<String> reference = GeneratedColumn<String>(
+    'reference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _duplicateOfIdMeta = const VerificationMeta(
+    'duplicateOfId',
+  );
+  @override
+  late final GeneratedColumn<int> duplicateOfId = GeneratedColumn<int>(
+    'duplicate_of_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _receivedAtMeta = const VerificationMeta(
+    'receivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> receivedAt = GeneratedColumn<DateTime>(
+    'received_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    peerId,
+    remoteId,
+    amountPaise,
+    currency,
+    direction,
+    merchant,
+    categoryName,
+    channel,
+    bankCode,
+    last4,
+    accountKind,
+    reference,
+    fingerprint,
+    occurredAt,
+    version,
+    duplicateOfId,
+    receivedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'household_transactions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HouseholdTransaction> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('peer_id')) {
+      context.handle(
+        _peerIdMeta,
+        peerId.isAcceptableOrUnknown(data['peer_id']!, _peerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_peerIdMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remoteIdMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+        _amountPaiseMeta,
+        amountPaise.isAcceptableOrUnknown(
+          data['amount_paise']!,
+          _amountPaiseMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('merchant')) {
+      context.handle(
+        _merchantMeta,
+        merchant.isAcceptableOrUnknown(data['merchant']!, _merchantMeta),
+      );
+    }
+    if (data.containsKey('category_name')) {
+      context.handle(
+        _categoryNameMeta,
+        categoryName.isAcceptableOrUnknown(
+          data['category_name']!,
+          _categoryNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    }
+    if (data.containsKey('bank_code')) {
+      context.handle(
+        _bankCodeMeta,
+        bankCode.isAcceptableOrUnknown(data['bank_code']!, _bankCodeMeta),
+      );
+    }
+    if (data.containsKey('last4')) {
+      context.handle(
+        _last4Meta,
+        last4.isAcceptableOrUnknown(data['last4']!, _last4Meta),
+      );
+    }
+    if (data.containsKey('account_kind')) {
+      context.handle(
+        _accountKindMeta,
+        accountKind.isAcceptableOrUnknown(
+          data['account_kind']!,
+          _accountKindMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reference')) {
+      context.handle(
+        _referenceMeta,
+        reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
+      );
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fingerprintMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('duplicate_of_id')) {
+      context.handle(
+        _duplicateOfIdMeta,
+        duplicateOfId.isAcceptableOrUnknown(
+          data['duplicate_of_id']!,
+          _duplicateOfIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('received_at')) {
+      context.handle(
+        _receivedAtMeta,
+        receivedAt.isAcceptableOrUnknown(data['received_at']!, _receivedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_receivedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HouseholdTransaction map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HouseholdTransaction(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      peerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}peer_id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}remote_id'],
+      )!,
+      amountPaise: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_paise'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      direction: $HouseholdTransactionsTable.$converterdirection.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}direction'],
+        )!,
+      ),
+      merchant: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}merchant'],
+      ),
+      categoryName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_name'],
+      ),
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      ),
+      bankCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_code'],
+      ),
+      last4: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last4'],
+      ),
+      accountKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_kind'],
+      ),
+      reference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference'],
+      ),
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
+      duplicateOfId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duplicate_of_id'],
+      ),
+      receivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}received_at'],
+      )!,
+    );
+  }
+
+  @override
+  $HouseholdTransactionsTable createAlias(String alias) {
+    return $HouseholdTransactionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Direction, String, String> $converterdirection =
+      const EnumNameConverter<Direction>(Direction.values);
+}
+
+class HouseholdTransaction extends DataClass
+    implements Insertable<HouseholdTransaction> {
+  final int id;
+  final int peerId;
+  final int remoteId;
+  final int amountPaise;
+  final String currency;
+  final Direction direction;
+  final String? merchant;
+  final String? categoryName;
+  final String? channel;
+  final String? bankCode;
+  final String? last4;
+  final String? accountKind;
+  final String? reference;
+  final String fingerprint;
+  final DateTime occurredAt;
+
+  /// Fingerprint of the sender's version, so the same version is not applied twice.
+  final String version;
+  final int? duplicateOfId;
+  final DateTime receivedAt;
+  const HouseholdTransaction({
+    required this.id,
+    required this.peerId,
+    required this.remoteId,
+    required this.amountPaise,
+    required this.currency,
+    required this.direction,
+    this.merchant,
+    this.categoryName,
+    this.channel,
+    this.bankCode,
+    this.last4,
+    this.accountKind,
+    this.reference,
+    required this.fingerprint,
+    required this.occurredAt,
+    required this.version,
+    this.duplicateOfId,
+    required this.receivedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['peer_id'] = Variable<int>(peerId);
+    map['remote_id'] = Variable<int>(remoteId);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['currency'] = Variable<String>(currency);
+    {
+      map['direction'] = Variable<String>(
+        $HouseholdTransactionsTable.$converterdirection.toSql(direction),
+      );
+    }
+    if (!nullToAbsent || merchant != null) {
+      map['merchant'] = Variable<String>(merchant);
+    }
+    if (!nullToAbsent || categoryName != null) {
+      map['category_name'] = Variable<String>(categoryName);
+    }
+    if (!nullToAbsent || channel != null) {
+      map['channel'] = Variable<String>(channel);
+    }
+    if (!nullToAbsent || bankCode != null) {
+      map['bank_code'] = Variable<String>(bankCode);
+    }
+    if (!nullToAbsent || last4 != null) {
+      map['last4'] = Variable<String>(last4);
+    }
+    if (!nullToAbsent || accountKind != null) {
+      map['account_kind'] = Variable<String>(accountKind);
+    }
+    if (!nullToAbsent || reference != null) {
+      map['reference'] = Variable<String>(reference);
+    }
+    map['fingerprint'] = Variable<String>(fingerprint);
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['version'] = Variable<String>(version);
+    if (!nullToAbsent || duplicateOfId != null) {
+      map['duplicate_of_id'] = Variable<int>(duplicateOfId);
+    }
+    map['received_at'] = Variable<DateTime>(receivedAt);
+    return map;
+  }
+
+  HouseholdTransactionsCompanion toCompanion(bool nullToAbsent) {
+    return HouseholdTransactionsCompanion(
+      id: Value(id),
+      peerId: Value(peerId),
+      remoteId: Value(remoteId),
+      amountPaise: Value(amountPaise),
+      currency: Value(currency),
+      direction: Value(direction),
+      merchant: merchant == null && nullToAbsent
+          ? const Value.absent()
+          : Value(merchant),
+      categoryName: categoryName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryName),
+      channel: channel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(channel),
+      bankCode: bankCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankCode),
+      last4: last4 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(last4),
+      accountKind: accountKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountKind),
+      reference: reference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reference),
+      fingerprint: Value(fingerprint),
+      occurredAt: Value(occurredAt),
+      version: Value(version),
+      duplicateOfId: duplicateOfId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(duplicateOfId),
+      receivedAt: Value(receivedAt),
+    );
+  }
+
+  factory HouseholdTransaction.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HouseholdTransaction(
+      id: serializer.fromJson<int>(json['id']),
+      peerId: serializer.fromJson<int>(json['peerId']),
+      remoteId: serializer.fromJson<int>(json['remoteId']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      currency: serializer.fromJson<String>(json['currency']),
+      direction: $HouseholdTransactionsTable.$converterdirection.fromJson(
+        serializer.fromJson<String>(json['direction']),
+      ),
+      merchant: serializer.fromJson<String?>(json['merchant']),
+      categoryName: serializer.fromJson<String?>(json['categoryName']),
+      channel: serializer.fromJson<String?>(json['channel']),
+      bankCode: serializer.fromJson<String?>(json['bankCode']),
+      last4: serializer.fromJson<String?>(json['last4']),
+      accountKind: serializer.fromJson<String?>(json['accountKind']),
+      reference: serializer.fromJson<String?>(json['reference']),
+      fingerprint: serializer.fromJson<String>(json['fingerprint']),
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      version: serializer.fromJson<String>(json['version']),
+      duplicateOfId: serializer.fromJson<int?>(json['duplicateOfId']),
+      receivedAt: serializer.fromJson<DateTime>(json['receivedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'peerId': serializer.toJson<int>(peerId),
+      'remoteId': serializer.toJson<int>(remoteId),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'currency': serializer.toJson<String>(currency),
+      'direction': serializer.toJson<String>(
+        $HouseholdTransactionsTable.$converterdirection.toJson(direction),
+      ),
+      'merchant': serializer.toJson<String?>(merchant),
+      'categoryName': serializer.toJson<String?>(categoryName),
+      'channel': serializer.toJson<String?>(channel),
+      'bankCode': serializer.toJson<String?>(bankCode),
+      'last4': serializer.toJson<String?>(last4),
+      'accountKind': serializer.toJson<String?>(accountKind),
+      'reference': serializer.toJson<String?>(reference),
+      'fingerprint': serializer.toJson<String>(fingerprint),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'version': serializer.toJson<String>(version),
+      'duplicateOfId': serializer.toJson<int?>(duplicateOfId),
+      'receivedAt': serializer.toJson<DateTime>(receivedAt),
+    };
+  }
+
+  HouseholdTransaction copyWith({
+    int? id,
+    int? peerId,
+    int? remoteId,
+    int? amountPaise,
+    String? currency,
+    Direction? direction,
+    Value<String?> merchant = const Value.absent(),
+    Value<String?> categoryName = const Value.absent(),
+    Value<String?> channel = const Value.absent(),
+    Value<String?> bankCode = const Value.absent(),
+    Value<String?> last4 = const Value.absent(),
+    Value<String?> accountKind = const Value.absent(),
+    Value<String?> reference = const Value.absent(),
+    String? fingerprint,
+    DateTime? occurredAt,
+    String? version,
+    Value<int?> duplicateOfId = const Value.absent(),
+    DateTime? receivedAt,
+  }) => HouseholdTransaction(
+    id: id ?? this.id,
+    peerId: peerId ?? this.peerId,
+    remoteId: remoteId ?? this.remoteId,
+    amountPaise: amountPaise ?? this.amountPaise,
+    currency: currency ?? this.currency,
+    direction: direction ?? this.direction,
+    merchant: merchant.present ? merchant.value : this.merchant,
+    categoryName: categoryName.present ? categoryName.value : this.categoryName,
+    channel: channel.present ? channel.value : this.channel,
+    bankCode: bankCode.present ? bankCode.value : this.bankCode,
+    last4: last4.present ? last4.value : this.last4,
+    accountKind: accountKind.present ? accountKind.value : this.accountKind,
+    reference: reference.present ? reference.value : this.reference,
+    fingerprint: fingerprint ?? this.fingerprint,
+    occurredAt: occurredAt ?? this.occurredAt,
+    version: version ?? this.version,
+    duplicateOfId: duplicateOfId.present
+        ? duplicateOfId.value
+        : this.duplicateOfId,
+    receivedAt: receivedAt ?? this.receivedAt,
+  );
+  HouseholdTransaction copyWithCompanion(HouseholdTransactionsCompanion data) {
+    return HouseholdTransaction(
+      id: data.id.present ? data.id.value : this.id,
+      peerId: data.peerId.present ? data.peerId.value : this.peerId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      amountPaise: data.amountPaise.present
+          ? data.amountPaise.value
+          : this.amountPaise,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      direction: data.direction.present ? data.direction.value : this.direction,
+      merchant: data.merchant.present ? data.merchant.value : this.merchant,
+      categoryName: data.categoryName.present
+          ? data.categoryName.value
+          : this.categoryName,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      bankCode: data.bankCode.present ? data.bankCode.value : this.bankCode,
+      last4: data.last4.present ? data.last4.value : this.last4,
+      accountKind: data.accountKind.present
+          ? data.accountKind.value
+          : this.accountKind,
+      reference: data.reference.present ? data.reference.value : this.reference,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      version: data.version.present ? data.version.value : this.version,
+      duplicateOfId: data.duplicateOfId.present
+          ? data.duplicateOfId.value
+          : this.duplicateOfId,
+      receivedAt: data.receivedAt.present
+          ? data.receivedAt.value
+          : this.receivedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdTransaction(')
+          ..write('id: $id, ')
+          ..write('peerId: $peerId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('currency: $currency, ')
+          ..write('direction: $direction, ')
+          ..write('merchant: $merchant, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('channel: $channel, ')
+          ..write('bankCode: $bankCode, ')
+          ..write('last4: $last4, ')
+          ..write('accountKind: $accountKind, ')
+          ..write('reference: $reference, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('version: $version, ')
+          ..write('duplicateOfId: $duplicateOfId, ')
+          ..write('receivedAt: $receivedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    peerId,
+    remoteId,
+    amountPaise,
+    currency,
+    direction,
+    merchant,
+    categoryName,
+    channel,
+    bankCode,
+    last4,
+    accountKind,
+    reference,
+    fingerprint,
+    occurredAt,
+    version,
+    duplicateOfId,
+    receivedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HouseholdTransaction &&
+          other.id == this.id &&
+          other.peerId == this.peerId &&
+          other.remoteId == this.remoteId &&
+          other.amountPaise == this.amountPaise &&
+          other.currency == this.currency &&
+          other.direction == this.direction &&
+          other.merchant == this.merchant &&
+          other.categoryName == this.categoryName &&
+          other.channel == this.channel &&
+          other.bankCode == this.bankCode &&
+          other.last4 == this.last4 &&
+          other.accountKind == this.accountKind &&
+          other.reference == this.reference &&
+          other.fingerprint == this.fingerprint &&
+          other.occurredAt == this.occurredAt &&
+          other.version == this.version &&
+          other.duplicateOfId == this.duplicateOfId &&
+          other.receivedAt == this.receivedAt);
+}
+
+class HouseholdTransactionsCompanion
+    extends UpdateCompanion<HouseholdTransaction> {
+  final Value<int> id;
+  final Value<int> peerId;
+  final Value<int> remoteId;
+  final Value<int> amountPaise;
+  final Value<String> currency;
+  final Value<Direction> direction;
+  final Value<String?> merchant;
+  final Value<String?> categoryName;
+  final Value<String?> channel;
+  final Value<String?> bankCode;
+  final Value<String?> last4;
+  final Value<String?> accountKind;
+  final Value<String?> reference;
+  final Value<String> fingerprint;
+  final Value<DateTime> occurredAt;
+  final Value<String> version;
+  final Value<int?> duplicateOfId;
+  final Value<DateTime> receivedAt;
+  const HouseholdTransactionsCompanion({
+    this.id = const Value.absent(),
+    this.peerId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.direction = const Value.absent(),
+    this.merchant = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.bankCode = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.accountKind = const Value.absent(),
+    this.reference = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.version = const Value.absent(),
+    this.duplicateOfId = const Value.absent(),
+    this.receivedAt = const Value.absent(),
+  });
+  HouseholdTransactionsCompanion.insert({
+    this.id = const Value.absent(),
+    required int peerId,
+    required int remoteId,
+    required int amountPaise,
+    this.currency = const Value.absent(),
+    required Direction direction,
+    this.merchant = const Value.absent(),
+    this.categoryName = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.bankCode = const Value.absent(),
+    this.last4 = const Value.absent(),
+    this.accountKind = const Value.absent(),
+    this.reference = const Value.absent(),
+    required String fingerprint,
+    required DateTime occurredAt,
+    required String version,
+    this.duplicateOfId = const Value.absent(),
+    required DateTime receivedAt,
+  }) : peerId = Value(peerId),
+       remoteId = Value(remoteId),
+       amountPaise = Value(amountPaise),
+       direction = Value(direction),
+       fingerprint = Value(fingerprint),
+       occurredAt = Value(occurredAt),
+       version = Value(version),
+       receivedAt = Value(receivedAt);
+  static Insertable<HouseholdTransaction> custom({
+    Expression<int>? id,
+    Expression<int>? peerId,
+    Expression<int>? remoteId,
+    Expression<int>? amountPaise,
+    Expression<String>? currency,
+    Expression<String>? direction,
+    Expression<String>? merchant,
+    Expression<String>? categoryName,
+    Expression<String>? channel,
+    Expression<String>? bankCode,
+    Expression<String>? last4,
+    Expression<String>? accountKind,
+    Expression<String>? reference,
+    Expression<String>? fingerprint,
+    Expression<DateTime>? occurredAt,
+    Expression<String>? version,
+    Expression<int>? duplicateOfId,
+    Expression<DateTime>? receivedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (peerId != null) 'peer_id': peerId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (currency != null) 'currency': currency,
+      if (direction != null) 'direction': direction,
+      if (merchant != null) 'merchant': merchant,
+      if (categoryName != null) 'category_name': categoryName,
+      if (channel != null) 'channel': channel,
+      if (bankCode != null) 'bank_code': bankCode,
+      if (last4 != null) 'last4': last4,
+      if (accountKind != null) 'account_kind': accountKind,
+      if (reference != null) 'reference': reference,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (version != null) 'version': version,
+      if (duplicateOfId != null) 'duplicate_of_id': duplicateOfId,
+      if (receivedAt != null) 'received_at': receivedAt,
+    });
+  }
+
+  HouseholdTransactionsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? peerId,
+    Value<int>? remoteId,
+    Value<int>? amountPaise,
+    Value<String>? currency,
+    Value<Direction>? direction,
+    Value<String?>? merchant,
+    Value<String?>? categoryName,
+    Value<String?>? channel,
+    Value<String?>? bankCode,
+    Value<String?>? last4,
+    Value<String?>? accountKind,
+    Value<String?>? reference,
+    Value<String>? fingerprint,
+    Value<DateTime>? occurredAt,
+    Value<String>? version,
+    Value<int?>? duplicateOfId,
+    Value<DateTime>? receivedAt,
+  }) {
+    return HouseholdTransactionsCompanion(
+      id: id ?? this.id,
+      peerId: peerId ?? this.peerId,
+      remoteId: remoteId ?? this.remoteId,
+      amountPaise: amountPaise ?? this.amountPaise,
+      currency: currency ?? this.currency,
+      direction: direction ?? this.direction,
+      merchant: merchant ?? this.merchant,
+      categoryName: categoryName ?? this.categoryName,
+      channel: channel ?? this.channel,
+      bankCode: bankCode ?? this.bankCode,
+      last4: last4 ?? this.last4,
+      accountKind: accountKind ?? this.accountKind,
+      reference: reference ?? this.reference,
+      fingerprint: fingerprint ?? this.fingerprint,
+      occurredAt: occurredAt ?? this.occurredAt,
+      version: version ?? this.version,
+      duplicateOfId: duplicateOfId ?? this.duplicateOfId,
+      receivedAt: receivedAt ?? this.receivedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (peerId.present) {
+      map['peer_id'] = Variable<int>(peerId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<int>(remoteId.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (direction.present) {
+      map['direction'] = Variable<String>(
+        $HouseholdTransactionsTable.$converterdirection.toSql(direction.value),
+      );
+    }
+    if (merchant.present) {
+      map['merchant'] = Variable<String>(merchant.value);
+    }
+    if (categoryName.present) {
+      map['category_name'] = Variable<String>(categoryName.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (bankCode.present) {
+      map['bank_code'] = Variable<String>(bankCode.value);
+    }
+    if (last4.present) {
+      map['last4'] = Variable<String>(last4.value);
+    }
+    if (accountKind.present) {
+      map['account_kind'] = Variable<String>(accountKind.value);
+    }
+    if (reference.present) {
+      map['reference'] = Variable<String>(reference.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (duplicateOfId.present) {
+      map['duplicate_of_id'] = Variable<int>(duplicateOfId.value);
+    }
+    if (receivedAt.present) {
+      map['received_at'] = Variable<DateTime>(receivedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdTransactionsCompanion(')
+          ..write('id: $id, ')
+          ..write('peerId: $peerId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('currency: $currency, ')
+          ..write('direction: $direction, ')
+          ..write('merchant: $merchant, ')
+          ..write('categoryName: $categoryName, ')
+          ..write('channel: $channel, ')
+          ..write('bankCode: $bankCode, ')
+          ..write('last4: $last4, ')
+          ..write('accountKind: $accountKind, ')
+          ..write('reference: $reference, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('version: $version, ')
+          ..write('duplicateOfId: $duplicateOfId, ')
+          ..write('receivedAt: $receivedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HouseholdSentTable extends HouseholdSent
+    with TableInfo<$HouseholdSentTable, HouseholdSentData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HouseholdSentTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _peerIdMeta = const VerificationMeta('peerId');
+  @override
+  late final GeneratedColumn<int> peerId = GeneratedColumn<int>(
+    'peer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<int> transactionId = GeneratedColumn<int>(
+    'transaction_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hashMeta = const VerificationMeta('hash');
+  @override
+  late final GeneratedColumn<String> hash = GeneratedColumn<String>(
+    'hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sentAtMeta = const VerificationMeta('sentAt');
+  @override
+  late final GeneratedColumn<DateTime> sentAt = GeneratedColumn<DateTime>(
+    'sent_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [peerId, transactionId, hash, sentAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'household_sent';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HouseholdSentData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('peer_id')) {
+      context.handle(
+        _peerIdMeta,
+        peerId.isAcceptableOrUnknown(data['peer_id']!, _peerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_peerIdMeta);
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_transactionIdMeta);
+    }
+    if (data.containsKey('hash')) {
+      context.handle(
+        _hashMeta,
+        hash.isAcceptableOrUnknown(data['hash']!, _hashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hashMeta);
+    }
+    if (data.containsKey('sent_at')) {
+      context.handle(
+        _sentAtMeta,
+        sentAt.isAcceptableOrUnknown(data['sent_at']!, _sentAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sentAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {peerId, transactionId};
+  @override
+  HouseholdSentData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HouseholdSentData(
+      peerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}peer_id'],
+      )!,
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transaction_id'],
+      )!,
+      hash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hash'],
+      )!,
+      sentAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sent_at'],
+      )!,
+    );
+  }
+
+  @override
+  $HouseholdSentTable createAlias(String alias) {
+    return $HouseholdSentTable(attachedDatabase, alias);
+  }
+}
+
+class HouseholdSentData extends DataClass
+    implements Insertable<HouseholdSentData> {
+  final int peerId;
+  final int transactionId;
+  final String hash;
+  final DateTime sentAt;
+  const HouseholdSentData({
+    required this.peerId,
+    required this.transactionId,
+    required this.hash,
+    required this.sentAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['peer_id'] = Variable<int>(peerId);
+    map['transaction_id'] = Variable<int>(transactionId);
+    map['hash'] = Variable<String>(hash);
+    map['sent_at'] = Variable<DateTime>(sentAt);
+    return map;
+  }
+
+  HouseholdSentCompanion toCompanion(bool nullToAbsent) {
+    return HouseholdSentCompanion(
+      peerId: Value(peerId),
+      transactionId: Value(transactionId),
+      hash: Value(hash),
+      sentAt: Value(sentAt),
+    );
+  }
+
+  factory HouseholdSentData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HouseholdSentData(
+      peerId: serializer.fromJson<int>(json['peerId']),
+      transactionId: serializer.fromJson<int>(json['transactionId']),
+      hash: serializer.fromJson<String>(json['hash']),
+      sentAt: serializer.fromJson<DateTime>(json['sentAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'peerId': serializer.toJson<int>(peerId),
+      'transactionId': serializer.toJson<int>(transactionId),
+      'hash': serializer.toJson<String>(hash),
+      'sentAt': serializer.toJson<DateTime>(sentAt),
+    };
+  }
+
+  HouseholdSentData copyWith({
+    int? peerId,
+    int? transactionId,
+    String? hash,
+    DateTime? sentAt,
+  }) => HouseholdSentData(
+    peerId: peerId ?? this.peerId,
+    transactionId: transactionId ?? this.transactionId,
+    hash: hash ?? this.hash,
+    sentAt: sentAt ?? this.sentAt,
+  );
+  HouseholdSentData copyWithCompanion(HouseholdSentCompanion data) {
+    return HouseholdSentData(
+      peerId: data.peerId.present ? data.peerId.value : this.peerId,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      hash: data.hash.present ? data.hash.value : this.hash,
+      sentAt: data.sentAt.present ? data.sentAt.value : this.sentAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdSentData(')
+          ..write('peerId: $peerId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('hash: $hash, ')
+          ..write('sentAt: $sentAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(peerId, transactionId, hash, sentAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HouseholdSentData &&
+          other.peerId == this.peerId &&
+          other.transactionId == this.transactionId &&
+          other.hash == this.hash &&
+          other.sentAt == this.sentAt);
+}
+
+class HouseholdSentCompanion extends UpdateCompanion<HouseholdSentData> {
+  final Value<int> peerId;
+  final Value<int> transactionId;
+  final Value<String> hash;
+  final Value<DateTime> sentAt;
+  final Value<int> rowid;
+  const HouseholdSentCompanion({
+    this.peerId = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.hash = const Value.absent(),
+    this.sentAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HouseholdSentCompanion.insert({
+    required int peerId,
+    required int transactionId,
+    required String hash,
+    required DateTime sentAt,
+    this.rowid = const Value.absent(),
+  }) : peerId = Value(peerId),
+       transactionId = Value(transactionId),
+       hash = Value(hash),
+       sentAt = Value(sentAt);
+  static Insertable<HouseholdSentData> custom({
+    Expression<int>? peerId,
+    Expression<int>? transactionId,
+    Expression<String>? hash,
+    Expression<DateTime>? sentAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (peerId != null) 'peer_id': peerId,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (hash != null) 'hash': hash,
+      if (sentAt != null) 'sent_at': sentAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HouseholdSentCompanion copyWith({
+    Value<int>? peerId,
+    Value<int>? transactionId,
+    Value<String>? hash,
+    Value<DateTime>? sentAt,
+    Value<int>? rowid,
+  }) {
+    return HouseholdSentCompanion(
+      peerId: peerId ?? this.peerId,
+      transactionId: transactionId ?? this.transactionId,
+      hash: hash ?? this.hash,
+      sentAt: sentAt ?? this.sentAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (peerId.present) {
+      map['peer_id'] = Variable<int>(peerId.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<int>(transactionId.value);
+    }
+    if (hash.present) {
+      map['hash'] = Variable<String>(hash.value);
+    }
+    if (sentAt.present) {
+      map['sent_at'] = Variable<DateTime>(sentAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdSentCompanion(')
+          ..write('peerId: $peerId, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('hash: $hash, ')
+          ..write('sentAt: $sentAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncLogTable extends SyncLog with TableInfo<$SyncLogTable, SyncLogData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _peerIdMeta = const VerificationMeta('peerId');
+  @override
+  late final GeneratedColumn<int> peerId = GeneratedColumn<int>(
+    'peer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sentMeta = const VerificationMeta('sent');
+  @override
+  late final GeneratedColumn<int> sent = GeneratedColumn<int>(
+    'sent',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _receivedMeta = const VerificationMeta(
+    'received',
+  );
+  @override
+  late final GeneratedColumn<int> received = GeneratedColumn<int>(
+    'received',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _okMeta = const VerificationMeta('ok');
+  @override
+  late final GeneratedColumn<bool> ok = GeneratedColumn<bool>(
+    'ok',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ok" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _problemMeta = const VerificationMeta(
+    'problem',
+  );
+  @override
+  late final GeneratedColumn<String> problem = GeneratedColumn<String>(
+    'problem',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    peerId,
+    at,
+    sent,
+    received,
+    ok,
+    problem,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncLogData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('peer_id')) {
+      context.handle(
+        _peerIdMeta,
+        peerId.isAcceptableOrUnknown(data['peer_id']!, _peerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_peerIdMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('sent')) {
+      context.handle(
+        _sentMeta,
+        sent.isAcceptableOrUnknown(data['sent']!, _sentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sentMeta);
+    }
+    if (data.containsKey('received')) {
+      context.handle(
+        _receivedMeta,
+        received.isAcceptableOrUnknown(data['received']!, _receivedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_receivedMeta);
+    }
+    if (data.containsKey('ok')) {
+      context.handle(_okMeta, ok.isAcceptableOrUnknown(data['ok']!, _okMeta));
+    } else if (isInserting) {
+      context.missing(_okMeta);
+    }
+    if (data.containsKey('problem')) {
+      context.handle(
+        _problemMeta,
+        problem.isAcceptableOrUnknown(data['problem']!, _problemMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncLogData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      peerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}peer_id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      sent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sent'],
+      )!,
+      received: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}received'],
+      )!,
+      ok: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ok'],
+      )!,
+      problem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}problem'],
+      ),
+    );
+  }
+
+  @override
+  $SyncLogTable createAlias(String alias) {
+    return $SyncLogTable(attachedDatabase, alias);
+  }
+}
+
+class SyncLogData extends DataClass implements Insertable<SyncLogData> {
+  final int id;
+  final int peerId;
+  final DateTime at;
+  final int sent;
+  final int received;
+  final bool ok;
+
+  /// A short code such as "not_found", never text from a transaction.
+  final String? problem;
+  const SyncLogData({
+    required this.id,
+    required this.peerId,
+    required this.at,
+    required this.sent,
+    required this.received,
+    required this.ok,
+    this.problem,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['peer_id'] = Variable<int>(peerId);
+    map['at'] = Variable<DateTime>(at);
+    map['sent'] = Variable<int>(sent);
+    map['received'] = Variable<int>(received);
+    map['ok'] = Variable<bool>(ok);
+    if (!nullToAbsent || problem != null) {
+      map['problem'] = Variable<String>(problem);
+    }
+    return map;
+  }
+
+  SyncLogCompanion toCompanion(bool nullToAbsent) {
+    return SyncLogCompanion(
+      id: Value(id),
+      peerId: Value(peerId),
+      at: Value(at),
+      sent: Value(sent),
+      received: Value(received),
+      ok: Value(ok),
+      problem: problem == null && nullToAbsent
+          ? const Value.absent()
+          : Value(problem),
+    );
+  }
+
+  factory SyncLogData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncLogData(
+      id: serializer.fromJson<int>(json['id']),
+      peerId: serializer.fromJson<int>(json['peerId']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      sent: serializer.fromJson<int>(json['sent']),
+      received: serializer.fromJson<int>(json['received']),
+      ok: serializer.fromJson<bool>(json['ok']),
+      problem: serializer.fromJson<String?>(json['problem']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'peerId': serializer.toJson<int>(peerId),
+      'at': serializer.toJson<DateTime>(at),
+      'sent': serializer.toJson<int>(sent),
+      'received': serializer.toJson<int>(received),
+      'ok': serializer.toJson<bool>(ok),
+      'problem': serializer.toJson<String?>(problem),
+    };
+  }
+
+  SyncLogData copyWith({
+    int? id,
+    int? peerId,
+    DateTime? at,
+    int? sent,
+    int? received,
+    bool? ok,
+    Value<String?> problem = const Value.absent(),
+  }) => SyncLogData(
+    id: id ?? this.id,
+    peerId: peerId ?? this.peerId,
+    at: at ?? this.at,
+    sent: sent ?? this.sent,
+    received: received ?? this.received,
+    ok: ok ?? this.ok,
+    problem: problem.present ? problem.value : this.problem,
+  );
+  SyncLogData copyWithCompanion(SyncLogCompanion data) {
+    return SyncLogData(
+      id: data.id.present ? data.id.value : this.id,
+      peerId: data.peerId.present ? data.peerId.value : this.peerId,
+      at: data.at.present ? data.at.value : this.at,
+      sent: data.sent.present ? data.sent.value : this.sent,
+      received: data.received.present ? data.received.value : this.received,
+      ok: data.ok.present ? data.ok.value : this.ok,
+      problem: data.problem.present ? data.problem.value : this.problem,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncLogData(')
+          ..write('id: $id, ')
+          ..write('peerId: $peerId, ')
+          ..write('at: $at, ')
+          ..write('sent: $sent, ')
+          ..write('received: $received, ')
+          ..write('ok: $ok, ')
+          ..write('problem: $problem')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, peerId, at, sent, received, ok, problem);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncLogData &&
+          other.id == this.id &&
+          other.peerId == this.peerId &&
+          other.at == this.at &&
+          other.sent == this.sent &&
+          other.received == this.received &&
+          other.ok == this.ok &&
+          other.problem == this.problem);
+}
+
+class SyncLogCompanion extends UpdateCompanion<SyncLogData> {
+  final Value<int> id;
+  final Value<int> peerId;
+  final Value<DateTime> at;
+  final Value<int> sent;
+  final Value<int> received;
+  final Value<bool> ok;
+  final Value<String?> problem;
+  const SyncLogCompanion({
+    this.id = const Value.absent(),
+    this.peerId = const Value.absent(),
+    this.at = const Value.absent(),
+    this.sent = const Value.absent(),
+    this.received = const Value.absent(),
+    this.ok = const Value.absent(),
+    this.problem = const Value.absent(),
+  });
+  SyncLogCompanion.insert({
+    this.id = const Value.absent(),
+    required int peerId,
+    required DateTime at,
+    required int sent,
+    required int received,
+    required bool ok,
+    this.problem = const Value.absent(),
+  }) : peerId = Value(peerId),
+       at = Value(at),
+       sent = Value(sent),
+       received = Value(received),
+       ok = Value(ok);
+  static Insertable<SyncLogData> custom({
+    Expression<int>? id,
+    Expression<int>? peerId,
+    Expression<DateTime>? at,
+    Expression<int>? sent,
+    Expression<int>? received,
+    Expression<bool>? ok,
+    Expression<String>? problem,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (peerId != null) 'peer_id': peerId,
+      if (at != null) 'at': at,
+      if (sent != null) 'sent': sent,
+      if (received != null) 'received': received,
+      if (ok != null) 'ok': ok,
+      if (problem != null) 'problem': problem,
+    });
+  }
+
+  SyncLogCompanion copyWith({
+    Value<int>? id,
+    Value<int>? peerId,
+    Value<DateTime>? at,
+    Value<int>? sent,
+    Value<int>? received,
+    Value<bool>? ok,
+    Value<String?>? problem,
+  }) {
+    return SyncLogCompanion(
+      id: id ?? this.id,
+      peerId: peerId ?? this.peerId,
+      at: at ?? this.at,
+      sent: sent ?? this.sent,
+      received: received ?? this.received,
+      ok: ok ?? this.ok,
+      problem: problem ?? this.problem,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (peerId.present) {
+      map['peer_id'] = Variable<int>(peerId.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (sent.present) {
+      map['sent'] = Variable<int>(sent.value);
+    }
+    if (received.present) {
+      map['received'] = Variable<int>(received.value);
+    }
+    if (ok.present) {
+      map['ok'] = Variable<bool>(ok.value);
+    }
+    if (problem.present) {
+      map['problem'] = Variable<String>(problem.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncLogCompanion(')
+          ..write('id: $id, ')
+          ..write('peerId: $peerId, ')
+          ..write('at: $at, ')
+          ..write('sent: $sent, ')
+          ..write('received: $received, ')
+          ..write('ok: $ok, ')
+          ..write('problem: $problem')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7149,6 +8927,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SelfTransferReviewsTable selfTransferReviews =
       $SelfTransferReviewsTable(this);
   late final $HouseholdPeersTable householdPeers = $HouseholdPeersTable(this);
+  late final $HouseholdTransactionsTable householdTransactions =
+      $HouseholdTransactionsTable(this);
+  late final $HouseholdSentTable householdSent = $HouseholdSentTable(this);
+  late final $SyncLogTable syncLog = $SyncLogTable(this);
   late final Index rawMessagesHash = Index(
     'raw_messages_hash',
     'CREATE INDEX raw_messages_hash ON raw_messages (content_hash)',
@@ -7185,6 +8967,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'household_peer_key',
     'CREATE UNIQUE INDEX household_peer_key ON household_peers (public_key)',
   );
+  late final Index householdTxnOnce = Index(
+    'household_txn_once',
+    'CREATE UNIQUE INDEX household_txn_once ON household_transactions (peer_id, remote_id)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7206,6 +8992,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cardBillSettings,
     selfTransferReviews,
     householdPeers,
+    householdTransactions,
+    householdSent,
+    syncLog,
     rawMessagesHash,
     rawMessagesReceived,
     txnDate,
@@ -7215,6 +9004,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     budgetAlertOnce,
     selfTransferOnce,
     householdPeerKey,
+    householdTxnOnce,
   ];
 }
 
@@ -12188,6 +13978,925 @@ typedef $$HouseholdPeersTableProcessedTableManager =
       HouseholdPeer,
       PrefetchHooks Function()
     >;
+typedef $$HouseholdTransactionsTableCreateCompanionBuilder =
+    HouseholdTransactionsCompanion Function({
+      Value<int> id,
+      required int peerId,
+      required int remoteId,
+      required int amountPaise,
+      Value<String> currency,
+      required Direction direction,
+      Value<String?> merchant,
+      Value<String?> categoryName,
+      Value<String?> channel,
+      Value<String?> bankCode,
+      Value<String?> last4,
+      Value<String?> accountKind,
+      Value<String?> reference,
+      required String fingerprint,
+      required DateTime occurredAt,
+      required String version,
+      Value<int?> duplicateOfId,
+      required DateTime receivedAt,
+    });
+typedef $$HouseholdTransactionsTableUpdateCompanionBuilder =
+    HouseholdTransactionsCompanion Function({
+      Value<int> id,
+      Value<int> peerId,
+      Value<int> remoteId,
+      Value<int> amountPaise,
+      Value<String> currency,
+      Value<Direction> direction,
+      Value<String?> merchant,
+      Value<String?> categoryName,
+      Value<String?> channel,
+      Value<String?> bankCode,
+      Value<String?> last4,
+      Value<String?> accountKind,
+      Value<String?> reference,
+      Value<String> fingerprint,
+      Value<DateTime> occurredAt,
+      Value<String> version,
+      Value<int?> duplicateOfId,
+      Value<DateTime> receivedAt,
+    });
+
+class $$HouseholdTransactionsTableFilterComposer
+    extends Composer<_$AppDatabase, $HouseholdTransactionsTable> {
+  $$HouseholdTransactionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Direction, Direction, String> get direction =>
+      $composableBuilder(
+        column: $table.direction,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get merchant => $composableBuilder(
+    column: $table.merchant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryName => $composableBuilder(
+    column: $table.categoryName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankCode => $composableBuilder(
+    column: $table.bankCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get last4 => $composableBuilder(
+    column: $table.last4,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountKind => $composableBuilder(
+    column: $table.accountKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get duplicateOfId => $composableBuilder(
+    column: $table.duplicateOfId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HouseholdTransactionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HouseholdTransactionsTable> {
+  $$HouseholdTransactionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get merchant => $composableBuilder(
+    column: $table.merchant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryName => $composableBuilder(
+    column: $table.categoryName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankCode => $composableBuilder(
+    column: $table.bankCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get last4 => $composableBuilder(
+    column: $table.last4,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountKind => $composableBuilder(
+    column: $table.accountKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reference => $composableBuilder(
+    column: $table.reference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get duplicateOfId => $composableBuilder(
+    column: $table.duplicateOfId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HouseholdTransactionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HouseholdTransactionsTable> {
+  $$HouseholdTransactionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get peerId =>
+      $composableBuilder(column: $table.peerId, builder: (column) => column);
+
+  GeneratedColumn<int> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+    column: $table.amountPaise,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Direction, String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
+
+  GeneratedColumn<String> get merchant =>
+      $composableBuilder(column: $table.merchant, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryName => $composableBuilder(
+    column: $table.categoryName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get bankCode =>
+      $composableBuilder(column: $table.bankCode, builder: (column) => column);
+
+  GeneratedColumn<String> get last4 =>
+      $composableBuilder(column: $table.last4, builder: (column) => column);
+
+  GeneratedColumn<String> get accountKind => $composableBuilder(
+    column: $table.accountKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reference =>
+      $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get duplicateOfId => $composableBuilder(
+    column: $table.duplicateOfId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get receivedAt => $composableBuilder(
+    column: $table.receivedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$HouseholdTransactionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HouseholdTransactionsTable,
+          HouseholdTransaction,
+          $$HouseholdTransactionsTableFilterComposer,
+          $$HouseholdTransactionsTableOrderingComposer,
+          $$HouseholdTransactionsTableAnnotationComposer,
+          $$HouseholdTransactionsTableCreateCompanionBuilder,
+          $$HouseholdTransactionsTableUpdateCompanionBuilder,
+          (
+            HouseholdTransaction,
+            BaseReferences<
+              _$AppDatabase,
+              $HouseholdTransactionsTable,
+              HouseholdTransaction
+            >,
+          ),
+          HouseholdTransaction,
+          PrefetchHooks Function()
+        > {
+  $$HouseholdTransactionsTableTableManager(
+    _$AppDatabase db,
+    $HouseholdTransactionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HouseholdTransactionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$HouseholdTransactionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$HouseholdTransactionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> peerId = const Value.absent(),
+                Value<int> remoteId = const Value.absent(),
+                Value<int> amountPaise = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<Direction> direction = const Value.absent(),
+                Value<String?> merchant = const Value.absent(),
+                Value<String?> categoryName = const Value.absent(),
+                Value<String?> channel = const Value.absent(),
+                Value<String?> bankCode = const Value.absent(),
+                Value<String?> last4 = const Value.absent(),
+                Value<String?> accountKind = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                Value<String> fingerprint = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<String> version = const Value.absent(),
+                Value<int?> duplicateOfId = const Value.absent(),
+                Value<DateTime> receivedAt = const Value.absent(),
+              }) => HouseholdTransactionsCompanion(
+                id: id,
+                peerId: peerId,
+                remoteId: remoteId,
+                amountPaise: amountPaise,
+                currency: currency,
+                direction: direction,
+                merchant: merchant,
+                categoryName: categoryName,
+                channel: channel,
+                bankCode: bankCode,
+                last4: last4,
+                accountKind: accountKind,
+                reference: reference,
+                fingerprint: fingerprint,
+                occurredAt: occurredAt,
+                version: version,
+                duplicateOfId: duplicateOfId,
+                receivedAt: receivedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int peerId,
+                required int remoteId,
+                required int amountPaise,
+                Value<String> currency = const Value.absent(),
+                required Direction direction,
+                Value<String?> merchant = const Value.absent(),
+                Value<String?> categoryName = const Value.absent(),
+                Value<String?> channel = const Value.absent(),
+                Value<String?> bankCode = const Value.absent(),
+                Value<String?> last4 = const Value.absent(),
+                Value<String?> accountKind = const Value.absent(),
+                Value<String?> reference = const Value.absent(),
+                required String fingerprint,
+                required DateTime occurredAt,
+                required String version,
+                Value<int?> duplicateOfId = const Value.absent(),
+                required DateTime receivedAt,
+              }) => HouseholdTransactionsCompanion.insert(
+                id: id,
+                peerId: peerId,
+                remoteId: remoteId,
+                amountPaise: amountPaise,
+                currency: currency,
+                direction: direction,
+                merchant: merchant,
+                categoryName: categoryName,
+                channel: channel,
+                bankCode: bankCode,
+                last4: last4,
+                accountKind: accountKind,
+                reference: reference,
+                fingerprint: fingerprint,
+                occurredAt: occurredAt,
+                version: version,
+                duplicateOfId: duplicateOfId,
+                receivedAt: receivedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $HouseholdTransactionsTable,
+                    HouseholdTransaction
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HouseholdTransactionsTable,
+                    HouseholdTransaction
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HouseholdTransactionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HouseholdTransactionsTable,
+      HouseholdTransaction,
+      $$HouseholdTransactionsTableFilterComposer,
+      $$HouseholdTransactionsTableOrderingComposer,
+      $$HouseholdTransactionsTableAnnotationComposer,
+      $$HouseholdTransactionsTableCreateCompanionBuilder,
+      $$HouseholdTransactionsTableUpdateCompanionBuilder,
+      (
+        HouseholdTransaction,
+        BaseReferences<
+          _$AppDatabase,
+          $HouseholdTransactionsTable,
+          HouseholdTransaction
+        >,
+      ),
+      HouseholdTransaction,
+      PrefetchHooks Function()
+    >;
+typedef $$HouseholdSentTableCreateCompanionBuilder =
+    HouseholdSentCompanion Function({
+      required int peerId,
+      required int transactionId,
+      required String hash,
+      required DateTime sentAt,
+      Value<int> rowid,
+    });
+typedef $$HouseholdSentTableUpdateCompanionBuilder =
+    HouseholdSentCompanion Function({
+      Value<int> peerId,
+      Value<int> transactionId,
+      Value<String> hash,
+      Value<DateTime> sentAt,
+      Value<int> rowid,
+    });
+
+class $$HouseholdSentTableFilterComposer
+    extends Composer<_$AppDatabase, $HouseholdSentTable> {
+  $$HouseholdSentTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sentAt => $composableBuilder(
+    column: $table.sentAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HouseholdSentTableOrderingComposer
+    extends Composer<_$AppDatabase, $HouseholdSentTable> {
+  $$HouseholdSentTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hash => $composableBuilder(
+    column: $table.hash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sentAt => $composableBuilder(
+    column: $table.sentAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HouseholdSentTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HouseholdSentTable> {
+  $$HouseholdSentTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get peerId =>
+      $composableBuilder(column: $table.peerId, builder: (column) => column);
+
+  GeneratedColumn<int> get transactionId => $composableBuilder(
+    column: $table.transactionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hash =>
+      $composableBuilder(column: $table.hash, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sentAt =>
+      $composableBuilder(column: $table.sentAt, builder: (column) => column);
+}
+
+class $$HouseholdSentTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HouseholdSentTable,
+          HouseholdSentData,
+          $$HouseholdSentTableFilterComposer,
+          $$HouseholdSentTableOrderingComposer,
+          $$HouseholdSentTableAnnotationComposer,
+          $$HouseholdSentTableCreateCompanionBuilder,
+          $$HouseholdSentTableUpdateCompanionBuilder,
+          (
+            HouseholdSentData,
+            BaseReferences<
+              _$AppDatabase,
+              $HouseholdSentTable,
+              HouseholdSentData
+            >,
+          ),
+          HouseholdSentData,
+          PrefetchHooks Function()
+        > {
+  $$HouseholdSentTableTableManager(_$AppDatabase db, $HouseholdSentTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HouseholdSentTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HouseholdSentTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HouseholdSentTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> peerId = const Value.absent(),
+                Value<int> transactionId = const Value.absent(),
+                Value<String> hash = const Value.absent(),
+                Value<DateTime> sentAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HouseholdSentCompanion(
+                peerId: peerId,
+                transactionId: transactionId,
+                hash: hash,
+                sentAt: sentAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int peerId,
+                required int transactionId,
+                required String hash,
+                required DateTime sentAt,
+                Value<int> rowid = const Value.absent(),
+              }) => HouseholdSentCompanion.insert(
+                peerId: peerId,
+                transactionId: transactionId,
+                hash: hash,
+                sentAt: sentAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HouseholdSentTable, HouseholdSentData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HouseholdSentTable,
+                    HouseholdSentData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HouseholdSentTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HouseholdSentTable,
+      HouseholdSentData,
+      $$HouseholdSentTableFilterComposer,
+      $$HouseholdSentTableOrderingComposer,
+      $$HouseholdSentTableAnnotationComposer,
+      $$HouseholdSentTableCreateCompanionBuilder,
+      $$HouseholdSentTableUpdateCompanionBuilder,
+      (
+        HouseholdSentData,
+        BaseReferences<_$AppDatabase, $HouseholdSentTable, HouseholdSentData>,
+      ),
+      HouseholdSentData,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncLogTableCreateCompanionBuilder = SyncLogCompanion Function({
+  Value<int> id,
+  required int peerId,
+  required DateTime at,
+  required int sent,
+  required int received,
+  required bool ok,
+  Value<String?> problem,
+});
+typedef $$SyncLogTableUpdateCompanionBuilder = SyncLogCompanion Function({
+  Value<int> id,
+  Value<int> peerId,
+  Value<DateTime> at,
+  Value<int> sent,
+  Value<int> received,
+  Value<bool> ok,
+  Value<String?> problem,
+});
+
+class $$SyncLogTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncLogTable> {
+  $$SyncLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sent => $composableBuilder(
+    column: $table.sent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get received => $composableBuilder(
+    column: $table.received,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get ok => $composableBuilder(
+    column: $table.ok,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get problem => $composableBuilder(
+    column: $table.problem,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncLogTable> {
+  $$SyncLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get peerId => $composableBuilder(
+    column: $table.peerId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sent => $composableBuilder(
+    column: $table.sent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get received => $composableBuilder(
+    column: $table.received,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ok => $composableBuilder(
+    column: $table.ok,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get problem => $composableBuilder(
+    column: $table.problem,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncLogTable> {
+  $$SyncLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get peerId =>
+      $composableBuilder(column: $table.peerId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<int> get sent =>
+      $composableBuilder(column: $table.sent, builder: (column) => column);
+
+  GeneratedColumn<int> get received =>
+      $composableBuilder(column: $table.received, builder: (column) => column);
+
+  GeneratedColumn<bool> get ok =>
+      $composableBuilder(column: $table.ok, builder: (column) => column);
+
+  GeneratedColumn<String> get problem =>
+      $composableBuilder(column: $table.problem, builder: (column) => column);
+}
+
+class $$SyncLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncLogTable,
+          SyncLogData,
+          $$SyncLogTableFilterComposer,
+          $$SyncLogTableOrderingComposer,
+          $$SyncLogTableAnnotationComposer,
+          $$SyncLogTableCreateCompanionBuilder,
+          $$SyncLogTableUpdateCompanionBuilder,
+          (
+            SyncLogData,
+            BaseReferences<_$AppDatabase, $SyncLogTable, SyncLogData>,
+          ),
+          SyncLogData,
+          PrefetchHooks Function()
+        > {
+  $$SyncLogTableTableManager(_$AppDatabase db, $SyncLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> peerId = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<int> sent = const Value.absent(),
+                Value<int> received = const Value.absent(),
+                Value<bool> ok = const Value.absent(),
+                Value<String?> problem = const Value.absent(),
+              }) => SyncLogCompanion(
+                id: id,
+                peerId: peerId,
+                at: at,
+                sent: sent,
+                received: received,
+                ok: ok,
+                problem: problem,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int peerId,
+                required DateTime at,
+                required int sent,
+                required int received,
+                required bool ok,
+                Value<String?> problem = const Value.absent(),
+              }) => SyncLogCompanion.insert(
+                id: id,
+                peerId: peerId,
+                at: at,
+                sent: sent,
+                received: received,
+                ok: ok,
+                problem: problem,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncLogTable, SyncLogData>(table),
+                  BaseReferences<_$AppDatabase, $SyncLogTable, SyncLogData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncLogTable,
+      SyncLogData,
+      $$SyncLogTableFilterComposer,
+      $$SyncLogTableOrderingComposer,
+      $$SyncLogTableAnnotationComposer,
+      $$SyncLogTableCreateCompanionBuilder,
+      $$SyncLogTableUpdateCompanionBuilder,
+      (SyncLogData, BaseReferences<_$AppDatabase, $SyncLogTable, SyncLogData>),
+      SyncLogData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12224,4 +14933,10 @@ class $AppDatabaseManager {
       $$SelfTransferReviewsTableTableManager(_db, _db.selfTransferReviews);
   $$HouseholdPeersTableTableManager get householdPeers =>
       $$HouseholdPeersTableTableManager(_db, _db.householdPeers);
+  $$HouseholdTransactionsTableTableManager get householdTransactions =>
+      $$HouseholdTransactionsTableTableManager(_db, _db.householdTransactions);
+  $$HouseholdSentTableTableManager get householdSent =>
+      $$HouseholdSentTableTableManager(_db, _db.householdSent);
+  $$SyncLogTableTableManager get syncLog =>
+      $$SyncLogTableTableManager(_db, _db.syncLog);
 }

@@ -63,6 +63,9 @@ Future<void> seedCategories(AppDatabase db) async {
     CardBillSettings,
     SelfTransferReviews,
     HouseholdPeers,
+    HouseholdTransactions,
+    HouseholdSent,
+    SyncLog,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -76,7 +79,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +118,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 9) {
         await m.createTable(householdPeers);
         await m.createIndex(householdPeerKey);
+      }
+      if (from < 10) {
+        await m.createTable(householdTransactions);
+        await m.createIndex(householdTxnOnce);
+        await m.createTable(householdSent);
+        await m.createTable(syncLog);
       }
     },
     beforeOpen: (details) async {

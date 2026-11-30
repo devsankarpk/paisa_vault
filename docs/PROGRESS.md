@@ -229,13 +229,13 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Unpair and revoke (done 30 Nov: Remove on the Household screen after a confirm that says to remove it on the other phone too; a removed phone is not recognised again until paired afresh; re-pairing the same phone works)
 - [x] INTERNET and local-network permissions added (done 30 Nov: Android INTERNET and CAMERA (for the QR scan) added, ACCESS_NETWORK_STATE kept out; iPhone NSLocalNetworkUsageDescription added, camera text updated; the release APK still has no READ_SMS; discovery keys (NSBonjourServices, Android multicast lock) come with discovery; the app code accepts only home network addresses)
 - [x] Local transport and mDNS, with IP fallback (built 30 Nov, not tried on two real phones yet: each phone runs a server on its home Wi-Fi address while the Household screen is open and announces itself by a short tag (hash of its identity key, no name) over mDNS (_paisavault._tcp); a Test button on each paired phone finds it by tag, opens a signed session and pings it; if discovery fails the owner types the address the other phone shows; only paired, not removed phones get a session, a phone removed mid-session is cut off, the phone found must prove it is the paired one, idle sessions expire after 2 minutes, at most 4 sessions, requests answered in order, connections from or to non-home addresses refused; Android adds ACCESS_WIFI_STATE and CHANGE_WIFI_MULTICAST_STATE, iPhone adds NSBonjourServices; 10 tests on real sockets including a recording relay showing nothing readable on the wire)
-- [ ] E2E encrypted delta sync (the sealed channel and requests exist, see the line above; the sync messages themselves are not built yet)
-- [ ] Shared flag and share rules
-- [ ] household_transactions and shared list
-- [ ] Joint-account dedupe
-- [ ] Conflict rules
-- [ ] Home budget view
-- [ ] Encrypted file export and import
+- [x] E2E encrypted delta sync (built 30 Nov, not tried on two real phones: Household screen, Sync on a paired phone: this phone sends its changes, then collects the other's, all inside the sealed session; only changes since the last confirmed sync are sent (a change is marked sent only after the other phone confirmed, so a cut-off sync repeats safely and applying twice does nothing); edits replace the copy, unsharing or hiding removes it on the other phone; batches of 400; malformed items are skipped, oversized batches refused; schema v10 adds household_transactions, household_sent (what each phone has been told) and sync_log (counts only, not in the backup); 15 sync tests with two databases over real sockets)
+- [x] Shared flag and share rules (built 30 Nov: Share with household switch on a transaction, and Categories to share on the Household screen; a transaction is sent if its switch is on or its category is chosen; never confirmed self transfers, the Transfer category, transactions still waiting to be checked, or hidden ones; notes, message text and account details are never sent; privacy test extended: with everything marked shared and the phone already told, hiding sends only the ids as gone)
+- [x] household_transactions and shared list (built 30 Nov: Household, Shared transactions lists what the partner shared with who paid, newest first; a payment this phone already has is marked as a duplicate and shown once, the matching itself is the next item)
+- [x] Joint-account dedupe (done 30 Nov, not tried on two phones: a received payment is marked as this phone's own when bank, last 4, amount, direction and bank reference all match and the times are within 36 hours, so it is shown once; no reference means never merged; matching is redone when sync applies changes and when the shared list opens, so a later or removed own copy fixes itself; a received payment that is the same as one the owner hid is not shown at all (matched by the hidden fingerprint) and shows again after Unhide; 12 tests including two phones with the same SMS)
+- [x] Conflict rules
+- [x] Home budget view
+- [x] Encrypted file export and import (done 30 Nov: .pvhousehold file, same locking as backups, only from a paired phone, import replaces the sender's copies, older file refused; not tried across two phones)
 - [ ] LAN-only network test
 
 **Exit gate**
@@ -356,3 +356,8 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | Phase 4 started ahead of the Phase 3 gate: household key design (ADR 0004), pairing and secure session crypto, household_peers table (schema v9). No screens or network yet. |
 | 30 Nov 2026 | Household pairing screens and the local pairing protocol. The Android app now has INTERNET (and CAMERA for the QR scan); the iPhone app asks for local network access. Release APK 330 MB. |
 | 30 Nov 2026 | Household transport: server, mDNS discovery by tag, sealed sessions, Test button and typed-address fallback. Sync itself is next. |
+| 30 Nov 2026 | Household sync: share switch and shared categories, delta sync both ways over the sealed session, shared transactions list, schema v10. Duplicate matching and conflict rules are next. |
+| 30 Nov 2026 | Household duplicate matching for joint accounts, including payments the owner hid. |
+| 30 Nov 2026 | Conflict rules: one writer per transaction, own copy shown on a joint account, no clock comparisons, overlapping syncs refused as busy. Tests and ADR 0004 section added. Home budget is next. |
+| 30 Nov 2026 | Home budget view: combined monthly spending per shared category (yours plus partner's, each payment once), optional limit per category kept on each phone. Reached from the Household screen. Encrypted file fallback is next. |
+| 30 Nov 2026 | Household file fallback: send and import a passphrase-locked file of the shared transactions, from a paired phone only. Network test is next. |

@@ -6,6 +6,7 @@ import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import 'edit_transaction_sheet.dart';
 import 'format.dart';
+import '../household/providers.dart';
 import '../vault/hide_action.dart';
 import 'providers.dart';
 
@@ -82,7 +83,20 @@ class TransactionDetailScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  title: const Text('Share with household'),
+                  subtitle: const Text(
+                    'Your partner\'s phone gets the amount, merchant and category, not your note or the message.',
+                  ),
+                  value: tx.shared,
+                  onChanged: (v) async {
+                    await (await ref.read(householdSyncProvider.future))
+                        .setShared(tx.id, v);
+                  },
+                ),
+                const SizedBox(height: 8),
                 FilledButton(
                   onPressed: () => showEditTransactionSheet(context, tx),
                   child: const Text('Correct something'),
