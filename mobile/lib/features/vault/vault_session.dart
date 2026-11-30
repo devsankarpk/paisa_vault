@@ -50,6 +50,7 @@ class VaultSession {
       key = await keys.create(code, biometricCopy: offerBiometrics);
     }
     if (key == null) return const PinWrong(0);
+    await keys.dropLegacyCopy();
     if (offerBiometrics && !await keys.hasBiometricCopy) {
       await keys.storeBiometricCopy(key);
     }
@@ -62,8 +63,13 @@ class VaultSession {
   Future<bool> openWithBiometrics() async {
     if (!await keys.hasBiometricCopy) return false;
     if (!await biometrics.isAvailable) return false;
-    if (!await biometrics.authenticate('Open the private vault')) return false;
-    final key = await keys.readBiometricCopy();
+    // With the hardware-bound copy the phone asks for Face ID or fingerprint itself when the
+    // key is read, so asking here as well would show two prompts.
+    if (!keys.biometricPromptsItself &&
+        !await biometrics.authenticate('Open the private vault')) {
+      return false;
+    }
+    final key = await keys.readBiometricCopy('Open the private vault');
     if (key == null) return false;
     await _open(key, 'biometric');
     return true;

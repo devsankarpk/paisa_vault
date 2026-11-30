@@ -1,5 +1,7 @@
 import Flutter
 import UIKit
+import LocalAuthentication
+import Security
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -17,6 +19,9 @@ import UIKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultFiles") {
       FileGuard.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultBioKey") {
+      BioKey.register(messenger: registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultScreen") {
       ScreenGuard.register(messenger: registrar.messenger())
@@ -94,6 +99,91 @@ final class FileGuard {
         result(nil)
       } catch {
         result(FlutterError(code: "exclude_failed", message: nil, details: nil))
+      }
+    }
+  }
+}
+
+/// The biometric copy of the vault key, kept in a Keychain item that the Secure Enclave guards.
+/// Reading it makes iOS ask for Face ID or fingerprint. The access control is
+/// `.biometryCurrentSet`, so adding a new face or fingerprint makes the item unusable, and
+/// "this device only" keeps it out of backups and other phones. Needs a passcode on the phone.
+final class BioKey {
+  private static let service = "com.paisavault.vault.bio"
+  private static let account = "vault-key"
+
+  private static func baseQuery() -> [String: Any] {
+    [
+      kSecClass as String: kSecClassGenericPassword,
+      kSecAttrService as String: service,
+      kSecAttrAccount as String: account,
+    ]
+  }
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "paisa_vault/bio_key", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "exists":
+        result(exists())
+      case "save":
+        guard let b64 = call.arguments as? String, let data = Data(base64Encoded: b64) else {
+          result(FlutterError(code: "bio_key", message: "bad key", details: nil))
+          return
+        }
+        result(save(data) ? nil : FlutterError(code: "bio_key", message: "not saved", details: nil))
+      case "read":
+        read(reason: (call.arguments as? String) ?? "Open the private vault", result: result)
+      case "delete":
+        SecItemDelete(baseQuery() as CFDictionary)
+        result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// True when the item is there. No prompt: the lookup is told not to ask for biometrics.
+  private static func exists() -> Bool {
+    let context = LAContext()
+    context.interactionNotAllowed = true
+    var q = baseQuery()
+    q[kSecUseAuthenticationContext as String] = context
+    q[kSecReturnAttributes as String] = true
+    let status = SecItemCopyMatching(q as CFDictionary, nil)
+    return status == errSecSuccess || status == errSecInteractionNotAllowed
+  }
+
+  private static func save(_ key: Data) -> Bool {
+    SecItemDelete(baseQuery() as CFDictionary)
+    var error: Unmanaged<CFError>?
+    guard let access = SecAccessControlCreateWithFlags(
+      nil,
+      kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
+      .biometryCurrentSet,
+      &error
+    ) else { return false }
+    var q = baseQuery()
+    q[kSecValueData as String] = key
+    q[kSecAttrAccessControl as String] = access
+    return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
+  }
+
+  private static func read(reason: String, result: @escaping FlutterResult) {
+    DispatchQueue.global(qos: .userInitiated).async {
+      let context = LAContext()
+      context.localizedReason = reason
+      var q = baseQuery()
+      q[kSecReturnData as String] = true
+      q[kSecUseAuthenticationContext as String] = context
+      var item: CFTypeRef?
+      let status = SecItemCopyMatching(q as CFDictionary, &item)
+      DispatchQueue.main.async {
+        if status == errSecSuccess, let data = item as? Data {
+          result(data.base64EncodedString())
+        } else {
+          result(nil)
+        }
       }
     }
   }
