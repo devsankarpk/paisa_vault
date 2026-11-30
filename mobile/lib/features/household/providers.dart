@@ -2,10 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/providers.dart';
+import '../transactions/providers.dart' show transactionsProvider;
+import '../vault/providers.dart' show hiddenGuardProvider;
 import 'discovery.dart';
 import 'home_network.dart';
 import 'household_identity.dart';
 import 'household_node.dart';
+import 'home_budget.dart';
+import 'household_file.dart';
+import 'household_sync.dart';
 import 'peer_repository.dart';
 
 final householdIdentityProvider = Provider<HouseholdIdentity>(
@@ -46,6 +51,105 @@ Future<void> saveDeviceName(WidgetRef ref, String name) async {
         SettingsCompanion.insert(key: _nameKey, value: name.trim()),
       );
   ref.invalidate(deviceNameProvider);
+}
+
+final householdSyncProvider = FutureProvider<HouseholdSync>((ref) async {
+  return HouseholdSync(
+    await ref.watch(appDatabaseProvider.future),
+    ref.watch(clockProvider),
+    guard: await ref.watch(hiddenGuardProvider.future),
+  );
+});
+
+final householdFileProvider = FutureProvider<HouseholdFile>((ref) async {
+  return HouseholdFile(
+    await ref.watch(householdSyncProvider.future),
+    await ref.watch(peerRepositoryProvider.future),
+    ref.watch(householdIdentityProvider),
+    await ref.watch(appDatabaseProvider.future),
+    ref.watch(clockProvider),
+  );
+});
+
+final homeBudgetProvider = FutureProvider<HomeBudget>((ref) async {
+  return HomeBudget(
+    await ref.watch(appDatabaseProvider.future),
+    ref.watch(clockProvider),
+    await ref.watch(householdSyncProvider.future),
+  );
+});
+
+/// This month's household categories. Recomputed when own or received transactions change.
+final homeBudgetRowsProvider = StreamProvider.autoDispose<List<HomeBudgetRow>>((
+  ref,
+) async* {
+  final budget = await ref.watch(homeBudgetProvider.future);
+  final sync = await ref.watch(householdSyncProvider.future);
+  ref.watch(transactionsProvider);
+  await for (final _ in sync.watchReceived()) {
+    yield await budget.rows();
+  }
+});
+
+/// Transactions received from the paired phone, newest first, with the name of who paid.
+class SharedEntry {
+  const SharedEntry(this.transaction, this.who);
+  final HouseholdTransaction transaction;
+  final String who;
+}
+
+final sharedEntriesProvider = StreamProvider.autoDispose<List<SharedEntry>>((
+  ref,
+) async* {
+  final sync = await ref.watch(householdSyncProvider.future);
+  final db = await ref.watch(appDatabaseProvider.future);
+  // Own transactions arriving, being hidden or deleted can change what counts as a duplicate.
+  ref.watch(transactionsProvider);
+  await sync.rematch();
+  await for (final list in sync.watchReceived()) {
+    final names = {
+      for (final p in await db.select(db.householdPeers).get()) p.id: p.name,
+    };
+    yield [
+      for (final t in list)
+        if (t.duplicateOfId == null)
+          SharedEntry(t, names[t.peerId] ?? 'Partner'),
+    ];
+  }
+});
+
+/// Syncs with [peer] over [node] and says in words what happened. Never throws.
+Future<String> syncWithPeer(
+  WidgetRef ref,
+  HouseholdNode node,
+  HouseholdPeer peer, {
+  String? address,
+}) async {
+  final sync = await ref.read(householdSyncProvider.future);
+  try {
+    final link = await node.connect(peer, address: address);
+    try {
+      final r = await sync.syncOver(link, peer);
+      await sync.log(peer.id, sent: r.sent, received: r.received);
+      await (await ref.read(peerRepositoryProvider.future)).markSynced(peer.id);
+      ref.invalidate(peersProvider);
+      return 'Synced with ${peer.name}: sent ${r.sent}, received ${r.received}.';
+    } finally {
+      link.close();
+    }
+  } on LinkException catch (e) {
+    final notFound = e.reason.contains('not found');
+    await sync.log(
+      peer.id,
+      sent: 0,
+      received: 0,
+      problem: notFound ? 'not_found' : 'refused',
+    );
+    return notFound ? '' : 'Could not sync: ${e.reason}.';
+  } catch (_) {
+    await sync.log(peer.id, sent: 0, received: 0, problem: 'error');
+    return 'Could not sync with ${peer.name}.';
+  }
 }
 
 /// This phone's household server, running while a screen that watches it is open. Null when

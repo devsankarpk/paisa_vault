@@ -9,6 +9,7 @@ import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/secret_store.dart';
 import 'package:paisa_vault/features/backup/backup_service.dart';
+import 'package:paisa_vault/features/household/household_sync.dart';
 import 'package:paisa_vault/features/reports/report.dart';
 import 'package:paisa_vault/features/reports/report_export.dart';
 import 'package:paisa_vault/features/reports/report_repository.dart';
@@ -99,6 +100,9 @@ void main() {
               note: Value(isHidden ? 'note ${canary(i)}' : null),
               reference: Value(isHidden ? 'REF${canary(i)}' : null),
               categoryName: Value(cat),
+              // Everything is marked shared, hidden ones included: hiding must still keep them
+              // out of anything sent to the household.
+              shared: const Value(true),
               rawMessageId: Value(raw),
               fingerprint: 'fp$i',
               occurredAt: DateTime(2026, 11, 1 + r.nextInt(27)),
@@ -115,12 +119,30 @@ void main() {
       await BudgetRepository(db, clock).save(c, 100000000);
     }
 
+    // The household phone was already told about every shared transaction.
+    final sync = HouseholdSync(db, clock);
+    final told = await sync.pending(1);
+    expect(told.items, hasLength(visibleCount + hiddenCount));
+    await sync.markSent(1, told);
+
     await vault.openWithPin('2468');
     for (final id in hiddenIds) {
       expect(await hide.hide(id), isTrue);
     }
     expect(await hide.list(), hasLength(hiddenCount));
     await vault.lock();
+
+    // Household sync: nothing hidden is offered, and the phone is only told those ids are gone.
+    final offer = await sync.pending(1);
+    expect(offer.items, isEmpty);
+    expect(offer.gone.map((g) => g.id), unorderedEquals(hiddenIds));
+    // and a phone never told before gets only the visible ones, with no hidden word in them
+    final fresh = await sync.pending(2);
+    expect(fresh.items, hasLength(visibleCount));
+    expect(
+      fresh.items.map((i) => i.toJson().toString()).join().contains('ZQCANARY'),
+      isFalse,
+    );
 
     // Lists
     final all = await repo.watchAll().first;

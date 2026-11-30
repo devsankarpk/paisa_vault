@@ -1,11 +1,21 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/db/app_database.dart';
+import '../../core/ui/passphrase_dialog.dart';
+import '../categories/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../transactions/format.dart';
+import 'home_budget_screen.dart';
+import 'household_file.dart';
 import 'household_node.dart';
 import 'pairing_screens.dart';
+import 'shared_screen.dart';
 import 'providers.dart';
 
 /// Phones paired for household sharing, and the way to pair or remove one.
@@ -80,12 +90,14 @@ class HouseholdScreen extends ConsumerWidget {
     ref.invalidate(peersProvider);
   }
 
-  /// Opens a sealed connection to [p] and says how long a round trip took. If the phone is not
-  /// found by name, the owner can type the address the other phone shows.
-  Future<void> _test(
+  /// Runs [action] against [p]. If the phone is not found by name, the owner can type the
+  /// address the other phone shows and it is tried once more. [action] returns an empty text
+  /// when the phone was not found, otherwise the message to show.
+  Future<void> _reach(
     BuildContext context,
     WidgetRef ref,
     HouseholdPeer p,
+    Future<String> Function(HouseholdNode node, String? address) action,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
     final node = await ref.read(householdNodeProvider.future);
@@ -95,21 +107,8 @@ class HouseholdScreen extends ConsumerWidget {
       );
       return;
     }
-    Future<String> attempt(String? address) async {
-      try {
-        final link = await node.connect(p, address: address);
-        final took = await link.ping();
-        link.close();
-        return 'Connected to ${p.name} (${took.inMilliseconds} ms).';
-      } on LinkException catch (e) {
-        return e.reason.contains('not found')
-            ? ''
-            : 'Could not connect: ${e.reason}.';
-      }
-    }
-
     messenger.showSnackBar(SnackBar(content: Text('Looking for ${p.name}…')));
-    var result = await attempt(null);
+    var result = await action(node, null);
     if (result.isEmpty && context.mounted) {
       final ctl = TextEditingController();
       final typed = await showDialog<String>(
@@ -146,11 +145,121 @@ class HouseholdScreen extends ConsumerWidget {
       ctl.dispose();
       result = typed == null || typed.isEmpty
           ? 'Not found on this Wi-Fi.'
-          : await attempt(typed);
+          : await action(node, typed);
     }
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(result)));
+  }
+
+  Future<void> _test(BuildContext context, WidgetRef ref, HouseholdPeer p) =>
+      _reach(context, ref, p, (node, address) async {
+        try {
+          final link = await node.connect(p, address: address);
+          final took = await link.ping();
+          link.close();
+          return 'Connected to ${p.name} (${took.inMilliseconds} ms).';
+        } on LinkException catch (e) {
+          return e.reason.contains('not found')
+              ? ''
+              : 'Could not connect: ${e.reason}.';
+        }
+      });
+
+  Future<void> _sync(BuildContext context, WidgetRef ref, HouseholdPeer p) =>
+      _reach(
+        context,
+        ref,
+        p,
+        (node, address) => syncWithPeer(ref, node, p, address: address),
+      );
+
+  /// Which categories are shared automatically.
+  Future<void> _sendFile(BuildContext context, WidgetRef ref) async {
+    final pass = await showDialog<String>(
+      context: context,
+      builder: (_) => const PassphraseDialog(
+        confirm: true,
+        minLength: HouseholdFile.minPassphraseLength,
+      ),
+    );
+    if (pass == null || !context.mounted) return;
+    File? file;
+    try {
+      final bytes = await (await ref.read(householdFileProvider.future))
+          .create(pass);
+      file = File(
+        '${(await getTemporaryDirectory()).path}/PaisaVault-household.${HouseholdFile.fileExtension}',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not make the file (${e.runtimeType}).'),
+          ),
+        );
+      }
+    } finally {
+      try {
+        if (file != null && await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _importFile(BuildContext context, WidgetRef ref) async {
+    final picked = await FilePicker.pickFiles();
+    if (picked.isEmpty || !context.mounted) return;
+    final path = picked.first.path;
+    if (path == null) return;
+    final pass = await showDialog<String>(
+      context: context,
+      builder: (_) => const PassphraseDialog(
+        confirm: false,
+        minLength: HouseholdFile.minPassphraseLength,
+      ),
+    );
+    if (pass == null || !context.mounted) return;
+    String message;
+    try {
+      final r = await (await ref.read(householdFileProvider.future))
+          .import(await File(path).readAsBytes(), pass);
+      message =
+          'Imported from ${r.peerName}: ${r.applied} added or changed, ${r.removed} removed.';
+    } on HouseholdFileException catch (e) {
+      message = switch (e.problem) {
+        HouseholdFileProblem.wrongPassphrase =>
+          'Wrong passphrase, or the file is damaged. Nothing was changed.',
+        HouseholdFileProblem.notAHouseholdFile =>
+          'That is not a Paisa Vault household file.',
+        HouseholdFileProblem.tooNew =>
+          'This file is from a newer version of the app. Update the app first.',
+        HouseholdFileProblem.unknownSender => 'This file is not from a phone you are paired with. Nothing was changed.',
+        HouseholdFileProblem.older => 'You already imported a newer file from this phone. Nothing was changed.',
+        HouseholdFileProblem.tooLarge => 'That file is too large.',
+      };
+    } catch (e) {
+      message = 'Could not import (${e.runtimeType}). Nothing was changed.';
+    }
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Future<void> _pickCategories(BuildContext context, WidgetRef ref) async {
+    final sync = await ref.read(householdSyncProvider.future);
+    final chosen = await sync.shareCategories();
+    final names = namesOrDefault(ref.read(categoryNamesProvider))
+        .where((n) => n != 'Transfer')
+        .toList();
+    if (!context.mounted) return;
+    final result = await showDialog<Set<String>>(
+      context: context,
+      builder: (_) => _CategoryPicker(names: names, chosen: chosen),
+    );
+    if (result != null) await sync.setShareCategories(result);
   }
 
   @override
@@ -259,6 +368,10 @@ class HouseholdScreen extends ConsumerWidget {
                                 ),
                               ),
                               TextButton(
+                                onPressed: () => _sync(context, ref, p),
+                                child: const Text('Sync'),
+                              ),
+                              TextButton(
                                 onPressed: () => _test(context, ref, p),
                                 child: const Text('Test'),
                               ),
@@ -275,7 +388,43 @@ class HouseholdScreen extends ConsumerWidget {
                     ],
                   ),
           ),
+          box(
+            const Text(
+              'You choose what is shared. Turn on "Share with household" on a transaction, or '
+              'pick categories to share automatically. Only confirmed transactions are sent: '
+              'never hidden ones, your notes, or the original messages.',
+              style: TextStyle(height: 1.4),
+            ),
+          ),
+          OutlinedButton(
+            onPressed: () => _pickCategories(context, ref),
+            child: const Text('Categories to share'),
+          ),
           const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SharedScreen()),
+            ),
+            child: const Text('Shared transactions'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => _sendFile(context, ref),
+            child: const Text('Send a file instead of syncing'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => _importFile(context, ref),
+            child: const Text('Import a file from your partner'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const HomeBudgetScreen()),
+            ),
+            child: const Text('Home budget'),
+          ),
+          const SizedBox(height: 16),
           FilledButton(
             onPressed: () => Navigator.of(context)
                 .push(
@@ -308,4 +457,46 @@ class HouseholdScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _CategoryPicker extends StatefulWidget {
+  const _CategoryPicker({required this.names, required this.chosen});
+  final List<String> names;
+  final Set<String> chosen;
+
+  @override
+  State<_CategoryPicker> createState() => _CategoryPickerState();
+}
+
+class _CategoryPickerState extends State<_CategoryPicker> {
+  late final Set<String> _on = {...widget.chosen};
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Categories to share'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final n in widget.names)
+            CheckboxListTile(
+              title: Text(n),
+              value: _on.contains(n),
+              onChanged: (v) =>
+                  setState(() => v == true ? _on.add(n) : _on.remove(n)),
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      TextButton(
+        onPressed: () => Navigator.pop(context, _on),
+        child: const Text('Save'),
+      ),
+    ],
+  );
 }

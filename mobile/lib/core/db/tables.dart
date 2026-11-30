@@ -271,3 +271,59 @@ class HouseholdPeers extends Table {
   DateTimeColumn get lastSyncAt => dateTime().nullable()();
   DateTimeColumn get revokedAt => dateTime().nullable()();
 }
+
+/// A transaction received from a paired phone. [remoteId] is the id it has on that phone, so a
+/// changed transaction replaces the old copy. [duplicateOfId] is set when this phone already has
+/// the same payment (a joint account that got the same SMS on both phones), so it is shown once.
+@TableIndex(
+  name: 'household_txn_once',
+  columns: {#peerId, #remoteId},
+  unique: true,
+)
+class HouseholdTransactions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get peerId => integer()();
+  IntColumn get remoteId => integer()();
+  IntColumn get amountPaise => integer()();
+  TextColumn get currency => text().withDefault(const Constant('INR'))();
+  TextColumn get direction => textEnum<Direction>()();
+  TextColumn get merchant => text().nullable()();
+  TextColumn get categoryName => text().nullable()();
+  TextColumn get channel => text().nullable()();
+  TextColumn get bankCode => text().nullable()();
+  TextColumn get last4 => text().nullable()();
+  TextColumn get accountKind => text().nullable()();
+  TextColumn get reference => text().nullable()();
+  TextColumn get fingerprint => text()();
+  DateTimeColumn get occurredAt => dateTime()();
+
+  /// Fingerprint of the sender's version, so the same version is not applied twice.
+  TextColumn get version => text()();
+  IntColumn get duplicateOfId => integer().nullable()();
+  DateTimeColumn get receivedAt => dateTime()();
+}
+
+/// What this phone has already told each paired phone, so only changes are sent next time.
+/// [hash] is the version that was sent. A row is written only after the other phone confirmed.
+class HouseholdSent extends Table {
+  IntColumn get peerId => integer()();
+  IntColumn get transactionId => integer()();
+  TextColumn get hash => text()();
+  DateTimeColumn get sentAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {peerId, transactionId};
+}
+
+/// One row per sync with a paired phone. Counts only.
+class SyncLog extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get peerId => integer()();
+  DateTimeColumn get at => dateTime()();
+  IntColumn get sent => integer()();
+  IntColumn get received => integer()();
+  BoolColumn get ok => boolean()();
+
+  /// A short code such as "not_found", never text from a transaction.
+  TextColumn get problem => text().nullable()();
+}
