@@ -124,6 +124,9 @@ class SettingsScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         OutlinedButton(
           onPressed: () async {
+            // The month-end reminder needs notification permission; the phone asks only once.
+            await rescheduleTransferReminder(ref, askPermission: true);
+            if (!context.mounted) return;
             await Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const SelfTransfersScreen(),

@@ -9,6 +9,8 @@ import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/secret_store.dart';
 import 'package:paisa_vault/features/backup/backup_service.dart';
+import 'package:paisa_vault/features/reports/report.dart';
+import 'package:paisa_vault/features/reports/report_repository.dart';
 import 'package:paisa_vault/features/budgets/budget_repository.dart';
 import 'package:paisa_vault/features/dashboard/month_summary.dart';
 import 'package:paisa_vault/features/diagnostics/diagnostics_report.dart';
@@ -125,6 +127,16 @@ void main() {
     // Totals and charts
     final month = summariseMonth(all, DateTime(2026, 11));
     expect(month.spendPaise, visibleSpend);
+    // Reports: totals, categories, merchants and cards carry no hidden money or name.
+    final spendReport = await ReportRepository(db)
+        .build(ReportRange.month(DateTime(2026, 11)));
+    expect(spendReport.spendPaise, visibleSpend);
+    final reportText = [
+      for (final m in spendReport.topMerchants) m.name,
+      for (final c in spendReport.byCategory) c.name,
+      for (final c in spendReport.byCard) c.label,
+    ].join('|');
+    expect(reportText.contains('ZQCANARY'), isFalse);
     // Budgets
     final budgets = await BudgetRepository(db, clock).statuses();
     expect(budgets.fold<int>(0, (s, b) => s + b.spentPaise), visibleSpend);

@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../cards/providers.dart' show rescheduleBillReminders;
+import '../transfers/providers.dart' show rescheduleTransferReminder;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,6 +67,7 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
     if (granted || ref.read(needsShortcutGuideProvider)) await _drain();
     // Plan credit card due-date reminders again (they only reach 3 due dates ahead).
     if (mounted) await rescheduleBillReminders(ref);
+    if (mounted) await rescheduleTransferReminder(ref);
   }
 
   Future<void> _drain() async {
@@ -90,6 +92,9 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
                 .subtract(RawMessageRepository.retention),
           );
       ref.invalidate(lastBankMessageProvider);
+      if (made.transactions > 0 && mounted) {
+        await rescheduleTransferReminder(ref);
+      }
       await runBudgetAlerts(
         ref.read(budgetRepositoryProvider.future),
         ref.read(notifierProvider),

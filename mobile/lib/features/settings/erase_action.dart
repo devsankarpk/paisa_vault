@@ -3,6 +3,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../core/providers.dart';
 import '../cards/providers.dart' show billReminderServiceProvider;
+import '../transfers/providers.dart' show transferReminderServiceProvider;
 import '../vault/providers.dart';
 import 'erase_service.dart';
 
@@ -14,6 +15,9 @@ Future<void> eraseEverything(WidgetRef ref) async {
   try {
     // Scheduled due-date reminders must not outlive the cards they are for.
     await (await ref.read(billReminderServiceProvider.future)).cancelAll();
+  } catch (_) {}
+  try {
+    await (await ref.read(transferReminderServiceProvider.future)).cancel();
   } catch (_) {}
   await EraseService(
     appSupport: await getApplicationSupportDirectory(),

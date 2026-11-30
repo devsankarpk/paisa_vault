@@ -203,13 +203,13 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] self_transfer_reviews table (done 30 Nov, schema v8: suggested transaction and optional paired transaction as plain ids with no foreign keys, reason, answer pending/yes/no, timestamps; one suggestion per transaction; in the backup file; migration v7 to v8 tested)
 - [x] Detection rules (done 30 Nov, `lib/features/transfers/`: two legs with the same amount out of one own account and into another within a window (default 2 hours, setting `self_transfer_window_minutes`), closest pairs first, each transaction used once; credit card bill (a debit naming a card bill, or a payment received on a credit card account, never a refund or reversal); wallet top up; scan saves pending suggestions once, looks back 62 days, ignores already confirmed or Transfer-category rows; hiding a transaction removes suggestions naming it; 21 tests including near misses; nothing is excluded from totals until the owner confirms, the review screen is next; not yet run on real data)
 - [x] Review screen and exclusion (done 30 Nov: Settings, Self transfers; each suggestion shows its reason and both legs (amount, account, date); Yes, mine marks the transaction and its pair as self transfers so they leave spending, earning and budgets; No, spending keeps them; answers can be changed later; a single leg answered No is not suggested again for that merchant, Yes files that merchant under Transfer from now on; scan runs when the screen opens; tested effect on month totals and budgets; not yet seen on a phone; no banner on the main list yet)
-- [ ] Month-end notification
-- [ ] Report engine
+- [x] Month-end notification (done 30 Nov, not yet seen firing on a phone: one scheduled local notification on the last day of the month at 18:00, "You have N possible self transfers this month. Please review.", only when something is waiting; count only, no amounts or names; planned again when the app opens, after new transactions are processed and after each answer, so the count follows the pending list; removed when nothing is pending and by Erase everything; asks for notification permission when Self transfers is opened; if the app is not opened for a month the count can be out of date; 8 tests)
+- [x] Report engine (done 30 Nov, `lib/features/reports/`: any month or custom date range, both end days included, local time; spending, earning, savings with counts; spending by category, top 10 merchants (spellings joined, unnamed skipped), spending by account or card; confirmed self transfers and the Transfer category counted neither way and reported as left out; shared-only switch ready for Phase 4; hidden data is not in main.db so it is in no report, and the privacy test now checks the report too; agrees with the main screen's month summary; 12 tests including 40 random months that add up to the ledger to the paisa; no screen yet)
 - [ ] Confirmation gate before reports
 - [ ] Reports screen
 - [ ] PDF and CSV export
 - [ ] Encrypted export
-- [ ] Reconciliation tests
+- [ ] Reconciliation tests (engine part done 30 Nov with the report engine; export and boundary cases still to do)
 - [ ] One month of real data
 
 **Exit gate**
@@ -347,3 +347,5 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | Phase 3 started: self_transfer_reviews table (schema v8) and the detector for own-account pairs, credit card bill payments and wallet top ups. No screen yet. |
 | 30 Nov 2026 | Card details: optional MPIN and UPI PIN, numeric only, kept in the vault like the card PIN. Vault database moves to version 3. |
 | 30 Nov 2026 | Self transfers review screen (Settings): Yes, mine / No, spending, change later, remembered per merchant for single legs. Confirmed transfers leave totals and budgets. |
+| 30 Nov 2026 | Month-end self transfer reminder (scheduled local notification, count only). |
+| 30 Nov 2026 | Report engine: totals, categories, top merchants and card-wise spending for a month or custom range, with self transfers left out. No screen yet. |

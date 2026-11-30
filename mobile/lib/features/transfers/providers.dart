@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
 import '../../core/providers.dart';
+import 'transfer_reminder.dart';
 import 'transfer_repository.dart';
 
 final transferRepositoryProvider = FutureProvider<TransferRepository>((
@@ -12,6 +13,28 @@ final transferRepositoryProvider = FutureProvider<TransferRepository>((
     ref.watch(clockProvider),
   );
 });
+
+final transferReminderServiceProvider = FutureProvider<TransferReminderService>(
+  (ref) async {
+    return TransferReminderService(
+      await ref.watch(transferRepositoryProvider.future),
+      ref.watch(clockProvider),
+      ref.watch(notifierProvider),
+    );
+  },
+);
+
+/// Plans the month-end self transfer reminder again. Never throws: a notification problem must
+/// not break anything else. [askPermission] asks for notification permission first.
+Future<void> rescheduleTransferReminder(
+  WidgetRef ref, {
+  bool askPermission = false,
+}) async {
+  try {
+    if (askPermission) await ref.read(notifierProvider).requestPermission();
+    await (await ref.read(transferReminderServiceProvider.future)).reschedule();
+  } catch (_) {}
+}
 
 /// One leg of a suggestion, with the words the review screen shows.
 class TransferLeg {

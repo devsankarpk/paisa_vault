@@ -30,6 +30,7 @@ class SelfTransfersScreen extends ConsumerWidget {
     await (await ref.read(transferRepositoryProvider.future))
         .answer(r.id, yes: yes);
     ref.invalidate(transferItemsProvider);
+    await rescheduleTransferReminder(ref);
   }
 
   @override
