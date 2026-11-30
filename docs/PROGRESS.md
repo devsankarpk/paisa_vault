@@ -236,8 +236,8 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Conflict rules
 - [x] Home budget view
 - [x] Encrypted file export and import (done 30 Nov: .pvhousehold file, same locking as backups, only from a paired phone, import replaces the sender's copies, older file refused; not tried across two phones)
-- [ ] LAN-only network test
-
+- [x] LAN-only network test (automated part done 30 Nov: 10 tests, report and real-phone checklist in docs/NETWORK_TEST.md; real Wi-Fi isolation, hotspot and mid-sync Wi-Fi drop still to check on phones)
+- [x] Phase 4 security review (done 30 Nov: docs/SECURITY_REVIEW_PHASE4.md; found the app's server still had a placeholder handler so real phones could not sync, fixed with a test; two small size limits added; not tried on two phones)
 **Exit gate**
 
 - [ ] Two phones pair and sync both ways
@@ -361,3 +361,5 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | Conflict rules: one writer per transaction, own copy shown on a joint account, no clock comparisons, overlapping syncs refused as busy. Tests and ADR 0004 section added. Home budget is next. |
 | 30 Nov 2026 | Home budget view: combined monthly spending per shared category (yours plus partner's, each payment once), optional limit per category kept on each phone. Reached from the Household screen. Encrypted file fallback is next. |
 | 30 Nov 2026 | Household file fallback: send and import a passphrase-locked file of the shared transactions, from a paired phone only. Network test is next. |
+| 30 Nov 2026 | Network test: only home addresses, network code in two files, isolated Wi-Fi, phone off, silent phone, cut off mid-sync. Fixed a raw error when the partner drops mid-sync. Report in docs/NETWORK_TEST.md. Phase 4 security review is next. |
+| 30 Nov 2026 | Phase 4 security review: 11 findings in docs/SECURITY_REVIEW_PHASE4.md. Biggest: the app's household server answered every request with a placeholder, so two real phones could not have synced; fixed and now covered by the sync tests. Phase review and demo are next. |
