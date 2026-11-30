@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera reads the front of your card on the phone. Photos are deleted right after.</string>
+	<string>The camera reads the front of your card, or the pairing code of your partner's phone. Photos are deleted right after and nothing leaves the phone.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Paisa Vault talks to the phone you pair with, on your home Wi-Fi, to share the transactions you choose. It never uses the internet.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Paisa Vault uses Face ID to unlock the app. Your face data never leaves the phone.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

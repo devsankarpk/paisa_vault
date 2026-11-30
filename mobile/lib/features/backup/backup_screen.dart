@@ -14,6 +14,7 @@ import '../transactions/providers.dart';
 import '../vault/providers.dart';
 import '../vault/unlock_dialog.dart';
 import '../vault/card_secret_store.dart';
+import '../../core/ui/passphrase_dialog.dart';
 import 'backup_service.dart';
 
 /// Make an encrypted backup file, or restore one. The passphrase is never stored: lose it and
@@ -38,7 +39,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     int minLength = BackupService.minPassphraseLength,
   }) => showDialog<String>(
     context: context,
-    builder: (_) => _PassphraseDialog(confirm: confirm, minLength: minLength),
+    builder: (_) => PassphraseDialog(confirm: confirm, minLength: minLength),
   );
 
   Future<void> _toggleSecrets(bool on) async {
@@ -297,91 +298,5 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         Text(body, style: const TextStyle(color: PvColors.ink, height: 1.4)),
       ],
     ),
-  );
-}
-
-class _PassphraseDialog extends StatefulWidget {
-  const _PassphraseDialog({required this.confirm, required this.minLength});
-  final bool confirm;
-  final int minLength;
-
-  @override
-  State<_PassphraseDialog> createState() => _PassphraseDialogState();
-}
-
-class _PassphraseDialogState extends State<_PassphraseDialog> {
-  final _a = TextEditingController();
-  final _b = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _a.dispose();
-    _b.dispose();
-    super.dispose();
-  }
-
-  void _ok() {
-    if (widget.confirm) {
-      if (_a.text.length < widget.minLength) {
-        setState(() => _error = 'Use at least ${widget.minLength} characters');
-        return;
-      }
-      if (_a.text != _b.text) {
-        setState(() => _error = 'The two passphrases do not match');
-        return;
-      }
-    } else if (_a.text.isEmpty) {
-      setState(() => _error = 'Enter the passphrase');
-      return;
-    }
-    Navigator.pop(context, _a.text);
-  }
-
-  @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.confirm ? 'Choose a passphrase' : 'Enter the passphrase',
-    ),
-    content: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (widget.confirm)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 8),
-            child: Text(
-              'Write it down somewhere safe. It cannot be recovered.',
-              style: TextStyle(color: PvColors.muted),
-            ),
-          ),
-        TextField(
-          controller: _a,
-          obscureText: true,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Passphrase'),
-        ),
-        if (widget.confirm)
-          TextField(
-            controller: _b,
-            obscureText: true,
-            decoration: InputDecoration(
-              labelText: 'Repeat passphrase',
-              errorText: _error,
-            ),
-          )
-        else if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(_error!, style: const TextStyle(color: PvColors.error)),
-          ),
-      ],
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
-      ),
-      TextButton(onPressed: _ok, child: const Text('OK')),
-    ],
   );
 }

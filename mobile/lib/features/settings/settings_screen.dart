@@ -7,6 +7,7 @@ import '../backup/backup_screen.dart';
 import '../categories/categories_screen.dart';
 import '../categorise/rules_screen.dart';
 import '../diagnostics/diagnostics_screen.dart';
+import '../household/household_screen.dart';
 import '../model/recheck_screen.dart';
 import '../transfers/providers.dart';
 import '../transfers/self_transfers_screen.dart';
@@ -135,6 +136,18 @@ class SettingsScreen extends ConsumerWidget {
             ref.invalidate(transferItemsProvider);
           },
           child: const Text('Review self transfers'),
+        ),
+        const SizedBox(height: 16),
+        const _Card(
+          title: 'Household',
+          body: 'Pair your partner\'s phone to share chosen transactions over your home Wi-Fi. No internet or server is used.',
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const HouseholdScreen()),
+          ),
+          child: const Text('Household sharing'),
         ),
         const SizedBox(height: 16),
         const _Card(

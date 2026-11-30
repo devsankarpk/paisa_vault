@@ -6722,6 +6722,411 @@ class SelfTransferReviewsCompanion extends UpdateCompanion<SelfTransferReview> {
   }
 }
 
+class $HouseholdPeersTable extends HouseholdPeers
+    with TableInfo<$HouseholdPeersTable, HouseholdPeer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HouseholdPeersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _publicKeyMeta = const VerificationMeta(
+    'publicKey',
+  );
+  @override
+  late final GeneratedColumn<String> publicKey = GeneratedColumn<String>(
+    'public_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pairedAtMeta = const VerificationMeta(
+    'pairedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pairedAt = GeneratedColumn<DateTime>(
+    'paired_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revokedAtMeta = const VerificationMeta(
+    'revokedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> revokedAt = GeneratedColumn<DateTime>(
+    'revoked_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    publicKey,
+    pairedAt,
+    lastSyncAt,
+    revokedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'household_peers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HouseholdPeer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('public_key')) {
+      context.handle(
+        _publicKeyMeta,
+        publicKey.isAcceptableOrUnknown(data['public_key']!, _publicKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_publicKeyMeta);
+    }
+    if (data.containsKey('paired_at')) {
+      context.handle(
+        _pairedAtMeta,
+        pairedAt.isAcceptableOrUnknown(data['paired_at']!, _pairedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pairedAtMeta);
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('revoked_at')) {
+      context.handle(
+        _revokedAtMeta,
+        revokedAt.isAcceptableOrUnknown(data['revoked_at']!, _revokedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HouseholdPeer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HouseholdPeer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      publicKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}public_key'],
+      )!,
+      pairedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paired_at'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+      revokedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}revoked_at'],
+      ),
+    );
+  }
+
+  @override
+  $HouseholdPeersTable createAlias(String alias) {
+    return $HouseholdPeersTable(attachedDatabase, alias);
+  }
+}
+
+class HouseholdPeer extends DataClass implements Insertable<HouseholdPeer> {
+  final int id;
+  final String name;
+  final String publicKey;
+  final DateTime pairedAt;
+  final DateTime? lastSyncAt;
+  final DateTime? revokedAt;
+  const HouseholdPeer({
+    required this.id,
+    required this.name,
+    required this.publicKey,
+    required this.pairedAt,
+    this.lastSyncAt,
+    this.revokedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['public_key'] = Variable<String>(publicKey);
+    map['paired_at'] = Variable<DateTime>(pairedAt);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
+    }
+    if (!nullToAbsent || revokedAt != null) {
+      map['revoked_at'] = Variable<DateTime>(revokedAt);
+    }
+    return map;
+  }
+
+  HouseholdPeersCompanion toCompanion(bool nullToAbsent) {
+    return HouseholdPeersCompanion(
+      id: Value(id),
+      name: Value(name),
+      publicKey: Value(publicKey),
+      pairedAt: Value(pairedAt),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+      revokedAt: revokedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revokedAt),
+    );
+  }
+
+  factory HouseholdPeer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HouseholdPeer(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      publicKey: serializer.fromJson<String>(json['publicKey']),
+      pairedAt: serializer.fromJson<DateTime>(json['pairedAt']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
+      revokedAt: serializer.fromJson<DateTime?>(json['revokedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'publicKey': serializer.toJson<String>(publicKey),
+      'pairedAt': serializer.toJson<DateTime>(pairedAt),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
+      'revokedAt': serializer.toJson<DateTime?>(revokedAt),
+    };
+  }
+
+  HouseholdPeer copyWith({
+    int? id,
+    String? name,
+    String? publicKey,
+    DateTime? pairedAt,
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+    Value<DateTime?> revokedAt = const Value.absent(),
+  }) => HouseholdPeer(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    publicKey: publicKey ?? this.publicKey,
+    pairedAt: pairedAt ?? this.pairedAt,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    revokedAt: revokedAt.present ? revokedAt.value : this.revokedAt,
+  );
+  HouseholdPeer copyWithCompanion(HouseholdPeersCompanion data) {
+    return HouseholdPeer(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      publicKey: data.publicKey.present ? data.publicKey.value : this.publicKey,
+      pairedAt: data.pairedAt.present ? data.pairedAt.value : this.pairedAt,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+      revokedAt: data.revokedAt.present ? data.revokedAt.value : this.revokedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdPeer(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('publicKey: $publicKey, ')
+          ..write('pairedAt: $pairedAt, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('revokedAt: $revokedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, publicKey, pairedAt, lastSyncAt, revokedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HouseholdPeer &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.publicKey == this.publicKey &&
+          other.pairedAt == this.pairedAt &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.revokedAt == this.revokedAt);
+}
+
+class HouseholdPeersCompanion extends UpdateCompanion<HouseholdPeer> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> publicKey;
+  final Value<DateTime> pairedAt;
+  final Value<DateTime?> lastSyncAt;
+  final Value<DateTime?> revokedAt;
+  const HouseholdPeersCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.publicKey = const Value.absent(),
+    this.pairedAt = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+  });
+  HouseholdPeersCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String publicKey,
+    required DateTime pairedAt,
+    this.lastSyncAt = const Value.absent(),
+    this.revokedAt = const Value.absent(),
+  }) : name = Value(name),
+       publicKey = Value(publicKey),
+       pairedAt = Value(pairedAt);
+  static Insertable<HouseholdPeer> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? publicKey,
+    Expression<DateTime>? pairedAt,
+    Expression<DateTime>? lastSyncAt,
+    Expression<DateTime>? revokedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (publicKey != null) 'public_key': publicKey,
+      if (pairedAt != null) 'paired_at': pairedAt,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (revokedAt != null) 'revoked_at': revokedAt,
+    });
+  }
+
+  HouseholdPeersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? publicKey,
+    Value<DateTime>? pairedAt,
+    Value<DateTime?>? lastSyncAt,
+    Value<DateTime?>? revokedAt,
+  }) {
+    return HouseholdPeersCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      publicKey: publicKey ?? this.publicKey,
+      pairedAt: pairedAt ?? this.pairedAt,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      revokedAt: revokedAt ?? this.revokedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (publicKey.present) {
+      map['public_key'] = Variable<String>(publicKey.value);
+    }
+    if (pairedAt.present) {
+      map['paired_at'] = Variable<DateTime>(pairedAt.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
+    }
+    if (revokedAt.present) {
+      map['revoked_at'] = Variable<DateTime>(revokedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HouseholdPeersCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('publicKey: $publicKey, ')
+          ..write('pairedAt: $pairedAt, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('revokedAt: $revokedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6743,6 +7148,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SelfTransferReviewsTable selfTransferReviews =
       $SelfTransferReviewsTable(this);
+  late final $HouseholdPeersTable householdPeers = $HouseholdPeersTable(this);
   late final Index rawMessagesHash = Index(
     'raw_messages_hash',
     'CREATE INDEX raw_messages_hash ON raw_messages (content_hash)',
@@ -6775,6 +7181,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'self_transfer_once',
     'CREATE UNIQUE INDEX self_transfer_once ON self_transfer_reviews (transaction_id)',
   );
+  late final Index householdPeerKey = Index(
+    'household_peer_key',
+    'CREATE UNIQUE INDEX household_peer_key ON household_peers (public_key)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6795,6 +7205,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cards,
     cardBillSettings,
     selfTransferReviews,
+    householdPeers,
     rawMessagesHash,
     rawMessagesReceived,
     txnDate,
@@ -6803,6 +7214,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     txnFingerprint,
     budgetAlertOnce,
     selfTransferOnce,
+    householdPeerKey,
   ];
 }
 
@@ -11550,6 +11962,232 @@ typedef $$SelfTransferReviewsTableProcessedTableManager =
       SelfTransferReview,
       PrefetchHooks Function()
     >;
+typedef $$HouseholdPeersTableCreateCompanionBuilder =
+    HouseholdPeersCompanion Function({
+      Value<int> id,
+      required String name,
+      required String publicKey,
+      required DateTime pairedAt,
+      Value<DateTime?> lastSyncAt,
+      Value<DateTime?> revokedAt,
+    });
+typedef $$HouseholdPeersTableUpdateCompanionBuilder =
+    HouseholdPeersCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> publicKey,
+      Value<DateTime> pairedAt,
+      Value<DateTime?> lastSyncAt,
+      Value<DateTime?> revokedAt,
+    });
+
+class $$HouseholdPeersTableFilterComposer
+    extends Composer<_$AppDatabase, $HouseholdPeersTable> {
+  $$HouseholdPeersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicKey => $composableBuilder(
+    column: $table.publicKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pairedAt => $composableBuilder(
+    column: $table.pairedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get revokedAt => $composableBuilder(
+    column: $table.revokedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HouseholdPeersTableOrderingComposer
+    extends Composer<_$AppDatabase, $HouseholdPeersTable> {
+  $$HouseholdPeersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get publicKey => $composableBuilder(
+    column: $table.publicKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pairedAt => $composableBuilder(
+    column: $table.pairedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get revokedAt => $composableBuilder(
+    column: $table.revokedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HouseholdPeersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HouseholdPeersTable> {
+  $$HouseholdPeersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get publicKey =>
+      $composableBuilder(column: $table.publicKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get pairedAt =>
+      $composableBuilder(column: $table.pairedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get revokedAt =>
+      $composableBuilder(column: $table.revokedAt, builder: (column) => column);
+}
+
+class $$HouseholdPeersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HouseholdPeersTable,
+          HouseholdPeer,
+          $$HouseholdPeersTableFilterComposer,
+          $$HouseholdPeersTableOrderingComposer,
+          $$HouseholdPeersTableAnnotationComposer,
+          $$HouseholdPeersTableCreateCompanionBuilder,
+          $$HouseholdPeersTableUpdateCompanionBuilder,
+          (
+            HouseholdPeer,
+            BaseReferences<_$AppDatabase, $HouseholdPeersTable, HouseholdPeer>,
+          ),
+          HouseholdPeer,
+          PrefetchHooks Function()
+        > {
+  $$HouseholdPeersTableTableManager(
+    _$AppDatabase db,
+    $HouseholdPeersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HouseholdPeersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HouseholdPeersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HouseholdPeersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> publicKey = const Value.absent(),
+                Value<DateTime> pairedAt = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<DateTime?> revokedAt = const Value.absent(),
+              }) => HouseholdPeersCompanion(
+                id: id,
+                name: name,
+                publicKey: publicKey,
+                pairedAt: pairedAt,
+                lastSyncAt: lastSyncAt,
+                revokedAt: revokedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String publicKey,
+                required DateTime pairedAt,
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<DateTime?> revokedAt = const Value.absent(),
+              }) => HouseholdPeersCompanion.insert(
+                id: id,
+                name: name,
+                publicKey: publicKey,
+                pairedAt: pairedAt,
+                lastSyncAt: lastSyncAt,
+                revokedAt: revokedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HouseholdPeersTable, HouseholdPeer>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HouseholdPeersTable,
+                    HouseholdPeer
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HouseholdPeersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HouseholdPeersTable,
+      HouseholdPeer,
+      $$HouseholdPeersTableFilterComposer,
+      $$HouseholdPeersTableOrderingComposer,
+      $$HouseholdPeersTableAnnotationComposer,
+      $$HouseholdPeersTableCreateCompanionBuilder,
+      $$HouseholdPeersTableUpdateCompanionBuilder,
+      (
+        HouseholdPeer,
+        BaseReferences<_$AppDatabase, $HouseholdPeersTable, HouseholdPeer>,
+      ),
+      HouseholdPeer,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11584,4 +12222,6 @@ class $AppDatabaseManager {
       $$CardBillSettingsTableTableManager(_db, _db.cardBillSettings);
   $$SelfTransferReviewsTableTableManager get selfTransferReviews =>
       $$SelfTransferReviewsTableTableManager(_db, _db.selfTransferReviews);
+  $$HouseholdPeersTableTableManager get householdPeers =>
+      $$HouseholdPeersTableTableManager(_db, _db.householdPeers);
 }

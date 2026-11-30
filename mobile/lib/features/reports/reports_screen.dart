@@ -1,16 +1,24 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/ui/passphrase_dialog.dart';
 import '../transactions/format.dart';
 import '../transfers/providers.dart';
 import '../transfers/self_transfers_screen.dart';
 import 'providers.dart';
 import 'report.dart';
+import 'encrypted_export.dart';
+import 'report_export.dart';
 import 'report_gate.dart';
+import 'report_repository.dart';
 
 const _palette = [
   Color(0xFFFBBF24),
@@ -82,6 +90,148 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
   }
 
+  /// Shares the report as PDF or the transactions as CSV. The file is plain (not encrypted), so
+  /// the owner is told first, and it is deleted from the phone's temporary folder afterwards.
+  Future<void> _export(ReportRange range, String kind, int unconfirmed) async {
+    if (kind == 'enc') return _exportEncrypted(range, unconfirmed);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('Share the ${kind == 'pdf' ? 'PDF' : 'CSV'}?'),
+        content: const Text(
+          'This file is not encrypted. Anyone you send it to can read it. Hidden '
+          'transactions are never in it. Keep it somewhere private.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Share'),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    File? file;
+    try {
+      final db = await ref.read(appDatabaseProvider.future);
+      final repo = ReportRepository(db);
+      final bytes = kind == 'pdf'
+          ? await reportPdf(
+              await repo.build(range),
+              generatedAt: ref.read(clockProvider).now(),
+              unconfirmed: unconfirmed,
+            )
+          : csvBytes(await repo.csv(range));
+      file = File(
+        '${(await getTemporaryDirectory()).path}/${exportFileName(range, kind)}',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not make the file (${e.runtimeType}).'),
+          ),
+        );
+      }
+    } finally {
+      try {
+        if (file != null && await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
+  /// A report and its transactions locked with a passphrase the owner chooses. It is not stored
+  /// anywhere; lose it and the file cannot be opened.
+  Future<void> _exportEncrypted(ReportRange range, int unconfirmed) async {
+    final pass = await showDialog<String>(
+      context: context,
+      builder: (_) => const PassphraseDialog(
+        confirm: true,
+        minLength: EncryptedExport.minPassphraseLength,
+      ),
+    );
+    if (pass == null || !mounted) return;
+    File? file;
+    try {
+      final db = await ref.read(appDatabaseProvider.future);
+      final repo = ReportRepository(db);
+      final bytes = await EncryptedExport().create(
+        report: await repo.build(range),
+        csv: await repo.csv(range),
+        generatedAt: ref.read(clockProvider).now(),
+        passphrase: pass,
+        unconfirmed: unconfirmed,
+      );
+      file = File(
+        '${(await getTemporaryDirectory()).path}/${exportFileName(range, EncryptedExport.fileExtension)}',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not make the file (${e.runtimeType}).'),
+          ),
+        );
+      }
+    } finally {
+      try {
+        if (file != null && await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
+  /// Opens an encrypted export from a file and shows it, read only. Nothing is imported.
+  Future<void> _openExport() async {
+    final picked = await FilePicker.pickFiles();
+    if (picked.isEmpty || !mounted) return;
+    final path = picked.first.path;
+    if (path == null) return;
+    final pass = await showDialog<String>(
+      context: context,
+      builder: (_) => const PassphraseDialog(
+        confirm: false,
+        minLength: EncryptedExport.minPassphraseLength,
+      ),
+    );
+    if (pass == null || !mounted) return;
+    String? problem;
+    OpenedExport? opened;
+    try {
+      opened = await EncryptedExport().open(
+        await File(path).readAsBytes(),
+        pass,
+      );
+    } on ExportException catch (e) {
+      problem = switch (e.problem) {
+        ExportProblem.wrongPassphrase =>
+          'Wrong passphrase, or the file is damaged.',
+        ExportProblem.notAnExport => 'That is not a Paisa Vault export file.',
+        ExportProblem.tooNew => 'This export is from a newer version of the app. Update the app first.',
+      };
+    } catch (e) {
+      problem = 'Could not open the file (${e.runtimeType}).';
+    }
+    if (!mounted) return;
+    if (opened == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(problem!)));
+      return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OpenedExportScreen(export: opened!),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = ref.watch(clockProvider).now();
@@ -102,6 +252,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final report = ref.watch(reportProvider((range.start, range.lastDay)));
 
     Widget body;
+    var showingReport = false;
     final pending = pendingAsync.asData == null
         ? null
         : unconfirmedInRange(pendingAsync.asData!.value.pending, range);
@@ -119,7 +270,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         onShow: () => setState(() => _skipped = true),
       );
     } else {
-      body = _ReportBody(
+      showingReport = true;
+      body = ReportBody(
         report: report.requireValue,
         unconfirmed: pending.length,
         onReview: () => setState(() => _skipped = false),
@@ -134,6 +286,31 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ),
         backgroundColor: PvColors.background,
         surfaceTintColor: Colors.transparent,
+        actions: [
+          IconButton(
+            tooltip: 'Open an encrypted export',
+            icon: const Icon(Icons.lock_open_outlined),
+            onPressed: _openExport,
+          ),
+          // Only a finished report can be shared, never the question screen.
+          if (showingReport)
+            PopupMenuButton<String>(
+              tooltip: 'Share',
+              icon: const Icon(Icons.ios_share),
+              onSelected: (k) => _export(range, k, pending?.length ?? 0),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'pdf', child: Text('Share report as PDF')),
+                PopupMenuItem(
+                  value: 'enc',
+                  child: Text('Share encrypted export'),
+                ),
+                PopupMenuItem(
+                  value: 'csv',
+                  child: Text('Share transactions as CSV'),
+                ),
+              ],
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -242,15 +419,18 @@ class _Box extends StatelessWidget {
   );
 }
 
-class _ReportBody extends StatelessWidget {
-  const _ReportBody({
+class ReportBody extends StatelessWidget {
+  const ReportBody({
+    super.key,
     required this.report,
     required this.unconfirmed,
-    required this.onReview,
+    this.onReview,
   });
   final Report report;
   final int unconfirmed;
-  final VoidCallback onReview;
+
+  /// Null where the report cannot be re-asked (an opened export).
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +456,8 @@ class _ReportBody extends StatelessWidget {
                     style: const TextStyle(height: 1.3),
                   ),
                 ),
-                TextButton(onPressed: onReview, child: const Text('Review')),
+                if (onReview != null)
+                  TextButton(onPressed: onReview, child: const Text('Review')),
               ],
             ),
           ),
@@ -446,4 +627,41 @@ class _Donut extends CustomPainter {
 
   @override
   bool shouldRepaint(_Donut old) => old.r != r;
+}
+
+/// An opened encrypted export: the report as it was when it was made, read only. Nothing in it
+/// is added to this phone.
+class OpenedExportScreen extends StatelessWidget {
+  const OpenedExportScreen({super.key, required this.export});
+  final OpenedExport export;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text(
+        'Encrypted export',
+        style: TextStyle(fontWeight: FontWeight.w800),
+      ),
+      backgroundColor: PvColors.background,
+      surfaceTintColor: Colors.transparent,
+    ),
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Text(
+            'Made on ${formatDate(export.generatedAt)}. This is a copy; nothing was added to this phone.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: PvColors.muted),
+          ),
+        ),
+        Expanded(
+          child: ReportBody(
+            report: export.report,
+            unconfirmed: export.unconfirmed,
+          ),
+        ),
+      ],
+    ),
+  );
 }

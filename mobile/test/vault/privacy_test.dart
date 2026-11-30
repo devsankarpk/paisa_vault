@@ -10,6 +10,7 @@ import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/secret_store.dart';
 import 'package:paisa_vault/features/backup/backup_service.dart';
 import 'package:paisa_vault/features/reports/report.dart';
+import 'package:paisa_vault/features/reports/report_export.dart';
 import 'package:paisa_vault/features/reports/report_repository.dart';
 import 'package:paisa_vault/features/budgets/budget_repository.dart';
 import 'package:paisa_vault/features/dashboard/month_summary.dart';
@@ -137,6 +138,20 @@ void main() {
       for (final c in spendReport.byCard) c.label,
     ].join('|');
     expect(reportText.contains('ZQCANARY'), isFalse);
+    // The CSV and PDF exports carry no hidden money or name either.
+    final csv = await ReportRepository(db)
+        .csv(ReportRange.month(DateTime(2026, 11)));
+    expect(csv.contains('ZQCANARY'), isFalse);
+    expect(
+      csv.split('\r\n').where((l) => l.isNotEmpty),
+      hasLength(visibleCount + 1),
+    );
+    final pdf = await reportPdf(
+      spendReport,
+      generatedAt: DateTime(2026, 12),
+      compress: false,
+    );
+    expect(String.fromCharCodes(pdf).contains('ZQCANARY'), isFalse);
     // Budgets
     final budgets = await BudgetRepository(db, clock).statuses();
     expect(budgets.fold<int>(0, (s, b) => s + b.spentPaise), visibleSpend);

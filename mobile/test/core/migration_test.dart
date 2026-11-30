@@ -5,7 +5,7 @@ import 'package:paisa_vault/core/db/app_database.dart';
 
 import '../generated_migrations/schema.dart';
 import '../generated_migrations/schema_v1.dart' as v1;
-import '../generated_migrations/schema_v8.dart' as v8;
+import '../generated_migrations/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -43,7 +43,7 @@ void main() {
     await old.close();
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
     final t = await db.select(db.transactions).getSingle();
     expect(t.amountPaise, 500);
     expect(t.bankCode, isNull);
@@ -72,7 +72,7 @@ void main() {
   test('v5 to v6 adds cards and bill settings', () async {
     final connection = await verifier.startAt(5);
     final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
     expect(await db.select(db.cards).get(), isEmpty);
     expect(await db.select(db.cardBillSettings).get(), isEmpty);
     await db.close();
@@ -81,7 +81,7 @@ void main() {
   test('v6 to v7 adds the hidden repeat queue', () async {
     final connection = await verifier.startAt(6);
     final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
     expect(await db.select(db.hiddenQueue).get(), isEmpty);
     await db.close();
   });
@@ -89,14 +89,22 @@ void main() {
   test('v7 to v8 adds self transfer reviews', () async {
     final connection = await verifier.startAt(7);
     final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
     expect(await db.select(db.selfTransferReviews).get(), isEmpty);
     await db.close();
   });
 
-  test('a fresh install is at v8 too', () async {
-    final db = v8.DatabaseAtV8((await verifier.schemaAt(8)).newConnection());
-    expect(db.schemaVersion, 8);
+  test('v8 to v9 adds household peers', () async {
+    final connection = await verifier.startAt(8);
+    final db = AppDatabase(connection);
+    await verifier.migrateAndValidate(db, 9);
+    expect(await db.select(db.householdPeers).get(), isEmpty);
+    await db.close();
+  });
+
+  test('a fresh install is at v9 too', () async {
+    final db = v9.DatabaseAtV9((await verifier.schemaAt(9)).newConnection());
+    expect(db.schemaVersion, 9);
     await db.close();
   });
 }
