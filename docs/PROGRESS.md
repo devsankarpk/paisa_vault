@@ -199,8 +199,8 @@ Status values: Not started, In progress, Blocked, Done.
 
 [Details](phases/phase-3-reports-self-transfers.md)
 
-- [ ] self_transfer_reviews table
-- [ ] Detection rules
+- [x] self_transfer_reviews table (done 30 Nov, schema v8: suggested transaction and optional paired transaction as plain ids with no foreign keys, reason, answer pending/yes/no, timestamps; one suggestion per transaction; in the backup file; migration v7 to v8 tested)
+- [x] Detection rules (done 30 Nov, `lib/features/transfers/`: two legs with the same amount out of one own account and into another within a window (default 2 hours, setting `self_transfer_window_minutes`), closest pairs first, each transaction used once; credit card bill (a debit naming a card bill, or a payment received on a credit card account, never a refund or reversal); wallet top up; scan saves pending suggestions once, looks back 62 days, ignores already confirmed or Transfer-category rows; hiding a transaction removes suggestions naming it; 21 tests including near misses; nothing is excluded from totals until the owner confirms, the review screen is next; not yet run on real data)
 - [ ] Review screen and exclusion
 - [ ] Month-end notification
 - [ ] Report engine
@@ -343,3 +343,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 29 Nov 2026 | Remove card now opens the vault (PIN) and deletes the card's saved number and PIN before removing the card. |
 | 29 Nov 2026 | Camera card scan added to Add card (photo, ML Kit on the phone, checksum must pass). ML Kit adds INTERNET and network-state permissions, so the manifest removes them: release APK still has no INTERNET or READ_SMS. iPhone now uses CocoaPods for ML Kit next to Swift Package Manager. |
 | 29 Nov 2026 | Vault biometric key is now locked by the phone's secure hardware (iPhone Keychain biometry access control, Android Keystore). Closes review item F8 once checked on the phones. |
+| 30 Nov 2026 | Phase 3 started: self_transfer_reviews table (schema v8) and the detector for own-account pairs, credit card bill payments and wallet top ups. No screen yet. |

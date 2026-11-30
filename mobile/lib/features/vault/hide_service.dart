@@ -68,6 +68,13 @@ class HideService {
       await (_main.delete(
         _main.transactions,
       )..where((x) => x.id.equals(t.id))).go();
+      // A self transfer suggestion naming this transaction must not outlive it in main.db.
+      await (_main.delete(_main.selfTransferReviews)..where(
+            (r) =>
+                r.transactionId.equals(t.id) |
+                r.pairedTransactionId.equals(t.id),
+          ))
+          .go();
       if (raw != null) {
         final others = await (_main.select(
           _main.transactions,

@@ -201,6 +201,31 @@ void main() {
     expect((c.transactions, c.accounts, c.rules, c.budgets), (3, 1, 1, 1));
   });
 
+  test('self transfer suggestions and answers are in the backup', () async {
+    await fill();
+    final ids = (await db.select(db.transactions).get())
+        .map((t) => t.id)
+        .toList();
+    await db
+        .into(db.selfTransferReviews)
+        .insert(
+          SelfTransferReviewsCompanion.insert(
+            transactionId: ids[0],
+            pairedTransactionId: Value(ids[1]),
+            reason: TransferReason.ownAccounts,
+            answer: const Value(TransferAnswer.yes),
+            createdAt: DateTime(2026, 11, 21),
+          ),
+        );
+    final file = await svc(db).create('correct horse');
+    final fresh = open('f.db');
+    addTearDown(fresh.close);
+    await svc(fresh).restore(file, 'correct horse');
+    final r = (await fresh.select(fresh.selfTransferReviews).get()).single;
+    expect((r.transactionId, r.pairedTransactionId), (ids[0], ids[1]));
+    expect(r.answer, TransferAnswer.yes);
+  });
+
   group('cards', () {
     const number = '4111111111111111';
     late VaultSession vault;
