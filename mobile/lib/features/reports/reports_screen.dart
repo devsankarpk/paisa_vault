@@ -315,7 +315,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       body: Column(
         children: [
           SizedBox(
-            height: 52,
+            height: 64, // 48 for a full-size touch target plus the padding
             child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

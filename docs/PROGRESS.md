@@ -253,7 +253,7 @@ Status values: Not started, In progress, Blocked, Done.
 [Details](phases/phase-5-release.md)
 
 - [ ] Visual polish
-- [ ] Accessibility pass
+- [ ] Accessibility pass (automated part started 1 Dec: test/accessibility checks 12 screens plus first run and PIN setup for tap size, labels, contrast and 2x text size; fixed small title target, low-contrast blue text and short Reports chips; still to do: more screens, a TalkBack and VoiceOver walkthrough on phones)
 - [ ] Mid-range Android performance and battery
 - [ ] Privacy review and SDK audit (SDK audit written 30 Nov: docs/SDK_AUDIT.md; Google ML Kit (card scan, Android QR scan) may send device and usage diagnostics, now that Android has INTERNET; decision needed; privacy review of data inventory still to do)
 - [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing
@@ -268,6 +268,10 @@ Status values: Not started, In progress, Blocked, Done.
 - [ ] Both stores approved, or fallback chosen
 - [ ] Privacy, security and accessibility checklists signed
 - [ ] Release build passes full tests and device matrix
+
+## Ideas to discuss (not started)
+
+- [ ] Voice interaction: not scoped yet. To discuss first: what the user would say (add a transaction, ask "how much did I spend on food this month", categorise a pending payment), whether it must work fully offline and on-device (the privacy promise), which languages (English, Hindi, others), and whether it is hands-free or tap to talk. Added 1 Dec 2026 at the owner's request; no work until discussed.
 
 ---
 
@@ -369,3 +373,5 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | Phase 5 started with the SDK audit (docs/SDK_AUDIT.md). All direct dependencies pass except Google ML Kit, which carries Google's logging code and, per Google, collects device and usage diagnostics. Needs a decision: capture traffic, replace, or disclose. |
 | 1 Dec 2026 | Transactions screen opens on the current month, with arrows to earlier months and an empty-month message. Found during the iPhone test. |
 | 1 Dec 2026 | CI fixed: the old check that failed on any INTERNET permission failed every run since Phase 4. It now checks the manifest against the agreed permission list. |
+| 1 Dec 2026 | Accessibility checks added as tests (26 cases). Fixed: vault long-press title was 28 px tall, blue text on pale blue failed contrast (new PvColors.primaryText), Reports month chips were 36 px tall. A screen reader walkthrough on a phone is still to do. |
+| 1 Dec 2026 | Added "Voice interaction" to Ideas to discuss. Not started. |

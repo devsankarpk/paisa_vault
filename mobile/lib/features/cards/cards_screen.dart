@@ -46,7 +46,7 @@ class CardsScreen extends ConsumerWidget {
               ),
               child: const Text(
                 'Only the last 4 digits are shown here. The CVV is never stored.',
-                style: TextStyle(color: PvColors.primary, height: 1.4),
+                style: TextStyle(color: PvColors.primaryText, height: 1.4),
               ),
             ),
             const SizedBox(height: 12),

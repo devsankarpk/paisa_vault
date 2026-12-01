@@ -66,7 +66,7 @@ class ShortcutGuideScreen extends StatelessWidget {
                       child: Text(
                         '${i + 1}',
                         style: const TextStyle(
-                          color: PvColors.primary,
+                          color: PvColors.primaryText,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
