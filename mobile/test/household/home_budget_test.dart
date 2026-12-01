@@ -11,6 +11,8 @@ import 'package:paisa_vault/features/household/household_sync.dart';
 import 'package:paisa_vault/features/vault/hidden_guard.dart';
 import 'package:paisa_vault/testing/fakes.dart';
 
+import '../budgets/budgets_test.dart' show RecordingNotifier;
+
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   late Directory dir;
@@ -163,5 +165,61 @@ void main() {
   test('never reads hidden data: no vault access is needed', () async {
     // Only main.db tables are used; nothing in HomeBudget takes a vault.
     expect(budget.rows(), completes);
+  });
+
+  group('household alerts', () {
+    late RecordingNotifier notifier;
+    late HomeBudgetAlerter alerter;
+    setUp(() async {
+      notifier = RecordingNotifier();
+      alerter = HomeBudgetAlerter(db, clock, budget, notifier);
+      await budget.setLimit('Groceries', 1000 * 100);
+    });
+
+    test('counts both phones together and alerts once per level', () async {
+      await own(400);
+      await theirs(350); // 75%: crosses 70
+      expect(await alerter.run(), 1);
+      expect(notifier.shown.single.$1, 'Home Groceries budget');
+      expect(notifier.shown.single.$2, contains('70%'));
+      expect(await alerter.run(), 0); // same level is not repeated
+      await own(60, ref: 'r1'); // 81%: crosses 80
+      expect(await alerter.run(), 1);
+      expect(notifier.shown.last.$2, contains('80%'));
+    });
+
+    test('no amounts or merchants in the text; 100% says all used', () async {
+      await own(600);
+      await theirs(500);
+      await alerter.run();
+      final text = notifier.shown.single.$2;
+      expect(text, contains('all of this month'));
+      expect(text, isNot(contains('1100')));
+      expect(text, isNot(contains('₹')));
+    });
+
+    test(
+      'categories without a limit and unshared spending stay quiet',
+      () async {
+        await own(5000, cat: 'Shopping'); // no household limit, not shared
+        await own(5000, cat: 'Groceries', selfTransfer: true);
+        expect(await alerter.run(), 0);
+      },
+    );
+
+    test(
+      'a new month alerts again; removing the limit clears the log',
+      () async {
+        await own(750);
+        await alerter.run();
+        expect(notifier.shown, hasLength(1));
+        await budget.removeLimit('Groceries');
+        await budget.setLimit('Groceries', 1000 * 100);
+        expect(await alerter.run(), 1); // log cleared, so it fires again
+        clock.current = DateTime(2026, 12, 2, 10);
+        await own(800, at: DateTime(2026, 12, 1, 12));
+        expect(await alerter.run(), 1);
+      },
+    );
   });
 }

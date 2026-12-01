@@ -87,49 +87,50 @@ class _AskCardState extends ConsumerState<AskCard> {
         : namesOrDefault(ref.watch(categoryNamesProvider))
               .where((c) => c != 'Income' && c != 'Transfer')
               .toList();
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '₹${formatRupees(t.amountPaise)} $what',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            formatDate(t.occurredAt),
-            style: const TextStyle(color: PvColors.muted),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final c in choices)
-                ActionChip(label: Text(c), onPressed: () => _pick(c)),
-            ],
-          ),
-          if (merchant != null && merchant.trim().isNotEmpty)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              title: Text('Always use this category for $merchant'),
-              value: _always,
-              onChanged: (v) => setState(() => _always = v),
+    // A Material (not a coloured box) so the switch row can show its touch ripple.
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '₹${formatRupees(t.amountPaise)} $what',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => hideTransaction(context, ref, t.id),
-              child: const Text('Hide this transaction'),
+            const SizedBox(height: 4),
+            Text(
+              formatDate(t.occurredAt),
+              style: const TextStyle(color: PvColors.muted),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in choices)
+                  ActionChip(label: Text(c), onPressed: () => _pick(c)),
+              ],
+            ),
+            if (merchant != null && merchant.trim().isNotEmpty)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text('Always use this category for $merchant'),
+                value: _always,
+                onChanged: (v) => setState(() => _always = v),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => hideTransaction(context, ref, t.id),
+                child: const Text('Hide this transaction'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

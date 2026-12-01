@@ -42,8 +42,13 @@ class SyncBatch {
 /// share. Hidden transactions are not in main.db, so they cannot be shared. Confirmed self
 /// transfers and anything still waiting to be checked are never sent.
 class HouseholdSync {
-  // ignore: prefer_initializing_formals
-  HouseholdSync(this._db, this._clock, {HiddenGuard? guard}) : _guard = guard;
+  HouseholdSync(this._db, this._clock, {HiddenGuard? guard, this.onApplied})
+    // ignore: prefer_initializing_formals
+    : _guard = guard;
+
+  /// Called after received changes were saved (a sync or a file import). Used to check the
+  /// household budget. Must not throw.
+  final Future<void> Function()? onApplied;
   final AppDatabase _db;
   final Clock _clock;
   final HiddenGuard? _guard;
@@ -291,6 +296,7 @@ class HouseholdSync {
       }
     });
     await rematch();
+    if (applied > 0) await onApplied?.call();
     return applied;
   }
 
