@@ -368,3 +368,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 30 Nov 2026 | Phase 4 review written (docs/PHASE4_REVIEW.md): built items, test results, exit gate state, demo script. Gate not passed: needs two real phones. |
 | 30 Nov 2026 | Phase 5 started with the SDK audit (docs/SDK_AUDIT.md). All direct dependencies pass except Google ML Kit, which carries Google's logging code and, per Google, collects device and usage diagnostics. Needs a decision: capture traffic, replace, or disclose. |
 | 1 Dec 2026 | Transactions screen opens on the current month, with arrows to earlier months and an empty-month message. Found during the iPhone test. |
+| 1 Dec 2026 | CI fixed: the old check that failed on any INTERNET permission failed every run since Phase 4. It now checks the manifest against the agreed permission list. |
