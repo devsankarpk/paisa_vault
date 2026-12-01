@@ -56,9 +56,17 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         // Long-press the title to open the private vault (not shown anywhere else).
         title: GestureDetector(
           onLongPress: () => openHiddenVault(context, ref),
-          child: const Text(
-            'Transactions',
-            style: TextStyle(fontWeight: FontWeight.w800),
+          behavior: HitTestBehavior.opaque,
+          // Full toolbar height, so the long-press area is a proper touch target.
+          child: const SizedBox(
+            height: kToolbarHeight,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Transactions',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
           ),
         ),
         backgroundColor: PvColors.background,
@@ -247,7 +255,7 @@ class _AskBanner extends ConsumerWidget {
         child: Text(
           '$n transaction${n == 1 ? '' : 's'} need${n == 1 ? 's' : ''} a category. Tap to answer.',
           style: const TextStyle(
-            color: PvColors.primary,
+            color: PvColors.primaryText,
             fontWeight: FontWeight.w600,
           ),
         ),
