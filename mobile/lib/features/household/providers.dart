@@ -54,11 +54,23 @@ Future<void> saveDeviceName(WidgetRef ref, String name) async {
 }
 
 final householdSyncProvider = FutureProvider<HouseholdSync>((ref) async {
-  return HouseholdSync(
-    await ref.watch(appDatabaseProvider.future),
-    ref.watch(clockProvider),
+  final db = await ref.watch(appDatabaseProvider.future);
+  final clock = ref.watch(clockProvider);
+  final notifier = ref.watch(notifierProvider);
+  late final HouseholdSync sync;
+  sync = HouseholdSync(
+    db,
+    clock,
     guard: await ref.watch(hiddenGuardProvider.future),
+    // After a sync or file import, check whether the household budget crossed a level.
+    onApplied: () => runHomeBudgetAlerts(
+      Future.value(HomeBudget(db, clock, sync)),
+      db,
+      clock,
+      notifier,
+    ),
   );
+  return sync;
 });
 
 final householdFileProvider = FutureProvider<HouseholdFile>((ref) async {

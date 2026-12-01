@@ -1,7 +1,11 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
+
 import '../../core/clock.dart';
 import '../../core/db/app_database.dart';
+import '../../services/notifier.dart';
+import '../budgets/budget_repository.dart' show budgetThresholds, periodOf;
 import 'household_sync.dart';
 
 /// One household category for the month: what you spent, what your partner spent, and the
@@ -65,8 +69,13 @@ class HomeBudget {
     await _write({...await limits(), category: paise});
   }
 
-  Future<void> removeLimit(String category) async =>
-      _write({...await limits()}..remove(category));
+  Future<void> removeLimit(String category) async {
+    await _write({...await limits()}..remove(category));
+    await (_db.delete(_db.budgetAlertLog)..where(
+          (l) => l.categoryName.equals(HomeBudgetAlerter.logName(category)),
+        ))
+        .go();
+  }
 
   bool _inMonth(DateTime when, DateTime month) {
     final l = when.toLocal();
@@ -119,4 +128,77 @@ class HomeBudget {
     });
     return out;
   }
+}
+
+/// Tells you when the household total for a category crosses 70, 80, 90 and 100% of its limit.
+/// Each phone checks its own copy of the total, so both phones alert, each once per level per
+/// month. The text names only the category and the percentage, never amounts, because
+/// notifications show on the lock screen.
+class HomeBudgetAlerter {
+  HomeBudgetAlerter(this._db, this._clock, this._budget, this._notifier);
+  final AppDatabase _db;
+  final Clock _clock;
+  final HomeBudget _budget;
+  final AlertNotifier _notifier;
+
+  /// Household levels share the personal alert log under a separate name.
+  static String logName(String category) => 'home:$category';
+
+  /// Returns how many notifications were shown.
+  Future<int> run() async {
+    final now = _clock.now();
+    final period = periodOf(now);
+    var shown = 0;
+    for (final row in await _budget.rows(now)) {
+      if (row.limitPaise == null) continue;
+      final reached = budgetThresholds.where((t) => row.percent >= t);
+      if (reached.isEmpty) continue;
+      final name = logName(row.category);
+      final fired =
+          (await (_db.select(_db.budgetAlertLog)..where(
+                    (l) =>
+                        l.categoryName.equals(name) & l.period.equals(period),
+                  ))
+                  .get())
+              .map((l) => l.threshold)
+              .toSet();
+      final fresh = reached.where((t) => !fired.contains(t)).toList();
+      if (fresh.isEmpty) continue;
+      for (final t in fresh) {
+        await _db
+            .into(_db.budgetAlertLog)
+            .insert(
+              BudgetAlertLogCompanion.insert(
+                categoryName: name,
+                period: period,
+                threshold: t,
+                firedAt: now,
+              ),
+            );
+      }
+      final top = fresh.last;
+      await _notifier.show(
+        id: name.hashCode ^ top,
+        title: 'Home ${row.category} budget',
+        body: top >= 100
+            ? 'Together you have used all of this month\'s ${row.category} budget.'
+            : 'Together you have used $top% of this month\'s ${row.category} budget.',
+      );
+      shown++;
+    }
+    return shown;
+  }
+}
+
+/// Runs the household budget check. Never throws, so a problem here cannot stop SMS handling
+/// or a sync.
+Future<void> runHomeBudgetAlerts(
+  Future<HomeBudget> budget,
+  AppDatabase db,
+  Clock clock,
+  AlertNotifier notifier,
+) async {
+  try {
+    await HomeBudgetAlerter(db, clock, await budget, notifier).run();
+  } catch (_) {}
 }

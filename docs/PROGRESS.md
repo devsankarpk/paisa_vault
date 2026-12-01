@@ -235,6 +235,7 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Joint-account dedupe (done 30 Nov, not tried on two phones: a received payment is marked as this phone's own when bank, last 4, amount, direction and bank reference all match and the times are within 36 hours, so it is shown once; no reference means never merged; matching is redone when sync applies changes and when the shared list opens, so a later or removed own copy fixes itself; a received payment that is the same as one the owner hid is not shown at all (matched by the hidden fingerprint) and shows again after Unhide; 12 tests including two phones with the same SMS)
 - [x] Conflict rules
 - [x] Home budget view
+- [x] Home budget alerts (done 1 Dec, not tried on two phones: 70/80/90/100% of a category limit on the household total, each level once a month, both phones alert on their own copy; notification names only the category and percentage; limits are still set on each phone)
 - [x] Encrypted file export and import (done 30 Nov: .pvhousehold file, same locking as backups, only from a paired phone, import replaces the sender's copies, older file refused; not tried across two phones)
 - [x] LAN-only network test (automated part done 30 Nov: 10 tests, report and real-phone checklist in docs/NETWORK_TEST.md; real Wi-Fi isolation, hotspot and mid-sync Wi-Fi drop still to check on phones)
 - [x] Phase 4 security review (done 30 Nov: docs/SECURITY_REVIEW_PHASE4.md; found the app's server still had a placeholder handler so real phones could not sync, fixed with a test; two small size limits added; not tried on two phones)
@@ -376,3 +377,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 1 Dec 2026 | Accessibility checks added as tests (26 cases). Fixed: vault long-press title was 28 px tall, blue text on pale blue failed contrast (new PvColors.primaryText), Reports month chips were 36 px tall. A screen reader walkthrough on a phone is still to do. |
 | 1 Dec 2026 | Added "Voice interaction" to Ideas to discuss. Not started. |
 | 1 Dec 2026 | Accessibility checks widened to 22 screens (50 cases). Found and fixed: the SMS permission explanation did not scroll at large text, so Continue could be pushed off screen; the switch on "What was this" hid its touch ripple. |
+| 1 Dec 2026 | Home budget alerts added (household total, once per level per month). Limits still per phone; syncing limits is not built. Tests and ADR 0004 updated. |

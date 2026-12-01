@@ -14,6 +14,8 @@ import 'raw_message_repository.dart';
 import 'shortcut_guide_screen.dart';
 import 'shortcut_health.dart';
 import '../budgets/providers.dart';
+import '../household/home_budget.dart';
+import '../household/providers.dart';
 import '../model/model_diagnostics.dart';
 import '../transactions/providers.dart';
 import 'sms_disclosure_screen.dart';
@@ -70,6 +72,17 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
     if (mounted) await rescheduleTransferReminder(ref);
   }
 
+  Future<void> _homeAlerts() async {
+    try {
+      await runHomeBudgetAlerts(
+        ref.read(homeBudgetProvider.future),
+        await ref.read(appDatabaseProvider.future),
+        ref.read(clockProvider),
+        ref.read(notifierProvider),
+      );
+    } catch (_) {}
+  }
+
   Future<void> _drain() async {
     try {
       final ingest = await ref.read(smsIngestProvider.future);
@@ -99,6 +112,7 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
         ref.read(budgetRepositoryProvider.future),
         ref.read(notifierProvider),
       );
+      await _homeAlerts();
       await runUncategorisedAlert(
         ref.read(appDatabaseProvider.future),
         ref.read(clockProvider),

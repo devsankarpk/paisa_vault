@@ -70,7 +70,8 @@ A combined view of this month's spending per household category (the categories 
 
 - **What counts:** this phone's shared transactions (the share switch or a shared category, never self transfers, never unconfirmed) plus the partner's received ones, each payment once. A partner copy that matches one of my shared copies is skipped. If my copy of a joint payment is not shared, the partner's copy counts, because it is the one the household sees. A partner copy that matches something I hid never counts.
 - **What does not:** personal budgets, unshared transactions, hidden transactions, other months, money in. Nothing from the vault is read.
-- **Limits:** one per category, kept on this phone only (settings key `household_budgets`), not synced, so the screen asks you to set the same figure on both phones. No alerts for the home budget yet.
+- **Limits:** one per category, kept on this phone only (settings key `household_budgets`), not synced, so the screen asks you to set the same figure on both phones. 
+- **Alerts:** at 70, 80, 90 and 100% of a category's limit, each level once per month, using the household total (own shared spending plus the partner's, each payment once). Each phone checks its own copy of the total, so both phones alert. The check runs after new SMS are processed and whenever the partner's transactions change. Levels are logged in `budget_alert_log` under the name `home:<category>` so they stay apart from personal budgets. The text names only the category and the percentage, never amounts or merchants. Removing a limit clears its log.
 
 ## File fallback
 
