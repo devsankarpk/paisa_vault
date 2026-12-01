@@ -21,8 +21,16 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - name: Main manifest must not request INTERNET (added in Phase 4 only)
-        run: "! grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml"
+      - name: Main manifest asks only for the agreed permissions
+        # INTERNET, Wi-Fi state and multicast are for the household sync on the home network (Phase 4).
+        # Anything else (READ_SMS, location, contacts, ...) must be a deliberate change to this list.
+        run: |
+          allowed="ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_STATE INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED RECEIVE_SMS USE_BIOMETRIC"
+          found=$(grep '<uses-permission' android/app/src/main/AndroidManifest.xml | grep -v 'tools:node="remove"' | sed 's/.*android.permission.\([A-Z_]*\)".*/\1/' | sort | tr '\n' ' ')
+          expected=$(echo $allowed | tr ' ' '\n' | sort | tr '\n' ' ')
+          echo "found:    $found"
+          echo "expected: $expected"
+          [ "$found" = "$expected" ]
 
   sms-tools:
     runs-on: ubuntu-latest

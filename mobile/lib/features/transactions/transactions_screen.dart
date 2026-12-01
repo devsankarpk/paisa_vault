@@ -19,11 +19,37 @@ import 'providers.dart';
 import 'signing_expiry.dart';
 import 'transaction_detail_screen.dart';
 
-class TransactionsScreen extends ConsumerWidget {
+class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
+}
+
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
+  /// The month being shown (first day). Starts on the current month.
+  DateTime? _month;
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
+    final now = ref.watch(clockProvider).now();
+    final month = _month ?? DateTime(now.year, now.month);
     final list = ref.watch(transactionsProvider);
     return Scaffold(
       appBar: AppBar(
@@ -87,24 +113,89 @@ class TransactionsScreen extends ConsumerWidget {
           const _SigningBanner(),
           const _ShortcutBanner(),
           const _AskBanner(),
-          Expanded(child: _body(list)),
+          _monthBar(month, now, list.asData?.value ?? const []),
+          Expanded(child: _body(list, month)),
         ],
       ),
     );
   }
 
-  Widget _body(AsyncValue<List<Transaction>> list) {
+  bool _inMonth(Transaction t, DateTime month) {
+    final d = t.occurredAt.toLocal();
+    return d.year == month.year && d.month == month.month;
+  }
+
+  /// Arrows to move between months. You cannot go past the current month, or past the month
+  /// of the newest transaction if one is dated later (a phone with a wrong date).
+  Widget _monthBar(DateTime month, DateTime now, List<Transaction> all) {
+    var last = DateTime(now.year, now.month);
+    for (final t in all) {
+      final d = t.occurredAt.toLocal();
+      final m = DateTime(d.year, d.month);
+      if (m.isAfter(last)) last = m;
+    }
+    final canNext = month.isBefore(last);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            tooltip: 'Previous month',
+            icon: const Icon(Icons.chevron_left),
+            onPressed: () =>
+                setState(() => _month = DateTime(month.year, month.month - 1)),
+          ),
+          Expanded(
+            child: Text(
+              '${_monthNames[month.month - 1]} ${month.year}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Next month',
+            icon: const Icon(Icons.chevron_right),
+            onPressed: canNext
+                ? () => setState(
+                    () => _month = DateTime(month.year, month.month + 1),
+                  )
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(AsyncValue<List<Transaction>> list, DateTime month) {
     return list.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, _) => const Center(child: Text('Could not load transactions')),
-      data: (items) => items.isEmpty
-          ? const _Empty()
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (_, i) => TransactionTile(items[i]),
+      data: (all) {
+        if (all.isEmpty) return const _Empty();
+        final items = [
+          for (final t in all)
+            if (_inMonth(t, month)) t,
+        ];
+        if (items.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Text(
+                'No transactions in ${_monthNames[month.month - 1]} ${month.year}.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: PvColors.muted, height: 1.4),
+              ),
             ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (_, i) => TransactionTile(items[i]),
+        );
+      },
     );
   }
 }
