@@ -10,6 +10,16 @@ import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/providers.dart';
 import 'package:paisa_vault/core/secret_store.dart';
 import 'package:paisa_vault/features/budgets/budgets_screen.dart';
+import 'package:paisa_vault/features/cards/add_card_screen.dart';
+import 'package:paisa_vault/features/categorise/ask_screen.dart';
+import 'package:paisa_vault/features/diagnostics/diagnostics_screen.dart';
+import 'package:paisa_vault/features/household/household_screen.dart';
+import 'package:paisa_vault/features/household/providers.dart';
+import 'package:paisa_vault/features/household/shared_screen.dart';
+import 'package:paisa_vault/features/sms/shortcut_guide_screen.dart';
+import 'package:paisa_vault/features/sms/sms_disclosure_screen.dart';
+import 'package:paisa_vault/features/transactions/add_message_screen.dart';
+import 'package:paisa_vault/features/transactions/transaction_detail_screen.dart';
 import 'package:paisa_vault/features/backup/backup_screen.dart';
 import 'package:paisa_vault/features/cards/cards_screen.dart';
 import 'package:paisa_vault/features/categories/categories_screen.dart';
@@ -46,6 +56,15 @@ void main() {
     'Rules': const RulesScreen(),
     'Reports': const ReportsScreen(),
     'Self transfers': const SelfTransfersScreen(),
+    'What was this': const AskScreen(),
+    'Add a bank SMS': const AddMessageScreen(),
+    'Add card': const AddCardScreen(),
+    'Diagnostics': const DiagnosticsScreen(),
+    'Household': const HouseholdScreen(),
+    'Shared transactions': const SharedScreen(),
+    'Transaction detail': const TransactionDetailScreen(id: 1),
+    'SMS disclosure': SmsDisclosureScreen(onAllow: () {}, onSkip: () {}),
+    'Shortcut guide': ShortcutGuideScreen(onDone: () {}, onSkip: () {}),
   };
 
   for (final entry in screens.entries) {
@@ -72,12 +91,27 @@ void main() {
                   createdAt: DateTime(2026, 11, 20, 10),
                 ),
               );
+          await db
+              .into(db.transactions)
+              .insert(
+                TransactionsCompanion.insert(
+                  amountPaise: 48000,
+                  direction: Direction.debit,
+                  merchant: const Value('RAJU STORES'),
+                  status: const Value(TransactionStatus.pleaseConfirm),
+                  fingerprint: 'a11y2',
+                  occurredAt: DateTime(2026, 11, 21, 9),
+                  createdAt: DateTime(2026, 11, 21, 9),
+                ),
+              );
         });
         final container = ProviderContainer(
           overrides: [
             appDatabaseProvider.overrideWith((ref) async => db),
             clockProvider.overrideWithValue(clock),
             secretStoreProvider.overrideWithValue(MemorySecretStore()),
+            // No Wi-Fi in a test: the household server is not started.
+            householdNodeProvider.overrideWith((ref) async => null),
           ],
         );
         final handle = t.ensureSemantics();

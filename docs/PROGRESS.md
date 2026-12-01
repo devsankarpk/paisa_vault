@@ -253,7 +253,7 @@ Status values: Not started, In progress, Blocked, Done.
 [Details](phases/phase-5-release.md)
 
 - [ ] Visual polish
-- [ ] Accessibility pass (automated part started 1 Dec: test/accessibility checks 12 screens plus first run and PIN setup for tap size, labels, contrast and 2x text size; fixed small title target, low-contrast blue text and short Reports chips; still to do: more screens, a TalkBack and VoiceOver walkthrough on phones)
+- [ ] Accessibility pass (automated part done for 22 screens 1 Dec: tap size, labels, contrast, 2x text; fixed vault title target, blue text contrast, Reports chips, SMS disclosure not scrolling at large text, "What was this" switch row ripple; still to do: pairing screens, hidden vault and revealed card screens, a TalkBack and VoiceOver walkthrough on phones)
 - [ ] Mid-range Android performance and battery
 - [ ] Privacy review and SDK audit (SDK audit written 30 Nov: docs/SDK_AUDIT.md; Google ML Kit (card scan, Android QR scan) may send device and usage diagnostics, now that Android has INTERNET; decision needed; privacy review of data inventory still to do)
 - [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing
@@ -375,3 +375,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 1 Dec 2026 | CI fixed: the old check that failed on any INTERNET permission failed every run since Phase 4. It now checks the manifest against the agreed permission list. |
 | 1 Dec 2026 | Accessibility checks added as tests (26 cases). Fixed: vault long-press title was 28 px tall, blue text on pale blue failed contrast (new PvColors.primaryText), Reports month chips were 36 px tall. A screen reader walkthrough on a phone is still to do. |
 | 1 Dec 2026 | Added "Voice interaction" to Ideas to discuss. Not started. |
+| 1 Dec 2026 | Accessibility checks widened to 22 screens (50 cases). Found and fixed: the SMS permission explanation did not scroll at large text, so Continue could be pushed off screen; the switch on "What was this" hid its touch ripple. |
