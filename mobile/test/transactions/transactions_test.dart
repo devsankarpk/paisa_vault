@@ -1039,13 +1039,52 @@ void main() {
       });
       await pump(t, const TransactionsScreen());
       await settle(t);
-      expect(find.text('ZOMATO'), findsOneWidget);
-      expect(find.text('-₹250.00'), findsOneWidget);
+      // It opens on the current month (November): the October payment is not in the list.
+      expect(find.text('November 2026'), findsOneWidget);
+      expect(find.text('ZOMATO'), findsNothing);
       expect(find.text('Unknown merchant'), findsOneWidget);
       expect(find.text('Please check'), findsOneWidget);
+      // The arrow goes back a month, where the October payment is.
+      await t.tap(find.byTooltip('Previous month'));
+      await settle(t);
+      expect(find.text('October 2026'), findsOneWidget);
+      expect(find.text('ZOMATO'), findsOneWidget);
+      expect(find.text('-₹250.00'), findsOneWidget);
       expect(find.textContaining('HDFC'), findsWidgets);
+      expect(find.text('Unknown merchant'), findsNothing);
       await finish(t);
     });
+
+    testWidgets(
+      'you cannot go past the current month, and an empty month says so',
+      (t) async {
+        await t.runAsync(() async {
+          await raw.save(sms(withMerchant, DateTime(2026, 11, 21, 10)));
+          await service().processNew();
+        });
+        await pump(t, const TransactionsScreen());
+        await settle(t);
+        final next = t.widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.chevron_right),
+        );
+        expect(next.onPressed, isNull);
+        await t.tap(
+          find.byTooltip('Previous month'),
+        ); // October has the payment
+        await settle(t);
+        await t.tap(find.byTooltip('Previous month')); // September has nothing
+        await settle(t);
+        expect(find.text('September 2026'), findsOneWidget);
+        expect(
+          find.textContaining('No transactions in September 2026'),
+          findsOneWidget,
+        );
+        await t.tap(find.byTooltip('Next month'));
+        await settle(t);
+        expect(find.text('October 2026'), findsOneWidget);
+        await finish(t);
+      },
+    );
 
     testWidgets(
       'detail shows every field and the original message, and the edit sheet checks input',
