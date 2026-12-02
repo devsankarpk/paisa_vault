@@ -56,6 +56,16 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
   }
 
   Future<void> _init() async {
+    if (ref.read(manualOnlyProvider)) {
+      // iPad: nothing to read. Go straight to the app; transactions are typed in by hand.
+      if (mounted) {
+        setState(() {
+          _needsDisclosure = false;
+          _needsGuide = false;
+        });
+      }
+      return;
+    }
     final source = ref.read(smsSourceProvider);
     final store = ref.read(secretStoreProvider);
     final seen = await store.read(_disclosureSeenKey) == 'true';

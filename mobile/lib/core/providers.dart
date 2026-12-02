@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,5 +44,21 @@ final appDatabaseProvider = FutureProvider<AppDatabase>((ref) async {
   return db;
 });
 
+/// True on an iPad: its screen is at least 600 points on the short side. An iPad has no SMS, so
+/// the app runs there with manual entry only (cash and other transactions typed in by hand).
+bool isIPadScreen() {
+  if (!Platform.isIOS) return false;
+  final views = ui.PlatformDispatcher.instance.views;
+  if (views.isEmpty) return false;
+  final d = views.first.display;
+  final points = d.size / d.devicePixelRatio;
+  return points.shortestSide >= 600;
+}
+
+/// Manual entry only: no SMS reading and no Shortcuts setup (iPad).
+final manualOnlyProvider = Provider<bool>((_) => isIPadScreen());
+
 /// iPhone has no SMS permission; instead the user sets up a Shortcuts automation once.
-final needsShortcutGuideProvider = Provider<bool>((_) => Platform.isIOS);
+final needsShortcutGuideProvider = Provider<bool>(
+  (ref) => Platform.isIOS && !ref.watch(manualOnlyProvider),
+);

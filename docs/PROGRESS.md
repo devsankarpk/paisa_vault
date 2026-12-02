@@ -142,7 +142,7 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] Categories, merchants, merchant_rules, seed data (done 26 Nov, schema v5: categories table seeded with the default list; Income and Transfer fixed; seed data tested)
 - [x] Categoriser (rule, similar, LLM, ask) (done 25 Nov: user rule, then similar merchant already categorised by you, then the model suggestion, else it waits for your answer; tested)
 - [x] Income handling (done 25 Nov: money in only gets Income or Transfer, otherwise it is asked)
-- [ ] Manual entry and transaction detail/edit
+- [x] Manual entry and transaction detail/edit (cash entry done 2 Dec: Add cash transaction form with amount, money in/out, paid to, category, date, note; saved as channel CASH; detail and edit were done earlier; tested)
 - [ ] "What was this?" flow and notification (in-app part done 25 Nov: banner on the list, answer screen with category buttons and "always use for this merchant", same checkbox in the edit sheet; notification still to do)
 - [x] Category and merchant-rule management screens (categories done 26 Nov: Settings, Manage categories, add, rename everywhere, hide; merchant rules done 27 Nov: Settings, Merchant rules, change category, forget)
 - [ ] Search (date, category, exact amount in range, text) with indexes (done 25 Nov: search screen with dates, category, exact amount and merchant or note text, filters combine, tested; text search uses a plain match, not full-text, which is enough for personal volumes; left open to check on the phone)
@@ -378,3 +378,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 1 Dec 2026 | Added "Voice interaction" to Ideas to discuss. Not started. |
 | 1 Dec 2026 | Accessibility checks widened to 22 screens (50 cases). Found and fixed: the SMS permission explanation did not scroll at large text, so Continue could be pushed off screen; the switch on "What was this" hid its touch ripple. |
 | 1 Dec 2026 | Home budget alerts added (household total, once per level per month). Limits still per phone; syncing limits is not built. Tests and ADR 0004 updated. |
+| 2 Dec 2026 | Add cash transaction form (+ menu on the list). On an iPad the app runs manual-entry only: no SMS reading, no Shortcuts setup. iPad detected by screen size (600 points or more). Not yet installed on a real iPad: no iPad was connected. |

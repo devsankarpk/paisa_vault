@@ -14,6 +14,7 @@ import 'package:paisa_vault/features/categorise/merchant_key.dart';
 import 'package:paisa_vault/features/search/transaction_filter.dart';
 import 'package:paisa_vault/features/sms/raw_message_repository.dart';
 import 'package:paisa_vault/features/sms/shortcut_health.dart';
+import 'package:paisa_vault/features/transactions/add_cash_screen.dart';
 import 'package:paisa_vault/features/transactions/add_message_screen.dart';
 import 'package:paisa_vault/features/transactions/format.dart';
 import 'package:paisa_vault/features/transactions/providers.dart';
@@ -979,6 +980,56 @@ void main() {
     });
   });
 
+  group('cash transactions typed by hand', () {
+    test('addManual saves a confirmed cash transaction with no SMS', () async {
+      final id = await repo.addManual(
+        amountPaise: 12000,
+        direction: Direction.debit,
+        occurredAt: DateTime(2026, 11, 20, 12),
+        merchant: '  Raju Stores ',
+        categoryName: 'Groceries',
+        note: ' milk ',
+      );
+      final t = await (db.select(
+        db.transactions,
+      )..where((x) => x.id.equals(id))).getSingle();
+      expect(t.amountPaise, 12000);
+      expect(t.direction, Direction.debit);
+      expect(t.channel, 'CASH');
+      expect(t.accountKind, 'cash');
+      expect(t.merchant, 'Raju Stores');
+      expect(t.note, 'milk');
+      expect(t.categoryName, 'Groceries');
+      expect(t.rawMessageId, isNull);
+      expect(t.accountId, isNull);
+      expect(t.status, TransactionStatus.confirmed);
+      expect(t.userCorrected, true);
+    });
+
+    test('two cash payments of the same amount are both kept', () async {
+      for (var i = 0; i < 2; i++) {
+        await repo.addManual(
+          amountPaise: 5000,
+          direction: Direction.debit,
+          occurredAt: DateTime(2026, 11, 20, 12),
+        );
+        clock.current = clock.current.add(const Duration(seconds: 1));
+      }
+      expect(await db.select(db.transactions).get(), hasLength(2));
+    });
+
+    test('a zero amount is refused', () async {
+      expect(
+        () => repo.addManual(
+          amountPaise: 0,
+          direction: Direction.debit,
+          occurredAt: DateTime(2026, 11, 20),
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('screens', () {
     ProviderContainer? container;
 
@@ -1021,6 +1072,25 @@ void main() {
         await t.pump(const Duration(seconds: 1));
       }
     }
+
+    testWidgets('the cash form saves a transaction', (t) async {
+      await pump(t, const AddCashScreen());
+      await settle(t);
+      await t.enterText(find.byType(TextField).at(0), 'abc');
+      await t.tap(find.text('Save'));
+      await settle(t);
+      expect(find.textContaining('Enter an amount'), findsOneWidget);
+      await t.enterText(find.byType(TextField).at(0), '250.50');
+      await t.enterText(find.byType(TextField).at(1), 'Chai stall');
+      await t.tap(find.text('Save'));
+      await settle(t);
+      final rows = await t.runAsync(() => db.select(db.transactions).get());
+      expect(rows, hasLength(1));
+      expect(rows!.single.amountPaise, 25050);
+      expect(rows.single.merchant, 'Chai stall');
+      expect(rows.single.channel, 'CASH');
+      await finish(t);
+    });
 
     testWidgets('empty list says so', (t) async {
       await pump(t, const TransactionsScreen());

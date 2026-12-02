@@ -105,6 +105,51 @@ class TransactionRepository {
         );
   }
 
+  /// Saves a transaction typed in by the user (cash, or anything with no SMS).
+  ///
+  /// It has no raw message, no bank and no card. It is confirmed and marked as user-entered, so a
+  /// later re-check never changes it. Two cash payments of the same amount are both kept: the
+  /// fingerprint is unique per entry.
+  Future<int> addManual({
+    required int amountPaise,
+    required Direction direction,
+    required DateTime occurredAt,
+    String? merchant,
+    String? categoryName,
+    String? note,
+    String channel = 'CASH',
+  }) async {
+    if (amountPaise <= 0) throw ArgumentError('Amount must be above zero');
+    final m = merchant?.trim();
+    final n = note?.trim();
+    final now = _clock.now();
+    final category = categoryName ?? await categorise(m, direction, null);
+    return _db
+        .into(_db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            amountPaise: amountPaise,
+            direction: direction,
+            channel: Value(channel),
+            merchant: Value(m == null || m.isEmpty ? null : m),
+            note: Value(n == null || n.isEmpty ? null : n),
+            categoryName: Value(category),
+            accountKind: const Value('cash'),
+            userCorrected: const Value(true),
+            fingerprint: sha256
+                .convert(
+                  utf8.encode(
+                    'manual|$amountPaise|${occurredAt.microsecondsSinceEpoch}|'
+                    '${now.microsecondsSinceEpoch}',
+                  ),
+                )
+                .toString(),
+            occurredAt: occurredAt,
+            createdAt: now,
+          ),
+        );
+  }
+
   /// A repeat of a hidden transaction is not shown. Its fields go, encrypted, into a queue
   /// that moves into the vault on the next unlock, and its saved SMS text is blanked.
   Future<bool> _queueIfHiddenRepeat(
