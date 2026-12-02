@@ -11,6 +11,7 @@ import '../dashboard/dashboard_screen.dart';
 import '../categorise/ask_screen.dart';
 import '../search/search_screen.dart';
 import '../vault/hidden_screen.dart';
+import 'add_cash_screen.dart';
 import 'add_message_screen.dart';
 import '../reports/reports_screen.dart';
 import '../settings/settings_screen.dart';
@@ -107,13 +108,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
             ),
           ),
-          IconButton(
-            tooltip: 'Add a bank SMS',
-            icon: const Icon(Icons.add),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const AddMessageScreen()),
+          if (ref.watch(manualOnlyProvider))
+            IconButton(
+              tooltip: 'Add cash transaction',
+              icon: const Icon(Icons.add),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AddCashScreen()),
+              ),
+            )
+          else
+            PopupMenuButton<String>(
+              tooltip: 'Add',
+              icon: const Icon(Icons.add),
+              onSelected: (v) => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => v == 'cash'
+                      ? const AddCashScreen()
+                      : const AddMessageScreen(),
+                ),
+              ),
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'cash',
+                  child: Text('Add cash transaction'),
+                ),
+                PopupMenuItem(value: 'sms', child: Text('Add a bank SMS')),
+              ],
             ),
-          ),
         ],
       ),
       body: Column(
