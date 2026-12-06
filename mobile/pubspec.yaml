@@ -58,5 +58,5 @@ flutter_launcher_icons:
   android: ic_launcher
   ios: true
   remove_alpha_ios: true
-  adaptive_icon_background: "#D6E8FD"
+  adaptive_icon_background: "#2F5CE0"
   adaptive_icon_foreground: assets/icon/app_icon_foreground.png
