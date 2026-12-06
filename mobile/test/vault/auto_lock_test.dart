@@ -14,6 +14,16 @@ import 'package:paisa_vault/features/vault/vault_key_service.dart';
 import 'package:paisa_vault/features/vault/vault_session.dart';
 import 'package:paisa_vault/main.dart';
 import 'package:paisa_vault/testing/fakes.dart';
+import 'package:paisa_vault/features/model/model_manifest.dart';
+import 'package:paisa_vault/features/model/model_status.dart';
+
+/// First-run tests are about other screens: leave the model download offer out of them.
+const noModelDownload = ModelManifest(
+  id: 'test',
+  fileName: 'test.gguf',
+  licence: 'x',
+  source: 'x',
+);
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -102,6 +112,7 @@ void main() {
       );
       container = ProviderContainer(
         overrides: [
+          modelManifestProvider.overrideWithValue(noModelDownload),
           secretStoreProvider.overrideWithValue(store),
           biometricsProvider.overrideWithValue(
             FakeBiometrics(available: false),

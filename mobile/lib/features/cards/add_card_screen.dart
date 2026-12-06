@@ -226,10 +226,14 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _bank,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'Bank'),
               items: [
                 for (final e in bankNames.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  DropdownMenuItem(
+                    value: e.key,
+                    child: Text(e.value, overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: (v) => setState(() => _bank = v ?? _bank),
             ),

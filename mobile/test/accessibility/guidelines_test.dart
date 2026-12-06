@@ -19,6 +19,7 @@ import 'package:paisa_vault/features/household/shared_screen.dart';
 import 'package:paisa_vault/features/model/model_intro_screen.dart';
 import 'package:paisa_vault/features/sms/shortcut_guide_screen.dart';
 import 'package:paisa_vault/features/sms/sms_disclosure_screen.dart';
+import 'package:paisa_vault/features/transactions/add_cash_screen.dart';
 import 'package:paisa_vault/features/transactions/add_message_screen.dart';
 import 'package:paisa_vault/features/transactions/transaction_detail_screen.dart';
 import 'package:paisa_vault/features/backup/backup_screen.dart';
@@ -59,6 +60,7 @@ void main() {
     'Self transfers': const SelfTransfersScreen(),
     'What was this': const AskScreen(),
     'Add a bank SMS': const AddMessageScreen(),
+    'Add transaction': const AddCashScreen(),
     'Add card': const AddCardScreen(),
     'Diagnostics': const DiagnosticsScreen(),
     'Household': const HouseholdScreen(),

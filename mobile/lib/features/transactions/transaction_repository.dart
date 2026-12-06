@@ -38,6 +38,7 @@ String fingerprintOf(ExtractedTransaction t, DateTime when) {
 }
 
 const bankNames = {
+  // The banks the app reads SMS for (rules and tests exist for these).
   'HDFC': 'HDFC Bank',
   'SBI': 'State Bank of India',
   'YES': 'Yes Bank',
@@ -45,6 +46,41 @@ const bankNames = {
   'INDIAN': 'Indian Bank',
   'ICICI': 'ICICI Bank',
   'AXIS': 'Axis Bank',
+  // Other Indian banks, for cards and transactions added by hand. Their SMS are not read
+  // specially yet. Alphabetical by name.
+  'AIRTEL': 'Airtel Payments Bank',
+  'AMEX': 'American Express',
+  'AU': 'AU Small Finance Bank',
+  'BANDHAN': 'Bandhan Bank',
+  'BOB': 'Bank of Baroda',
+  'BOI': 'Bank of India',
+  'BOM': 'Bank of Maharashtra',
+  'CANARA': 'Canara Bank',
+  'CENTRAL': 'Central Bank of India',
+  'CITI': 'Citibank',
+  'CSB': 'CSB Bank',
+  'CUB': 'City Union Bank',
+  'DBS': 'DBS Bank India',
+  'DCB': 'DCB Bank',
+  'FEDERAL': 'Federal Bank',
+  'HSBC': 'HSBC',
+  'IDBI': 'IDBI Bank',
+  'IDFC': 'IDFC FIRST Bank',
+  'IOB': 'Indian Overseas Bank',
+  'INDUSIND': 'IndusInd Bank',
+  'IPPB': 'India Post Payments Bank',
+  'JKB': 'Jammu & Kashmir Bank',
+  'KARNATAKA': 'Karnataka Bank',
+  'KOTAK': 'Kotak Mahindra Bank',
+  'KVB': 'Karur Vysya Bank',
+  'PAYTM': 'Paytm Payments Bank',
+  'PNB': 'Punjab National Bank',
+  'PSB': 'Punjab & Sind Bank',
+  'SCB': 'Standard Chartered Bank',
+  'SIB': 'South Indian Bank',
+  'TMB': 'Tamilnad Mercantile Bank',
+  'UCO': 'UCO Bank',
+  'UNION': 'Union Bank of India',
 };
 
 class TransactionRepository {
@@ -117,24 +153,40 @@ class TransactionRepository {
     String? merchant,
     String? categoryName,
     String? note,
-    String channel = 'CASH',
+    String? bankCode,
+    String? last4,
+    AccountKind? kind,
   }) async {
     if (amountPaise <= 0) throw ArgumentError('Amount must be above zero');
     final m = merchant?.trim();
     final n = note?.trim();
     final now = _clock.now();
     final category = categoryName ?? await categorise(m, direction, null);
+    // No bank means cash. With a bank (and its last 4) the transaction joins that account.
+    final cash = bankCode == null;
+    final accountKind = kind ?? AccountKind.savings;
+    final accountId = !cash && last4 != null
+        ? await accountFor(
+            bankCode,
+            last4,
+            accountKind,
+            status: AccountStatus.confirmed,
+          )
+        : null;
     return _db
         .into(_db.transactions)
         .insert(
           TransactionsCompanion.insert(
             amountPaise: amountPaise,
             direction: direction,
-            channel: Value(channel),
+            channel: Value(cash ? 'CASH' : null),
+            accountId: Value(accountId),
+            bankCode: Value(bankCode),
+            last4: Value(last4),
             merchant: Value(m == null || m.isEmpty ? null : m),
             note: Value(n == null || n.isEmpty ? null : n),
             categoryName: Value(category),
-            accountKind: const Value('cash'),
+            accountKind: Value(cash ? 'cash' : accountKind.name),
             userCorrected: const Value(true),
             fingerprint: sha256
                 .convert(
@@ -475,8 +527,9 @@ class TransactionRepository {
   Future<int?> accountFor(
     String? bankCode,
     String? last4,
-    AccountKind kind,
-  ) async {
+    AccountKind kind, {
+    AccountStatus status = AccountStatus.pending,
+  }) async {
     if (bankCode == null || last4 == null) return null;
     var bank = await (_db.select(
       _db.banks,
@@ -503,7 +556,7 @@ class TransactionRepository {
             bankId: Value(bank.id),
             kind: kind,
             last4: last4,
-            status: const Value(AccountStatus.pending),
+            status: Value(status),
             createdAt: _clock.now(),
           ),
         );

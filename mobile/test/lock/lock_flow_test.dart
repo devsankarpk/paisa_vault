@@ -8,6 +8,16 @@ import 'package:paisa_vault/features/lock/lock_controller.dart';
 import 'package:paisa_vault/features/lock/pin_service.dart';
 import 'package:paisa_vault/main.dart';
 import 'package:paisa_vault/testing/fakes.dart';
+import 'package:paisa_vault/features/model/model_manifest.dart';
+import 'package:paisa_vault/features/model/model_status.dart';
+
+/// First-run tests are about other screens: leave the model download offer out of them.
+const noModelDownload = ModelManifest(
+  id: 'test',
+  fileName: 'test.gguf',
+  licence: 'x',
+  source: 'x',
+);
 
 Future<void> enter(WidgetTester t, String pin) async {
   for (final d in pin.split('')) {
@@ -36,6 +46,7 @@ void main() {
   Future<ProviderContainer> start(WidgetTester t) async {
     final container = ProviderContainer(
       overrides: [
+        modelManifestProvider.overrideWithValue(noModelDownload),
         secretStoreProvider.overrideWithValue(store),
         biometricsProvider.overrideWithValue(bio),
         clockProvider.overrideWithValue(clock),

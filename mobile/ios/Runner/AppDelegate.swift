@@ -26,6 +26,9 @@ import Security
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultBioKey") {
       BioKey.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultDisplay") {
+      DisplayChannel.register(messenger: registrar.messenger())
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultStorage") {
       StorageChannel.register(messenger: registrar.messenger())
     }
@@ -204,6 +207,21 @@ final class StorageChannel {
         let url = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         result(values?.volumeAvailableCapacityForImportantUsage)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+/// Keeps the screen on while the model downloads, so the download is not interrupted.
+final class DisplayChannel {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "paisa_vault/display", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      if call.method == "keepAwake" {
+        UIApplication.shared.isIdleTimerDisabled = (call.arguments as? Bool) ?? false
+        result(nil)
       } else {
         result(FlutterMethodNotImplemented)
       }
