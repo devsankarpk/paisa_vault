@@ -7,10 +7,22 @@ import 'notifier.dart';
 
 /// Real notifications through flutter_local_notifications (Android and iPhone).
 class LocalNotifier implements AlertNotifier {
+  /// [onTap] gets the payload of a notification the user tapped, including the one that
+  /// started the app. Only a short code is passed, never any transaction detail.
+  LocalNotifier({this.onTap});
+
+  final void Function(String payload)? onTap;
   final _plugin = FlutterLocalNotificationsPlugin();
   Future<void>? _ready;
 
   Future<void> _init() => _ready ??= _start();
+
+  /// Call once at start so a tap on a notification that launched the app is not missed.
+  Future<void> start() => _init();
+
+  void _tapped(String? payload) {
+    if (payload != null) onTap?.call(payload);
+  }
 
   Future<void> _start() async {
     tzdata.initializeTimeZones();
@@ -23,7 +35,12 @@ class LocalNotifier implements AlertNotifier {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (r) => _tapped(r.payload),
     );
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _tapped(launch!.notificationResponse?.payload);
+    }
   }
 
   @override
@@ -54,6 +71,7 @@ class LocalNotifier implements AlertNotifier {
       id: id,
       title: title,
       body: body,
+      payload: id == askNotificationId ? askNotificationPayload : null,
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'alerts',

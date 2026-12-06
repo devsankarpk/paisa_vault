@@ -1,5 +1,8 @@
 # Bundling check (Phase 0)
 
+> **Update 5 Dec 2026:** the model is now downloaded after install instead of being bundled ([ADR 0005](../adr/0005-model-download.md)). The measurements below stay as evidence; the Play asset pack and first-run copy are no longer needed.
+
+
 Measured 17 Nov 2026 on the benchmark app (`spikes/llm_bench/`, release builds) and the two GGUF files in `models/`. Nothing was uploaded to Google Play or App Store Connect, so the real store sizes are still to confirm.
 
 ## Sizes measured

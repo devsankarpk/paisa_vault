@@ -42,6 +42,7 @@ class EraseService {
     'pv_autolock_secs',
     'pv_sms_disclosure_seen',
     'pv_shortcut_guide_seen',
+    'pv_model_intro_seen',
     ...VaultKeyService.secretKeys,
     HiddenGuard.keyName,
     HouseholdIdentity.seedKey,

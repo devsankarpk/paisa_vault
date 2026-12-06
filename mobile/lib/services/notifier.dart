@@ -1,3 +1,9 @@
+/// Id of the "What was this?" notification. Tapping it opens the question screen.
+const askNotificationId = 7001;
+
+/// Payload carried by a notification that should open the question screen.
+const askNotificationPayload = 'ask';
+
 /// Shows a notification on the phone. Everything is local; nothing is sent anywhere.
 abstract class AlertNotifier {
   /// Asks for notification permission if not asked yet. Returns whether it is allowed.

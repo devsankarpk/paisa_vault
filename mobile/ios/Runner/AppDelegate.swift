@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import LocalAuthentication
 import Security
 
@@ -9,6 +10,8 @@ import Security
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    // Lets flutter_local_notifications see taps on notifications (opens the "What was this?" screen).
+    UNUserNotificationCenter.current().delegate = self
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -22,6 +25,9 @@ import Security
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultBioKey") {
       BioKey.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultStorage") {
+      StorageChannel.register(messenger: registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultScreen") {
       ScreenGuard.register(messenger: registrar.messenger())
@@ -184,6 +190,22 @@ final class BioKey {
         } else {
           result(nil)
         }
+      }
+    }
+  }
+}
+
+/// Free storage, so the model download can say "not enough space" before it starts.
+final class StorageChannel {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "paisa_vault/storage", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      if call.method == "freeBytes" {
+        let url = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        result(values?.volumeAvailableCapacityForImportantUsage)
+      } else {
+        result(FlutterMethodNotImplemented)
       }
     }
   }

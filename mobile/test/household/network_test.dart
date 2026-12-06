@@ -56,7 +56,7 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   group('the app talks only to home network addresses', () {
-    test('network code lives in two files only, and nothing reaches a public address', () {
+    test('network code lives in three files: two for the home network, one for the model download', () {
       final risky = RegExp(
         r'HttpClient|HttpServer|Socket\b|ServerSocket|RawDatagram|WebSocket|package:http/|package:dio/|InternetAddress\.lookup',
       );
@@ -68,6 +68,9 @@ void main() {
       expect(found.map((p) => p.split('/').last).toSet(), {
         'household_node.dart',
         'pairing_service.dart',
+        // The one-time model download (ADR 0005): HTTPS only and host-pinned, see
+        // test/model/model_downloader_test.dart. It is the only file allowed to reach a public host.
+        'model_downloader.dart',
       });
     });
 

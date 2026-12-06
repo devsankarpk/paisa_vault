@@ -44,6 +44,8 @@ Details in `docs/spikes/model-licences.md`. Both models can be shipped.
 
 ## Size and delivery (bundling check)
 
+> **Superseded 5 Dec 2026 by [ADR 0005](0005-model-download.md):** the model is no longer bundled. It is downloaded after install, when the user chooses. The table below is kept as the size evidence.
+
 | | Size | Limit | Status |
 |---|---|---|---|
 | Qwen3 1.7B GGUF | 1.36 GB (1.31 GB gzipped) | 1.5 GB per Play asset pack (compressed) | Fits with 195 MB spare; real upload not yet tried |
@@ -58,7 +60,7 @@ Details in `docs/spikes/model-licences.md`. Both models can be shipped.
 
 - **Slow on mid-range Android.** Neither model meets 3 s on the vivo. Accepted because processing runs in a background queue. Revisit after real use.
 - **Native binaries from one maintainer.** The `llamadart` build hook downloads prebuilt libraries and checks SHA-256 digests. Keep exact versions, commit `pubspec.lock`, re-read the hook on upgrade, consider vendoring before release.
-- **Privacy.** Release APK has no INTERNET permission (checked 12 Nov 2026).
+- **Privacy.** Release APK had no INTERNET permission when checked on 12 Nov 2026. This changed later: INTERNET is held for household sync (ADR 0004) and the one-time model download (ADR 0005).
 - **Spec change.** CLAUDE.md 3.2 and decision 6 change when this ADR is accepted.
 - **Fallback if merchant accuracy fails on real SMS.** More merchant rules and learning from user answers (section 3.3), or a larger model on newer phones.
 
