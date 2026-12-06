@@ -49,6 +49,19 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         SmsEvents.listener = { ch.invokeMethod("arrived", null) }
+        // Free storage, so the model download can say "not enough space" before it starts.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/storage")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "freeBytes") {
+                    try {
+                        result.success(android.os.StatFs(filesDir.path).availableBytes)
+                    } catch (e: Exception) {
+                        result.success(null)
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
         // The biometric copy of the vault key, locked by the Keystore (see BioKey).
         val bio = BioKey(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/bio_key")

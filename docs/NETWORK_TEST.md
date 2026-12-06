@@ -3,12 +3,14 @@
 Date: 30 Nov 2026. Automated part: `mobile/test/household/network_test.dart` (10 tests) plus the earlier checks in `household_node_test.dart` and `pairing_service_test.dart`. Real-phone part: not done yet (see the checklist).
 
 ## Rule
-The app talks only to the paired phone, only at a home network address (10.x, 172.16 to 31, 192.168, 169.254), never to a public address, and never resolves a name.
+Household sync talks only to the paired phone, only at a home network address (10.x, 172.16 to 31, 192.168, 169.254), never to a public address, and never resolves a name.
+
+One exception, added 5 Dec 2026 (ADR 0005): the one-time model download, started by the user, may reach our model host over HTTPS. It lives in `model_downloader.dart` only and is tested in `test/model/model_downloader_test.dart` (HTTPS only, host allow-list, redirects checked).
 
 ## Automated results
 | Check | Result |
 |---|---|
-| Network code (HttpClient, HttpServer, sockets, http, dio, WebSocket, DNS lookup) exists only in household_node.dart and pairing_service.dart | pass |
+| Network code (HttpClient, HttpServer, sockets, http, dio, WebSocket, DNS lookup) exists only in household_node.dart, pairing_service.dart and model_downloader.dart (the one-time model download) | pass |
 | Android manifest network permissions are exactly INTERNET, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE | pass |
 | Public, carrier-grade NAT (100.64), IPv6, IPv4-mapped IPv6, names, empty text and loopback (outside tests) are refused | pass |
 | Connecting to a public address or name is refused before any connection | pass (household_node_test) |

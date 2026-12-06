@@ -107,16 +107,15 @@ These seven topics are not covered by [CLAUDE.md](../CLAUDE.md) but can change s
 
 ## T6. Model updates
 
-**Idea:** the model ships inside the app, so a new model means a new app version. No runtime downloads, which keeps the no-network promise.
+**Idea (changed 5 Dec 2026, ADR 0005):** the model is downloaded once, when the user chooses, from our own Hugging Face repository (HTTPS, host allow-list, size and SHA-256 checked). A new model means a new manifest entry shipped with an app version. The app works without the model.
 
 **Plan**
 - `LlmEngine` interface and a model manifest (id, version, licence, prompt version, schema version).
 - Each transaction stores the model and prompt version that produced it.
 - After an update with a newer model, offer "Re-check recent transactions" using raw messages (kept 30 to 90 days), showing differences for confirmation instead of overwriting silently.
 - The golden corpus must pass before a model change ships (CI gate).
-- Android: the model is a Play Asset Delivery install-time pack, updated with the app. iPhone: bundled.
-
-**Later option, not planned:** user-initiated model download. It needs a new privacy decision, so it stays on the Future list.
+- The model is not part of the app package on either platform (Android Play asset pack and iOS bundling were dropped, see ADR 0005).
+- The download is the only use of a public network address. It is user-started, foreground only, resumable, and sends no identifiers or message data. The privacy policy and store forms must say so.
 
 ---
 

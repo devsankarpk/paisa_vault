@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/db/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/providers.dart';
+import '../../services/notifier.dart';
 import '../sms/shortcut_guide_screen.dart';
 import '../sms/shortcut_health.dart';
 import '../cards/cards_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../categorise/ask_screen.dart';
+import '../model/model_intro_screen.dart';
+import '../model/model_status.dart';
 import '../search/search_screen.dart';
 import '../vault/hidden_screen.dart';
 import 'add_cash_screen.dart';
@@ -47,8 +50,26 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   DateTime? _month;
 
   @override
+  void initState() {
+    super.initState();
+    // A notification tapped while the app was closed or locked is waiting for this screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openTarget(ref.read(notificationTargetProvider));
+    });
+  }
+
+  /// Opens the screen a tapped notification asked for, once.
+  void _openTarget(String? target) {
+    if (target != askNotificationPayload) return;
+    ref.read(notificationTargetProvider.notifier).set(null);
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const AskScreen()));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final ref = this.ref;
+    ref.listen<String?>(notificationTargetProvider, (_, t) => _openTarget(t));
     final now = ref.watch(clockProvider).now();
     final month = _month ?? DateTime(now.year, now.month);
     final list = ref.watch(transactionsProvider);
@@ -141,6 +162,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         children: [
           const _SigningBanner(),
           const _ShortcutBanner(),
+          const _ModelBanner(),
           const _AskBanner(),
           _monthBar(month, now, list.asData?.value ?? const []),
           Expanded(child: _body(list, month)),
@@ -275,6 +297,45 @@ class _AskBanner extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Text(
           '$n transaction${n == 1 ? '' : 's'} need${n == 1 ? 's' : ''} a category. Tap to answer.',
+          style: const TextStyle(
+            color: PvColors.primaryText,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Offers the on-device model download after the user chose "Not now", and shows its progress.
+class _ModelBanner extends ConsumerWidget {
+  const _ModelBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(manualOnlyProvider) ||
+        !ref.watch(modelManifestProvider).canDownload) {
+      return const SizedBox.shrink();
+    }
+    final status = ref.watch(modelStatusProvider);
+    final text = switch (status.phase) {
+      ModelPhase.notInstalled => 'Download the on-device model for better shop names and categories. Tap to learn more.',
+      ModelPhase.downloading =>
+        'Downloading the model: ${(status.fraction * 100).round()}%. Tap to see.',
+      ModelPhase.verifying => 'Checking the downloaded model.',
+      ModelPhase.failed => 'The model download stopped. Tap to try again.',
+      _ => null,
+    };
+    if (text == null) return const SizedBox.shrink();
+    return InkWell(
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const ModelScreen())),
+      child: Container(
+        width: double.infinity,
+        color: const Color(0xFFE8EEFF),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Text(
+          text,
           style: const TextStyle(
             color: PvColors.primaryText,
             fontWeight: FontWeight.w600,

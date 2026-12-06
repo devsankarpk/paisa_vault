@@ -16,7 +16,7 @@ class UncategorisedAlerter {
   static const eveningHour = 18;
   static const _lastIdKey = 'uncat_alert_last_id';
   static const _dayKey = 'uncat_alert_day';
-  static const notificationId = 7001;
+  static const notificationId = askNotificationId;
 
   Future<String?> _get(String key) async => (await (_db.select(
     _db.settings,

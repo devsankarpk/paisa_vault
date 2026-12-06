@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,18 +22,27 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   CrashLog().install();
   excludeAppFilesFromBackup();
+  late final ProviderContainer container;
+  final notifier = LocalNotifier(
+    onTap: (target) =>
+        container.read(notificationTargetProvider.notifier).set(target),
+  );
+  container = ProviderContainer(
+    overrides: [
+      secretStoreProvider.overrideWithValue(SecureSecretStore()),
+      biometricsProvider.overrideWithValue(LocalAuthBiometrics()),
+      smsSourceProvider.overrideWithValue(NativeSmsSource()),
+      notifierProvider.overrideWithValue(notifier),
+      textScannerProvider.overrideWithValue(MlKitTextScanner()),
+    ],
+  );
   runApp(
-    ProviderScope(
-      overrides: [
-        secretStoreProvider.overrideWithValue(SecureSecretStore()),
-        biometricsProvider.overrideWithValue(LocalAuthBiometrics()),
-        smsSourceProvider.overrideWithValue(NativeSmsSource()),
-        notifierProvider.overrideWithValue(LocalNotifier()),
-        textScannerProvider.overrideWithValue(MlKitTextScanner()),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const PaisaVaultApp(),
     ),
   );
+  unawaited(notifier.start());
 }
 
 class PaisaVaultApp extends StatelessWidget {

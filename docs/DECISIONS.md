@@ -60,6 +60,10 @@ Status: working choice, not final. ADR 0001 is accepted only after the open chec
   5. ~~`llamadart` native binaries and INTERNET permission.~~ Checked 12 Nov 2026 on the benchmark release APK: no INTERNET permission (the only permission is androidx's own internal one). `llamadart` 0.19.5 and its companion are pinned exactly in `pubspec.yaml` and `pubspec.lock`; its build hook downloads prebuilt libraries from the maintainer's GitHub releases and compares them with SHA-256 digests (read from the package source, not tested). Still to do for the real app: keep exact versions, commit `pubspec.lock`, re-read the hook when upgrading, and consider vendoring the libraries before the store release.
 - Neither model reaches under 3 s per SMS on the vivo. Accepted for now because processing runs in the background; revisit if real use feels slow.
 
+## Model delivery changed to a download (5 Dec 2026)
+
+Decision 7 ("shipped inside the app, no separate download step") is replaced. The app installs without the model; on first open it explains why it needs one and the user chooses to download it (about 1.4 GB, once, from our own Hugging Face repository, checked by size and SHA-256). "Not now" is allowed: the app works without it, with less accurate merchant and category, and the model can be downloaded later from the list banner or Settings. iPad (manual entry only) never needs it. See [ADR 0005](adr/0005-model-download.md). Still to do: upload the file and set its address, a real download test on both phones, an explainer video.
+
 ## Technical decisions to take in Phase 0 (deadline 18 Nov 2026)
 
 State management approach, minimum Android and iOS versions, bundle and package ids, Flutter folder layout, logging approach, PDF package, share-to-app in version 1 (yes or no), Google Play and Apple developer account set-up.

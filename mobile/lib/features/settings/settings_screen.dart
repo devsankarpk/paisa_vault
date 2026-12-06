@@ -8,6 +8,8 @@ import '../categories/categories_screen.dart';
 import '../categorise/rules_screen.dart';
 import '../diagnostics/diagnostics_screen.dart';
 import '../household/household_screen.dart';
+import '../model/model_intro_screen.dart';
+import '../model/model_status.dart';
 import '../model/recheck_screen.dart';
 import '../transfers/providers.dart';
 import '../transfers/self_transfers_screen.dart';
@@ -72,8 +74,28 @@ class SettingsScreen extends ConsumerWidget {
               'Kept: transactions, accounts and categories, in an encrypted database.\n'
               'The original message text is kept for $_days days so transactions can be '
               're-checked, then deleted. Transactions stay.\n'
-              'Never kept: card CVV.',
+              'Never kept: card CVV.'
+              '${ref.watch(modelManifestProvider).canDownload && !ref.watch(manualOnlyProvider) ? '\n\nThe only internet use is the one-time model download, and only if you choose it.' : ''}',
         ),
+        if (ref.watch(modelManifestProvider).canDownload &&
+            !ref.watch(manualOnlyProvider)) ...[
+          const SizedBox(height: 16),
+          _Card(
+            title: 'On-device model',
+            body: switch (ref.watch(modelStatusProvider).phase) {
+              ModelPhase.ready => 'Installed. Shop names and categories are filled in on this phone.',
+              ModelPhase.downloading || ModelPhase.verifying => 'Downloading.',
+              _ => 'Not installed. The app works without it, with less accurate shop names and categories.',
+            },
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ModelScreen()),
+            ),
+            child: const Text('Manage the model'),
+          ),
+        ],
         if (ref.watch(needsShortcutGuideProvider)) ...[
           const SizedBox(height: 16),
           _Card(

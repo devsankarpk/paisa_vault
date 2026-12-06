@@ -55,6 +55,18 @@ bool isIPadScreen() {
   return points.shortestSide >= 600;
 }
 
+/// What a tapped notification asked the app to open (for example 'ask'), or null. The list
+/// screen reads it, opens the screen and clears it, so a tap made while the app is locked waits
+/// until the user unlocks.
+class NotificationTarget extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String? target) => state = target;
+}
+
+final notificationTargetProvider =
+    NotifierProvider<NotificationTarget, String?>(NotificationTarget.new);
+
 /// Manual entry only: no SMS reading and no Shortcuts setup (iPad).
 final manualOnlyProvider = Provider<bool>((_) => isIPadScreen());
 

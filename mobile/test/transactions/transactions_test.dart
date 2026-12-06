@@ -10,7 +10,9 @@ import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/providers.dart';
 import 'package:paisa_vault/features/pipeline/extraction_pipeline.dart';
+import 'package:paisa_vault/features/categorise/ask_screen.dart';
 import 'package:paisa_vault/features/categorise/merchant_key.dart';
+import 'package:paisa_vault/services/notifier.dart';
 import 'package:paisa_vault/features/search/transaction_filter.dart';
 import 'package:paisa_vault/features/sms/raw_message_repository.dart';
 import 'package:paisa_vault/features/sms/shortcut_health.dart';
@@ -1091,6 +1093,53 @@ void main() {
       expect(rows.single.channel, 'CASH');
       await finish(t);
     });
+
+    testWidgets(
+      'a tapped "What was this?" notification opens the question screen',
+      (t) async {
+        await pump(t, const TransactionsScreen());
+        await settle(t);
+        expect(find.byType(AskScreen), findsNothing);
+        // some other notification target is ignored
+        container!.read(notificationTargetProvider.notifier).set('other');
+        await settle(t);
+        expect(find.byType(AskScreen), findsNothing);
+        // the tap arrives while the list is showing
+        container!
+            .read(notificationTargetProvider.notifier)
+            .set(askNotificationPayload);
+        await settle(t);
+        expect(find.byType(AskScreen), findsOneWidget);
+        // and it is used up, so it does not open again
+        expect(container!.read(notificationTargetProvider), isNull);
+        await finish(t);
+      },
+    );
+
+    testWidgets(
+      'a notification tapped before the list was shown opens it at once',
+      (t) async {
+        container = ProviderContainer(
+          overrides: [
+            appDatabaseProvider.overrideWith((ref) async => db),
+            secretStoreProvider.overrideWithValue(MemorySecretStore()),
+            clockProvider.overrideWithValue(clock),
+          ],
+        );
+        container!
+            .read(notificationTargetProvider.notifier)
+            .set(askNotificationPayload);
+        await t.pumpWidget(
+          UncontrolledProviderScope(
+            container: container!,
+            child: const MaterialApp(home: TransactionsScreen()),
+          ),
+        );
+        await settle(t);
+        expect(find.byType(AskScreen), findsOneWidget);
+        await finish(t);
+      },
+    );
 
     testWidgets('empty list says so', (t) async {
       await pump(t, const TransactionsScreen());

@@ -16,6 +16,7 @@ import 'package:paisa_vault/features/diagnostics/diagnostics_screen.dart';
 import 'package:paisa_vault/features/household/household_screen.dart';
 import 'package:paisa_vault/features/household/providers.dart';
 import 'package:paisa_vault/features/household/shared_screen.dart';
+import 'package:paisa_vault/features/model/model_intro_screen.dart';
 import 'package:paisa_vault/features/sms/shortcut_guide_screen.dart';
 import 'package:paisa_vault/features/sms/sms_disclosure_screen.dart';
 import 'package:paisa_vault/features/transactions/add_message_screen.dart';
@@ -65,6 +66,8 @@ void main() {
     'Transaction detail': const TransactionDetailScreen(id: 1),
     'SMS disclosure': SmsDisclosureScreen(onAllow: () {}, onSkip: () {}),
     'Shortcut guide': ShortcutGuideScreen(onDone: () {}, onSkip: () {}),
+    'Model intro': ModelIntroScreen(onDone: () {}),
+    'On-device model': const ModelScreen(),
   };
 
   for (final entry in screens.entries) {
