@@ -269,11 +269,13 @@ void main() {
 
     test('plain http and other hosts are refused', () async {
       for (final u in [
-        'http://huggingface.co/m.gguf',
+        'http://github.com/o/r/releases/download/t/m.gguf',
         'https://example.com/m.gguf',
-        'https://huggingface.co.evil.com/m.gguf',
-        'https://evilhuggingface.co/m.gguf',
-        'ftp://huggingface.co/m.gguf',
+        'https://github.com.evil.com/m.gguf',
+        'https://evilgithub.com/m.gguf',
+        'https://githubusercontent.com.evil.com/m.gguf',
+        'ftp://github.com/m.gguf',
+        'https://huggingface.co/m.gguf',
       ]) {
         await expectLater(
           downloader().download(manifest(url: Uri.parse(u))),
@@ -299,10 +301,11 @@ void main() {
     });
 
     test('trusted hosts', () {
-      expect(isTrustedModelHost('huggingface.co'), true);
-      expect(isTrustedModelHost('cdn-lfs.hf.co'), true);
-      expect(isTrustedModelHost('cas-bridge.xethub.hf.co'), true);
-      expect(isTrustedModelHost('hf.co.attacker.net'), false);
+      expect(isTrustedModelHost('github.com'), true);
+      expect(isTrustedModelHost('objects.githubusercontent.com'), true);
+      expect(isTrustedModelHost('release-assets.githubusercontent.com'), true);
+      expect(isTrustedModelHost('githubusercontent.com.attacker.net'), false);
+      expect(isTrustedModelHost('notgithub.com'), false);
       expect(isTrustedModelHost('example.com'), false);
     });
   });

@@ -16,6 +16,16 @@ import 'package:paisa_vault/features/sms/sms_disclosure_screen.dart';
 import 'package:paisa_vault/features/sms/sms_runner.dart';
 import 'package:paisa_vault/services/sms_source.dart';
 import 'package:paisa_vault/testing/fakes.dart';
+import 'package:paisa_vault/features/model/model_manifest.dart';
+import 'package:paisa_vault/features/model/model_status.dart';
+
+/// First-run tests are about other screens: leave the model download offer out of them.
+const noModelDownload = ModelManifest(
+  id: 'test',
+  fileName: 'test.gguf',
+  licence: 'x',
+  source: 'x',
+);
 
 IncomingSms sms(String body, {DateTime? at, String sender = 'VM-HDFCBK'}) =>
     IncomingSms(
@@ -169,6 +179,7 @@ void main() {
       final store = MemorySecretStore();
       final container = ProviderContainer(
         overrides: [
+          modelManifestProvider.overrideWithValue(noModelDownload),
           smsSourceProvider.overrideWithValue(source),
           secretStoreProvider.overrideWithValue(store),
           clockProvider.overrideWithValue(clock),

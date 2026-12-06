@@ -1020,6 +1020,68 @@ void main() {
       expect(await db.select(db.transactions).get(), hasLength(2));
     });
 
+    test('a transaction by hand can name a bank and a card', () async {
+      final id = await repo.addManual(
+        amountPaise: 99900,
+        direction: Direction.debit,
+        occurredAt: DateTime(2026, 11, 20, 12),
+        merchant: 'Reliance Digital',
+        bankCode: 'KOTAK',
+        last4: '4321',
+        kind: AccountKind.creditCard,
+      );
+      final t = await (db.select(
+        db.transactions,
+      )..where((x) => x.id.equals(id))).getSingle();
+      expect(t.bankCode, 'KOTAK');
+      expect(t.last4, '4321');
+      expect(t.accountKind, 'creditCard');
+      expect(t.channel, isNull, reason: 'not cash');
+      expect(t.accountId, isNotNull);
+      final account = await (db.select(
+        db.accounts,
+      )..where((a) => a.id.equals(t.accountId!))).getSingle();
+      expect(account.last4, '4321');
+      expect(account.kind, AccountKind.creditCard);
+      expect(account.status, AccountStatus.confirmed);
+      // the same card again joins the same account
+      final id2 = await repo.addManual(
+        amountPaise: 1000,
+        direction: Direction.debit,
+        occurredAt: DateTime(2026, 11, 21, 12),
+        bankCode: 'KOTAK',
+        last4: '4321',
+        kind: AccountKind.creditCard,
+      );
+      final t2 = await (db.select(
+        db.transactions,
+      )..where((x) => x.id.equals(id2))).getSingle();
+      expect(t2.accountId, t.accountId);
+    });
+
+    test('a bank without a last 4 is kept on the transaction only', () async {
+      final id = await repo.addManual(
+        amountPaise: 5000,
+        direction: Direction.credit,
+        occurredAt: DateTime(2026, 11, 20, 12),
+        bankCode: 'PNB',
+      );
+      final t = await (db.select(
+        db.transactions,
+      )..where((x) => x.id.equals(id))).getSingle();
+      expect(t.bankCode, 'PNB');
+      expect(t.accountId, isNull);
+      expect(t.channel, isNull);
+    });
+
+    test('the bank list has the owner banks first and many more after', () {
+      final codes = bankNames.keys.toList();
+      expect(codes.take(5), ['HDFC', 'SBI', 'YES', 'RBL', 'INDIAN']);
+      expect(codes.length, greaterThan(30));
+      expect(bankNames['KOTAK'], 'Kotak Mahindra Bank');
+      expect(bankNames['PNB'], 'Punjab National Bank');
+    });
+
     test('a zero amount is refused', () async {
       expect(
         () => repo.addManual(
@@ -1140,6 +1202,40 @@ void main() {
         await finish(t);
       },
     );
+
+    testWidgets('the form can pick a bank, how it was paid and the last 4', (
+      t,
+    ) async {
+      // A tall screen so the whole form is built (the list is lazy).
+      t.view.physicalSize = const Size(800, 2400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await pump(t, const AddCashScreen());
+      await settle(t);
+      await t.enterText(find.byType(TextField).at(0), '750');
+      expect(
+        find.text('Last 4 digits of the card or account (optional)'),
+        findsNothing,
+      );
+      await t.tap(find.text('Cash (no bank)'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('State Bank of India').last);
+      await t.pumpAndSettle();
+      expect(find.text('Through'), findsOneWidget);
+      await t.enterText(find.byType(TextField).at(2), '12');
+      await t.tap(find.text('Save'));
+      await settle(t);
+      expect(find.textContaining('exactly 4 digits'), findsOneWidget);
+      await t.enterText(find.byType(TextField).at(2), '1234');
+      await t.tap(find.text('Save'));
+      await settle(t);
+      final rows = await t.runAsync(() => db.select(db.transactions).get());
+      expect(rows, hasLength(1));
+      expect(rows!.single.bankCode, 'SBI');
+      expect(rows.single.last4, '1234');
+      expect(rows.single.channel, isNull);
+      await finish(t);
+    });
 
     testWidgets('empty list says so', (t) async {
       await pump(t, const TransactionsScreen());

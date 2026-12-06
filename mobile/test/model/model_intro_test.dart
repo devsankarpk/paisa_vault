@@ -10,6 +10,7 @@ import 'package:paisa_vault/core/db/encrypted_executor.dart';
 import 'package:paisa_vault/core/db/key_store.dart';
 import 'package:paisa_vault/core/providers.dart';
 import 'package:paisa_vault/core/secret_store.dart';
+import 'package:paisa_vault/features/lock/lock_controller.dart';
 import 'package:paisa_vault/features/model/model_downloader.dart';
 import 'package:paisa_vault/features/model/model_intro_screen.dart';
 import 'package:paisa_vault/features/model/model_locator.dart';
@@ -29,7 +30,7 @@ const _manifest = ModelManifest(
   source: 'x',
   sha256: 'abc',
   sizeBytes: 1000 * 1024 * 1024,
-  downloadUrl: 'https://huggingface.co/example/model.gguf',
+  downloadUrl: 'https://github.com/example/repo/releases/download/t/model.gguf',
 );
 
 class _Locator implements ModelLocator {
@@ -228,6 +229,34 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('HOME'), findsOneWidget);
       expect(store.map['pv_model_intro_seen'], 'true');
+      c.dispose();
+    });
+
+    testWidgets('the app does not lock on idle while it downloads', (t) async {
+      final c = await pumpRunner(t);
+      final lock = c.read(lockControllerProvider.notifier);
+      expect(lock.idleLockHeld, false);
+      await toDownload(t);
+      expect(lock.idleLockHeld, true);
+      downloader.gate.complete();
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(lock.idleLockHeld, false);
+      c.dispose();
+    });
+
+    testWidgets('a failed or cancelled download also ends the pause', (
+      t,
+    ) async {
+      downloader.failWith = DownloadFailure.network;
+      final c = await pumpRunner(t);
+      final lock = c.read(lockControllerProvider.notifier);
+      await toDownload(t);
+      expect(lock.idleLockHeld, true);
+      downloader.gate.complete();
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(lock.idleLockHeld, false);
       c.dispose();
     });
 

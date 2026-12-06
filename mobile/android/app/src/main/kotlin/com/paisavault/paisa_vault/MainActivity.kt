@@ -62,6 +62,20 @@ class MainActivity : FlutterFragmentActivity() {
                     result.notImplemented()
                 }
             }
+        // Keeps the screen on while the model downloads, so the download is not interrupted.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/display")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "keepAwake") {
+                    val on = call.arguments as? Boolean ?: false
+                    runOnUiThread {
+                        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
         // The biometric copy of the vault key, locked by the Keystore (see BioKey).
         val bio = BioKey(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/bio_key")

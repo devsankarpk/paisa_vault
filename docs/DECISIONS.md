@@ -62,7 +62,7 @@ Status: working choice, not final. ADR 0001 is accepted only after the open chec
 
 ## Model delivery changed to a download (5 Dec 2026)
 
-Decision 7 ("shipped inside the app, no separate download step") is replaced. The app installs without the model; on first open it explains why it needs one and the user chooses to download it (about 1.4 GB, once, from our own Hugging Face repository, checked by size and SHA-256). "Not now" is allowed: the app works without it, with less accurate merchant and category, and the model can be downloaded later from the list banner or Settings. iPad (manual entry only) never needs it. See [ADR 0005](adr/0005-model-download.md). Still to do: upload the file and set its address, a real download test on both phones, an explainer video.
+Decision 7 ("shipped inside the app, no separate download step") is replaced. The app installs without the model; on first open it explains why it needs one and the user chooses to download it (about 1.4 GB, once, from a GitHub release of our public repository, checked by size and SHA-256). "Not now" is allowed: the app works without it, with less accurate merchant and category, and the model can be downloaded later from the list banner or Settings. iPad (manual entry only) never needs it. See [ADR 0005](adr/0005-model-download.md). Still to do: create the release and set the file's address, a real download test on both phones, an explainer video.
 
 ## Technical decisions to take in Phase 0 (deadline 18 Nov 2026)
 

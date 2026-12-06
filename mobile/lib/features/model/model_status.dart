@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../transactions/providers.dart' show modelLocatorProvider;
+import '../lock/lock_controller.dart';
 import 'free_space.dart';
+import 'keep_awake.dart';
 import 'model_diagnostics.dart';
 import 'model_downloader.dart';
 import 'model_manifest.dart';
@@ -71,15 +73,20 @@ class ModelStatusNotifier extends Notifier<ModelStatus> {
   Future<void> download() async {
     if (_running) return;
     _running = true;
+    // The screen only shows a progress bar for a few minutes: do not lock the app on idle or let
+    // the screen sleep (which would stop the download) until it is over.
+    final lock = ref.read(lockControllerProvider.notifier);
+    lock.holdIdleLock(true);
+    unawaited(setKeepAwake(true));
     final diag = ModelDiagnostics();
     final downloader = ref.read(modelDownloaderProvider);
     final total = manifest.sizeBytes ?? 0;
-    state = ModelStatus(
-      ModelPhase.downloading,
-      done: await downloader.partialBytes(manifest),
-      total: total,
-    );
     try {
+      state = ModelStatus(
+        ModelPhase.downloading,
+        done: await downloader.partialBytes(manifest),
+        total: total,
+      );
       unawaited(diag.note('download_start'));
       await downloader.download(
         manifest,
@@ -93,21 +100,29 @@ class ModelStatusNotifier extends Notifier<ModelStatus> {
       );
       unawaited(diag.note('download_ok'));
       _running = false;
+      _release(lock);
       state = const ModelStatus(ModelPhase.ready);
     } on DownloadException catch (e) {
       _running = false;
+      _release(lock);
       unawaited(diag.note('download_failed reason=${e.reason.name}'));
       state = e.reason == DownloadFailure.cancelled
           ? const ModelStatus(ModelPhase.notInstalled)
           : ModelStatus(ModelPhase.failed, failure: e.reason);
     } catch (e) {
       _running = false;
+      _release(lock);
       unawaited(diag.note('download_failed error=${e.runtimeType}'));
       state = const ModelStatus(
         ModelPhase.failed,
         failure: DownloadFailure.network,
       );
     }
+  }
+
+  void _release(LockController lock) {
+    lock.holdIdleLock(false);
+    unawaited(setKeepAwake(false));
   }
 
   void cancel() => ref.read(modelDownloaderProvider).cancel();

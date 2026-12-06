@@ -40,8 +40,9 @@ const qwen3Manifest = ModelManifest(
   fileName: 'qwen3-1.7b-q4.gguf',
   licence: 'Apache-2.0',
   source: 'Qwen3 1.7B, GGUF int4',
-  // Fingerprint and size of the tested file (models/qwen3-1.7b-q4.gguf). downloadUrl is set once
-  // the file is hosted (ADR 0005).
+  // The tested file (models/qwen3-1.7b-q4.gguf), hosted as a GitHub release asset (ADR 0005).
+  // Never replace the file under this tag: publish a new tag and change these three values.
   sha256: '3d0b790534fe4b79525fc3692950408dca41171676ed7e21db57af5c65ef6ab6',
   sizeBytes: 1359279776,
+  downloadUrl: 'https://github.com/devsankarpk/paisa_vault/releases/download/model-qwen3-1.7b-q4-v1/qwen3-1.7b-q4.gguf',
 );

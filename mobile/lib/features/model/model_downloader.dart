@@ -41,14 +41,14 @@ class DownloadException implements Exception {
 /// Free bytes on the phone's storage, or null when it cannot be read.
 typedef FreeSpace = Future<int?> Function();
 
-/// Hosts the model may be fetched from. Hugging Face serves large files from its CDN after a
-/// redirect, so the CDN hosts are listed too. Anything else is refused, also after a redirect.
+/// Hosts the model may be fetched from. A GitHub release link redirects to GitHub's file host
+/// (`*.githubusercontent.com`), so that is listed too. Anything else is refused, also after a
+/// redirect.
 bool isTrustedModelHost(String host) {
   final h = host.toLowerCase();
-  return h == 'huggingface.co' ||
-      h.endsWith('.huggingface.co') ||
-      h == 'hf.co' ||
-      h.endsWith('.hf.co');
+  return h == 'github.com' ||
+      h == 'githubusercontent.com' ||
+      h.endsWith('.githubusercontent.com');
 }
 
 /// Downloads the model once, when the user asks. It is the only code that talks to a public

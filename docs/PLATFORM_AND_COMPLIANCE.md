@@ -107,7 +107,7 @@ These seven topics are not covered by [CLAUDE.md](../CLAUDE.md) but can change s
 
 ## T6. Model updates
 
-**Idea (changed 5 Dec 2026, ADR 0005):** the model is downloaded once, when the user chooses, from our own Hugging Face repository (HTTPS, host allow-list, size and SHA-256 checked). A new model means a new manifest entry shipped with an app version. The app works without the model.
+**Idea (changed 5 Dec 2026, ADR 0005):** the model is downloaded once, when the user chooses, from a GitHub release of our public repository (HTTPS, host allow-list, size and SHA-256 checked). A new model means a new manifest entry shipped with an app version. The app works without the model.
 
 **Plan**
 - `LlmEngine` interface and a model manifest (id, version, licence, prompt version, schema version).

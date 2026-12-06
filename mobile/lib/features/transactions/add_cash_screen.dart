@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
@@ -7,9 +8,10 @@ import '../../core/theme/app_theme.dart';
 import '../budgets/providers.dart';
 import '../categories/providers.dart';
 import 'providers.dart';
+import 'transaction_repository.dart' show bankNames;
 import 'rule_amount.dart';
 
-/// A transaction typed in by hand: cash, or anything that had no SMS.
+/// A transaction typed in by hand: cash by default, or paid through a bank the user picks.
 class AddCashScreen extends ConsumerStatefulWidget {
   const AddCashScreen({super.key});
 
@@ -21,6 +23,12 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
   final _amount = TextEditingController();
   final _merchant = TextEditingController();
   final _note = TextEditingController();
+  final _last4 = TextEditingController();
+
+  /// Null means cash (no bank).
+  String? _bank;
+  AccountKind _kind = AccountKind.savings;
+  String? _last4Error;
   Direction _direction = Direction.debit;
   String? _category;
   late DateTime _date = _today();
@@ -37,6 +45,7 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
     _amount.dispose();
     _merchant.dispose();
     _note.dispose();
+    _last4.dispose();
     super.dispose();
   }
 
@@ -58,8 +67,16 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
       setState(() => _error = 'Enter an amount like 499 or 499.50');
       return;
     }
+    final digits = _last4.text.trim();
+    if (_bank != null &&
+        digits.isNotEmpty &&
+        !RegExp(r'^\d{4}$').hasMatch(digits)) {
+      setState(() => _last4Error = 'Enter exactly 4 digits, or leave it empty');
+      return;
+    }
     setState(() {
       _error = null;
+      _last4Error = null;
       _saving = true;
     });
     final repo = await ref.read(transactionRepositoryProvider.future);
@@ -78,6 +95,9 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
       merchant: _merchant.text,
       categoryName: _category,
       note: _note.text,
+      bankCode: _bank,
+      last4: _bank != null && digits.isNotEmpty ? digits : null,
+      kind: _kind,
     );
     await runBudgetAlerts(
       ref.read(budgetRepositoryProvider.future),
@@ -92,7 +112,7 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
     final out = _direction == Direction.debit;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add cash transaction'),
+        title: const Text('Add transaction'),
         backgroundColor: PvColors.background,
         surfaceTintColor: Colors.transparent,
       ),
@@ -129,6 +149,61 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
                     : 'Received from (optional)',
               ),
             ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              initialValue: _bank,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: out ? 'Paid from' : 'Received in',
+              ),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('Cash (no bank)'),
+                ),
+                for (final e in bankNames.entries)
+                  DropdownMenuItem<String?>(
+                    value: e.key,
+                    child: Text(e.value, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _bank = v),
+            ),
+            if (_bank != null) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<AccountKind>(
+                initialValue: _kind,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Through'),
+                items: const [
+                  DropdownMenuItem(
+                    value: AccountKind.savings,
+                    child: Text('Bank account'),
+                  ),
+                  DropdownMenuItem(
+                    value: AccountKind.debitCard,
+                    child: Text('Debit card'),
+                  ),
+                  DropdownMenuItem(
+                    value: AccountKind.creditCard,
+                    child: Text('Credit card'),
+                  ),
+                  DropdownMenuItem(value: AccountKind.upi, child: Text('UPI')),
+                ],
+                onChanged: (v) => setState(() => _kind = v ?? _kind),
+              ),
+              TextField(
+                controller: _last4,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: 'Last 4 digits of the card or account (optional)',
+                  counterText: '',
+                  errorText: _last4Error,
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: _category,

@@ -131,7 +131,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           ),
           if (ref.watch(manualOnlyProvider))
             IconButton(
-              tooltip: 'Add cash transaction',
+              tooltip: 'Add transaction',
               icon: const Icon(Icons.add),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const AddCashScreen()),
@@ -151,7 +151,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               itemBuilder: (_) => const [
                 PopupMenuItem(
                   value: 'cash',
-                  child: Text('Add cash transaction'),
+                  child: Text('Add a transaction by hand'),
                 ),
                 PopupMenuItem(value: 'sms', child: Text('Add a bank SMS')),
               ],

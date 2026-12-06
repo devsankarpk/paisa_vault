@@ -48,13 +48,21 @@ class LockController extends Notifier<LockState> {
 
   Timer? _idle;
   DateTime? _backgroundedAt;
+  Timer? _holdCap;
+  bool _held = false;
+
+  /// Longest the idle lock is paused for one job (for example a model download).
+  static const holdLimit = Duration(minutes: 15);
 
   SecretStore get _store => ref.read(secretStoreProvider);
   PinService get _pin => ref.read(pinServiceProvider);
 
   @override
   LockState build() {
-    ref.onDispose(() => _idle?.cancel());
+    ref.onDispose(() {
+      _idle?.cancel();
+      _holdCap?.cancel();
+    });
     return const LockState();
   }
 
@@ -114,16 +122,36 @@ class LockController extends Notifier<LockState> {
     }
   }
 
+  /// True while the idle lock is paused (see [holdIdleLock]).
+  bool get idleLockHeld => _held;
+
+  /// Pauses the idle lock while a long job the user is waiting for runs (a model download, which
+  /// only shows a progress bar). It does not pause anything else: leaving the app still locks it
+  /// at once, and the pause ends by itself after [holdLimit].
+  void holdIdleLock(bool on) {
+    _holdCap?.cancel();
+    _held = on;
+    if (on) {
+      _idle?.cancel();
+      _holdCap = Timer(holdLimit, () => holdIdleLock(false));
+    } else {
+      touch();
+    }
+  }
+
   /// Call on any user touch while unlocked: restarts the idle timer.
   void touch() {
     _idle?.cancel();
-    if (state.status != LockStatus.unlocked) return;
+    if (state.status != LockStatus.unlocked || _held) return;
     _idle = Timer(state.autoLock, lock);
   }
 
   /// Leaving the app (home button, app switcher, phone locking) locks it straight away.
   void appBackgrounded() {
     _backgroundedAt = ref.read(clockProvider).now();
+    // Leaving the app ends any pause, so it is never left unlocked in the background.
+    _holdCap?.cancel();
+    _held = false;
     lock();
   }
 
