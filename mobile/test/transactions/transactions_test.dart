@@ -432,6 +432,50 @@ void main() {
     });
   });
 
+  group('changing the bank of a transaction', () {
+    test('moves it to another bank and account, and back to cash', () async {
+      final id = await repo.addManual(
+        amountPaise: 12000,
+        direction: Direction.debit,
+        occurredAt: DateTime(2026, 12, 1),
+        merchant: 'Shop',
+      );
+      await repo.setAccount(
+        id,
+        bankCode: 'HDFC',
+        last4: '1234',
+        kind: AccountKind.debitCard,
+      );
+      var t = (await db.select(db.transactions).get()).single;
+      expect(t.bankCode, 'HDFC');
+      expect(t.last4, '1234');
+      expect(t.accountKind, 'debitCard');
+      expect(t.accountId, isNotNull);
+
+      await repo.setAccount(
+        id,
+        bankCode: 'SBI',
+        last4: null,
+        kind: AccountKind.savings,
+      );
+      t = (await db.select(db.transactions).get()).single;
+      expect(t.bankCode, 'SBI');
+      expect(t.last4, isNull);
+      expect(t.accountId, isNull);
+
+      await repo.setAccount(
+        id,
+        bankCode: null,
+        last4: '9999',
+        kind: AccountKind.savings,
+      );
+      t = (await db.select(db.transactions).get()).single;
+      expect(t.bankCode, isNull);
+      expect(t.last4, isNull);
+      expect(t.accountKind, 'cash');
+    });
+  });
+
   group('processing logs', () {
     test('events hold counts only, never message text', () async {
       const canarySms =
@@ -1336,6 +1380,27 @@ void main() {
             .onPressed!();
         await t.pump(const Duration(milliseconds: 100));
         expect(find.textContaining('Enter an amount'), findsOneWidget);
+        // It can be closed without saving, from the top or the bottom.
+        expect(find.byTooltip('Close without saving'), findsOneWidget);
+        t
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byIcon(Icons.close),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed!();
+        await t.pump(const Duration(milliseconds: 500));
+        await t.pump(const Duration(milliseconds: 500));
+        expect(find.text('Correct transaction'), findsNothing);
+        await t.tap(find.text('Correct something'));
+        await t.pump(const Duration(milliseconds: 500));
+        t
+            .widget<TextButton>(find.widgetWithText(TextButton, 'Cancel'))
+            .onPressed!();
+        await t.pump(const Duration(milliseconds: 500));
+        await t.pump(const Duration(milliseconds: 500));
+        expect(find.text('Correct transaction'), findsNothing);
         await finish(t);
       },
     );
