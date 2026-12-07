@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/db/app_database.dart';
@@ -7,6 +8,7 @@ import '../budgets/providers.dart';
 import '../categories/providers.dart';
 import 'format.dart';
 import 'providers.dart';
+import 'transaction_repository.dart' show bankNames;
 import 'rule_amount.dart';
 
 Future<void> showEditTransactionSheet(BuildContext context, Transaction tx) {
@@ -34,6 +36,12 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
   late final _note = TextEditingController(text: widget.tx.note ?? '');
   late String? _category = widget.tx.categoryName;
   late Direction _direction = widget.tx.direction;
+  late String? _bank = widget.tx.bankCode;
+  late AccountKind _kind =
+      AccountKind.values.asNameMap()[widget.tx.accountKind] ??
+      AccountKind.savings;
+  late final _last4 = TextEditingController(text: widget.tx.last4 ?? '');
+  String? _last4Error;
   bool _always = false;
   String? _error;
 
@@ -42,6 +50,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     _merchant.dispose();
     _amount.dispose();
     _note.dispose();
+    _last4.dispose();
     super.dispose();
   }
 
@@ -58,7 +67,28 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       setState(() => _error = 'Enter an amount like 499 or 499.50');
       return;
     }
+    final digits = _last4.text.trim();
+    if (_bank != null &&
+        digits.isNotEmpty &&
+        !RegExp(r'^\d{4}$').hasMatch(digits)) {
+      setState(() => _last4Error = 'Enter exactly 4 digits, or leave it empty');
+      return;
+    }
     final repo = await ref.read(transactionRepositoryProvider.future);
+    final oldKind =
+        AccountKind.values.asNameMap()[widget.tx.accountKind] ??
+        AccountKind.savings;
+    final newLast4 = _bank == null || digits.isEmpty ? null : digits;
+    if (_bank != widget.tx.bankCode ||
+        newLast4 != widget.tx.last4 ||
+        (_bank != null && _kind != oldKind)) {
+      await repo.setAccount(
+        widget.tx.id,
+        bankCode: _bank,
+        last4: newLast4,
+        kind: _kind,
+      );
+    }
     await repo.correct(
       widget.tx.id,
       merchant: _merchant.text.trim(),
@@ -92,9 +122,20 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Correct transaction',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Correct transaction',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close without saving',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             SegmentedButton<Direction>(
@@ -130,6 +171,63 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               ],
               onChanged: (v) => setState(() => _category = v),
             ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String?>(
+              initialValue: _bank,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Bank'),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('Cash (no bank)'),
+                ),
+                for (final e in {
+                  ...bankNames,
+                  if (_bank != null && !bankNames.containsKey(_bank))
+                    _bank!: _bank!,
+                }.entries)
+                  DropdownMenuItem<String?>(
+                    value: e.key,
+                    child: Text(e.value, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _bank = v),
+            ),
+            if (_bank != null) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<AccountKind>(
+                initialValue: _kind,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Through'),
+                items: const [
+                  DropdownMenuItem(
+                    value: AccountKind.savings,
+                    child: Text('Bank account'),
+                  ),
+                  DropdownMenuItem(
+                    value: AccountKind.debitCard,
+                    child: Text('Debit card'),
+                  ),
+                  DropdownMenuItem(
+                    value: AccountKind.creditCard,
+                    child: Text('Credit card'),
+                  ),
+                  DropdownMenuItem(value: AccountKind.upi, child: Text('UPI')),
+                ],
+                onChanged: (v) => setState(() => _kind = v ?? _kind),
+              ),
+              TextField(
+                controller: _last4,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  labelText: 'Last 4 digits of the card or account (optional)',
+                  counterText: '',
+                  errorText: _last4Error,
+                ),
+              ),
+            ],
             if (_merchant.text.trim().isNotEmpty)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -146,6 +244,13 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(onPressed: _save, child: const Text('Save')),
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
             ),
           ],
         ),

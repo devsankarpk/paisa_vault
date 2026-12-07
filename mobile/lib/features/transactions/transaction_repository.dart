@@ -672,6 +672,34 @@ class TransactionRepository {
     )..where((m) => m.id.equals(id))).getSingleOrNull();
   }
 
+  /// Changes which bank, account type and card or account last 4 a transaction belongs to.
+  /// A null [bankCode] makes it a cash transaction. The account is linked as confirmed when
+  /// both a bank and a last 4 are given.
+  Future<void> setAccount(
+    int id, {
+    required String? bankCode,
+    required String? last4,
+    required AccountKind kind,
+  }) async {
+    final cash = bankCode == null;
+    final digits = cash ? null : last4;
+    final accountId = await accountFor(
+      bankCode,
+      digits,
+      kind,
+      status: AccountStatus.confirmed,
+    );
+    await (_db.update(_db.transactions)..where((t) => t.id.equals(id))).write(
+      TransactionsCompanion(
+        bankCode: Value(bankCode),
+        last4: Value(digits),
+        accountId: Value(accountId),
+        accountKind: Value(cash ? 'cash' : kind.name),
+        userCorrected: const Value(true),
+      ),
+    );
+  }
+
   /// A user edit. Marks the transaction confirmed and corrected so a later re-check keeps it.
   Future<void> correct(
     int id, {
