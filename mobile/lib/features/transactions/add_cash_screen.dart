@@ -207,10 +207,14 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue: _category,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'Category'),
               items: [
                 for (final c in names)
-                  DropdownMenuItem(value: c, child: Text(c)),
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(c, overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: (v) => setState(() => _category = v),
             ),
