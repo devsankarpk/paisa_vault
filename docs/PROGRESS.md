@@ -2,36 +2,51 @@
 
 The single place to see what is done and what is not. Tasks mirror the phase files; details live there. Update this file in the same commit as the work.
 
-**Last updated:** 11 Nov 2026
+**Last updated:** 8 Dec 2026
 
 ## Current focus
 
-Phase 0, week 1: tooling, SMS corpus, first spikes.
+The app is built through Phase 4 and runs on the iPhone, the vivo and (manual entry only) an iPad. What is left is mostly proof on real phones and real data, not code:
+
+1. **Phase 4 exit gate:** the two-phone household test (iPhone and vivo).
+2. **Real bank SMS** from the five banks, then the model accuracy check and ADR 0001 acceptance.
+3. **A week of real use** (dogfood), then a month of real data for the reports.
+4. **Phase 5 work** that does not need the above: store paperwork (after the ML Kit decision, which is on hold), accessibility walkthrough on phones, performance and battery on a mid-range Android.
 
 ## Blocked on you
 
-Checked 2 Nov 2026. Done by me: Android licences, SDK 36, build-tools 28.0.3, CocoaPods 1.16.2. Still needs you (adb PATH is now done):
+Checked 8 Dec 2026. Needs you, in this order:
+
+- [ ] **Two-phone household test** (iPhone and vivo, a normal confirmed transaction). Reconnect the vivo by cable and say "install vivo" first.
+- [ ] **Real bank SMS** (20 or more per scored bank) through the anonymiser, then read `testdata/review.txt` before anything is committed
+- [ ] **Model download on the vivo**, the first-open intro on a fresh install, and the notification tap on a real phone
+- [ ] **Reinstall on the iPhone and iPad about every 7 days** (free Apple signing): next due about 14 Dec 2026, Xcode must stay signed in
+- [ ] **Tell me what kind of message** sbi-003, other-027 and other-013 are
+- [ ] Decision: Google ML Kit (on hold), and the Google Play and Apple developer accounts
+
+Earlier setup items (done):
 
 - [x] `adb` on your PATH (verified 2 Nov 2026: a new shell finds it, version 1.0.41)
 - [x] iPhone connected (cable, Trust, Developer Mode)
 - [x] Android phone connected (verified 2 Nov 2026: model V2303, Android 15, API 35)
 - [x] Free Apple ID added in Xcode for signing (needed to run apps on the iPhone)
-- [ ] Tell me phone models and OS versions (and whether a mid-range Android is available)
-- [ ] Export bank SMS and run the anonymiser: follow [tools/sms_corpus/README.md](../tools/sms_corpus/README.md), then read `testdata/review.txt` before anything is committed
+- [x] Phone models and OS versions (recorded in [TESTING.md](TESTING.md)); a mid-range Android is still not available beyond the vivo V29e
 
 ## Phase status
 
-| Phase                                  | Dates                 | Status      |
-| -------------------------------------- | --------------------- | ----------- |
-| Planning                               | to 29 Oct 2026        | Done        |
-| 0 Groundwork and design lock           | 29 Oct to 18 Nov 2026 | In progress |
-| 1A Foundation, SMS and AI              | 19 Nov to 16 Dec      | Not started |
-| 1B Categorise, search, budgets, backup | 17 Dec to 13 Jan 2027 | Not started |
-| 2 Cards and privacy                    | 14 Jan to 10 Feb      | Not started |
-| 3 Reports and self transfers           | 11 Feb to 3 Mar       | Not started |
-| 4 Household sharing                    | 4 Mar to 31 Mar       | Not started |
-| Buffer                                 | 1 Apr to 28 Apr       | Not started |
-| 5 Release and polish                   | 29 Apr to 19 May      | Not started |
+| Phase                                  | Dates                 | Status                                                      |
+| -------------------------------------- | --------------------- | ----------------------------------------------------------- |
+| Planning                               | to 29 Oct 2026        | Done                                                        |
+| 0 Groundwork and design lock           | 29 Oct to 18 Nov 2026 | In progress (real SMS corpus, ADR 0001, NFC phone)          |
+| 1A Foundation, SMS and AI              | 19 Nov to 16 Dec      | Built; real-SMS exit gate open                              |
+| 1B Categorise, search, budgets, backup | 17 Dec to 13 Jan 2027 | Built; dogfood week open                                    |
+| 2 Cards and privacy                    | 14 Jan to 10 Feb      | Built; phone checks and NFC open                            |
+| 3 Reports and self transfers           | 11 Feb to 3 Mar       | Built; one month of real data open                          |
+| 4 Household sharing                    | 4 Mar to 31 Mar       | Built; two-phone test open                                  |
+| Buffer                                 | 1 Apr to 28 Apr       | Not started                                                 |
+| 5 Release and polish                   | 29 Apr to 19 May      | In progress (accessibility, model download, icon)           |
+
+The work ran ahead of the dates above, so the dates are only the original plan.
 
 Status values: Not started, In progress, Blocked, Done.
 
@@ -115,8 +130,9 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] iPhone App Intent and Shortcut guide (done 21 Nov: Log Bank Message action in the real app, encrypted per-message stage, Shortcut guide screen, drain into raw_messages, repeats merged; a real HDFC alert on the iPhone fired the Rs automation, was staged encrypted and saved after unlock; keep the Message field on the Shortcut Input variable, never "Ask Each Time"; free signing expires after 7 days)
 - [ ] OTP and promo filter, sender normalisation (built 21 Nov: rule classifier with 34 tests, OTP and promo dropped and never stored, reminders and declines stored as ignored; run on 31 real messages: 25 transaction, 4 other, 2 promo; 3 messages to review with the owner; sender normalisation done in the SMS tool only, not yet in the app)
 - [x] Encrypted raw_messages with purge job (done 25 Nov: whole database encrypted; original message text deleted 60 days after it arrived, transactions stay; unprocessed messages never deleted; tested)
-- [ ] LlmEngine for the chosen model, manifest, bundled model (changed 5 Dec: the model is no longer bundled, it is downloaded after install, see the next item and ADR 0005)
-- [ ] Model download after install (built 5 Dec: four explanation pages on first open, Download now or Not now, progress, resume, size and SHA-256 check, list banner and Settings screen, iPad skips it; 36 tests with a stand-in server. Hosted as GitHub release `model-qwen3-1.7b-q4-v1` on 5 Dec, address set, GitHub reports the pinned size and SHA-256. Still to do: a real download on the iPhone and the vivo, a network capture, an explainer video)
+- [x] LlmEngine for the chosen model, manifest, model delivery (changed 5 Dec: the model is not bundled, it is downloaded after install, see the next item and ADR 0005)
+- [x] Model download after install (built 5 Dec: four explanation pages on first open, Download now or Not now, progress, resume, size and SHA-256 check, list banner and Settings screen, iPad skips it; 36 tests with a stand-in server. Hosted as GitHub release `model-qwen3-1.7b-q4-v1` on 5 Dec, address set, GitHub reports the pinned size and SHA-256. A real download ran on the iPhone on 5 Dec (about 3 minutes); the logout during it was fixed 6 Dec: the idle lock now pauses and the screen stays on. Open items are in the next line)
+- [ ] Model download: same download on the vivo (Android keep-awake code never run on a device), first-open intro on a fresh install, a network capture showing only GitHub, an explainer video for the intro
 - [x] Extraction prompt and strict JSON schema (done 23 Nov: rules read amount, direction, bank, last 4, date, reference, channel and known merchant phrasings; model asked only for merchant, category, channel; strict reply check, one retry, then please confirm; 26 tests; on 25 real transaction messages rules found amount, direction, last 4 and date in all 25)
 - [x] Amount safety check (done 23 Nov: amount must literally appear in the SMS, tested with Indian number grouping)
 - [x] Processing queue (light version chosen 27 Nov: a message is saved in the encrypted stage at once and survives the app being killed; with the app closed, Android now shows a plain "bank message saved, open Paisa Vault" notification with no sender, amount or text; the model still runs when the app is opened, same as iPhone. Android build compiles; not yet seen on the vivo. Running the model in the background was left out on purpose: it needs a hidden Flutter engine and a plugin refactor, and stays on the later list)
@@ -191,7 +207,7 @@ Status values: Not started, In progress, Blocked, Done.
 
 **Exit gate**
 
-- [ ] Hidden exclusion test green
+- [x] Hidden exclusion test green (privacy test, 29 Nov)
 - [ ] No CVV stored or logged
 - [ ] Card number only after auth, hides after timer
 - [ ] Repeat hidden SMS stays hidden with vault locked
@@ -255,7 +271,7 @@ Status values: Not started, In progress, Blocked, Done.
 [Details](phases/phase-5-release.md)
 
 - [ ] Visual polish
-- [ ] Accessibility pass (automated part done for 22 screens 1 Dec: tap size, labels, contrast, 2x text; fixed vault title target, blue text contrast, Reports chips, SMS disclosure not scrolling at large text, "What was this" switch row ripple; still to do: pairing screens, hidden vault and revealed card screens, a TalkBack and VoiceOver walkthrough on phones)
+- [ ] Accessibility pass (automated part done for 22 screens 1 Dec, plus on 7 Dec the Correct transaction sheet, Add transaction with a bank, and the model download screen while downloading and after a failure, which found and fixed a category dropdown overflow: tap size, labels, contrast, 2x text; fixed vault title target, blue text contrast, Reports chips, SMS disclosure not scrolling at large text, "What was this" switch row ripple; still to do: pairing screens, hidden vault and revealed card screens, a TalkBack and VoiceOver walkthrough on phones)
 - [ ] Mid-range Android performance and battery
 - [ ] Privacy review and SDK audit (SDK audit written 30 Nov: docs/SDK_AUDIT.md; Google ML Kit (card scan, Android QR scan) may send device and usage diagnostics, now that Android has INTERNET; decision needed; privacy review of data inventory still to do)
 - [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing
@@ -388,3 +404,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 6 Dec 2026 | Edit (Correct transaction) can now change the bank, account type (bank account, debit card, credit card, UPI) and last 4, or set it to cash. `setAccount` relinks the account. Test added. |
 | 6 Dec 2026 | App icon set from the owner's artwork (blue speech bubble with ₹ and a gold padlock). Master copy: `docs/design/app-icon-1024.png`. All iPhone/iPad sizes and the Android launcher icons were generated from it (no transparency, as Apple requires). Android uses the plain square icon, not the adaptive one. |
 | 7 Dec 2026 | Accessibility checks for the screens changed this week: the Correct transaction sheet, Add transaction with a bank picked, and the model download screen while downloading and after a failure (8 new tests, both text sizes). Found and fixed one real problem: the Category dropdown on Add transaction and the Correct sheet overflowed at the largest text size; it now wraps with an ellipsis. |
+| 8 Dec 2026 | Tidied this file: the header, Current focus, Blocked on you and the phase table were still from 11 Nov. Now they show the real state (built through Phase 4, open items are real phones and real data). Ticked the model engine and model download items (the real iPhone download ran), split out what is still open for the vivo, and ticked the hidden-exclusion exit gate. Nothing else was ticked without a test or a phone check. |
