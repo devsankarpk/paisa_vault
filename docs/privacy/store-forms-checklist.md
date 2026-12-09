@@ -6,6 +6,7 @@ Created in Phase 0, finished in Phase 5. Tick items when done.
 - [ ] Developer account open and verified
 - [ ] Prominent disclosure screen before the SMS permission prompt (onboarding)
 - [ ] Permissions Declaration for SMS (text below)
+- [ ] Voice entry (ADR 0006): microphone declared; Data safety stays "not collected" only if the airplane-mode test and plugin audit pass
 - [ ] Demo video, 1 to 2 minutes, showing: disclosure screen, permission prompt, a bank SMS arriving, the transaction appearing, no upload
 - [ ] Data Safety form: data processed on device only, not collected; household sync device to device and end-to-end encrypted (declare accurately in Phase 4)
 - [ ] Privacy policy URL (hosted page)

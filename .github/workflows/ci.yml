@@ -25,7 +25,7 @@ jobs:
         # INTERNET, Wi-Fi state and multicast are for the household sync on the home network (Phase 4).
         # Anything else (READ_SMS, location, contacts, ...) must be a deliberate change to this list.
         run: |
-          allowed="ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_STATE INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED RECEIVE_SMS USE_BIOMETRIC"
+          allowed="ACCESS_WIFI_STATE CHANGE_WIFI_MULTICAST_STATE INTERNET POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED RECEIVE_SMS RECORD_AUDIO USE_BIOMETRIC"
           found=$(grep '<uses-permission' android/app/src/main/AndroidManifest.xml | grep -v 'tools:node="remove"' | sed 's/.*android.permission.\([A-Z_]*\)".*/\1/' | sort | tr '\n' ' ')
           expected=$(echo $allowed | tr ' ' '\n' | sort | tr '\n' ' ')
           echo "found:    $found"

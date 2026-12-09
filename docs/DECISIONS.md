@@ -98,3 +98,7 @@ Still open: confirm the bundle ids with the owner before the first store account
 - 10: record the confirmed and proposed open items (done).
 - 3.2 (what the LLM extracts) and 2, decision 6 (AI model): rules take most fields, model returns merchant, category and channel; working model Qwen3 1.7B (see Model and extraction approach). Update CLAUDE.md when ADR 0001 is accepted.
 - 2, decision 9 (card capture): may change after the Phase 0 NFC matrix (T7).
+
+## Voice entry (9 Dec 2026)
+
+Add a transaction by voice. Speech is recognised by the phone's built-in recogniser in on-device mode only (no cloud fallback), the result pre-fills the Add form and the user taps Save, English only, rules first with the downloaded model refining merchant and category when present. See [ADR 0006](adr/0006-voice-entry.md).

@@ -36,3 +36,7 @@ Recommendation: do option 2 first (an hour with two phones), then 1 for whatever
 ## Also found
 - `docs/privacy/data-inventory.md` line 6 and `docs/privacy/privacy-policy-draft.md` line 38 say nothing leaves the phone and there is no analytics SDK. Not true until this is resolved. Left unchanged so the wording is decided together with the option.
 - The Phase 2 security review table says "No network: release APK has no INTERNET". That was true on 29 Nov; Phase 4 changed it on purpose (see `docs/SECURITY_REVIEW_PHASE4.md`).
+
+## Planned: speech recognition plugin (ADR 0006)
+- Voice entry will use a plugin over the system recogniser (`speech_to_text`). By default the system recogniser may send audio to Google or Apple. The app must force on-device mode and refuse to listen if the phone cannot do it offline.
+- Before release: read the plugin source and its Android and iOS manifests for extra permissions or services, then prove with airplane mode and a network capture that no audio leaves the phone. Result to be recorded here (task V7).

@@ -15,7 +15,14 @@ import 'package:paisa_vault/features/model/model_intro_screen.dart';
 import 'package:paisa_vault/features/model/model_status.dart';
 import 'package:paisa_vault/features/transactions/add_cash_screen.dart';
 import 'package:paisa_vault/features/transactions/edit_transaction_sheet.dart';
+import 'package:paisa_vault/features/voice/providers.dart';
+import 'package:paisa_vault/features/voice/speech_service.dart';
+import 'package:paisa_vault/features/voice/voice_entry_screen.dart';
+import 'package:paisa_vault/features/voice/voice_intro_screen.dart';
+import 'package:paisa_vault/features/voice/voice_parser.dart';
 import 'package:paisa_vault/testing/fakes.dart';
+
+import '../voice/voice_entry_test.dart' show FakeSpeech;
 
 class _FixedStatus extends ModelStatusNotifier {
   _FixedStatus(this.fixed);
@@ -36,6 +43,7 @@ void main() {
     required Widget home,
     Future<void> Function()? before,
     List<Override> overrides = const [],
+    MemorySecretStore? store,
   }) async {
     final dir = Directory.systemTemp.createTempSync('pv_a11y2');
     final db = AppDatabase(
@@ -62,7 +70,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWith((ref) async => db),
         clockProvider.overrideWithValue(FakeClock(DateTime(2026, 11, 21, 12))),
-        secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        secretStoreProvider.overrideWithValue(store ?? MemorySecretStore()),
         ...overrides,
       ],
     );
@@ -210,6 +218,79 @@ void main() {
             ),
           ),
         ],
+      );
+    });
+
+    // Voice entry (ADR 0006): the explanation, the listening screen with words on it, the
+    // "no offline speech" message, and the Add form after it was filled from speech.
+    testWidgets('Add by voice explanation at text size ${scale}x', (t) async {
+      addTearDown(t.view.reset);
+      await check(
+        t,
+        scale,
+        home: VoiceIntroScreen(onAllow: () {}, onSkip: () {}),
+      );
+    });
+
+    testWidgets('Add by voice listening at text size ${scale}x', (t) async {
+      addTearDown(t.view.reset);
+      final store = MemorySecretStore();
+      await store.write('pv_voice_intro_seen', 'true');
+      final speech = FakeSpeech(SpeechStatus.ready);
+      await check(
+        t,
+        scale,
+        home: const VoiceEntryScreen(),
+        store: store,
+        overrides: [speechServiceProvider.overrideWithValue(speech)],
+        before: () async {
+          speech.controller!.add(
+            const SpeechEvent('spent four fifty on groceries at Reliance'),
+          );
+          await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+        },
+      );
+    });
+
+    testWidgets('Add by voice not available at text size ${scale}x', (t) async {
+      addTearDown(t.view.reset);
+      final store = MemorySecretStore();
+      await store.write('pv_voice_intro_seen', 'true');
+      await check(
+        t,
+        scale,
+        home: const VoiceEntryScreen(),
+        store: store,
+        overrides: [
+          speechServiceProvider.overrideWithValue(
+            FakeSpeech(SpeechStatus.noOfflineSupport),
+          ),
+        ],
+      );
+    });
+
+    testWidgets('Add transaction filled from voice at text size ${scale}x', (
+      t,
+    ) async {
+      addTearDown(t.view.reset);
+      await check(
+        t,
+        scale,
+        home: AddCashScreen(
+          heard:
+              'spent four fifty on groceries at Reliance from HDFC yesterday',
+          voice: VoiceDraft(
+            amountPaise: 45000,
+            direction: Direction.debit,
+            merchant: 'Reliance',
+            categoryName: 'Groceries',
+            date: DateTime(2026, 11, 20),
+            bankCode: 'HDFC',
+            kind: AccountKind.savings,
+          ),
+        ),
       );
     });
   }

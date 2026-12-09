@@ -2,6 +2,8 @@ package com.paisavault.paisa_vault
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
+import android.speech.SpeechRecognizer
 import android.util.Base64
 import android.view.WindowManager
 import androidx.core.app.ActivityCompat
@@ -72,6 +74,19 @@ class MainActivity : FlutterFragmentActivity() {
                         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                     result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        // Voice entry must never use a cloud recogniser. The speech plugin silently falls back to the
+        // default recogniser when no on-device one exists, so the app asks here first.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/speech")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "onDeviceAvailable") {
+                    result.success(
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            SpeechRecognizer.isOnDeviceRecognitionAvailable(this)
+                    )
                 } else {
                     result.notImplemented()
                 }

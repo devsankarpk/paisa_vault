@@ -14,6 +14,7 @@ import '../model/model_intro_screen.dart';
 import '../model/model_status.dart';
 import '../search/search_screen.dart';
 import '../vault/hidden_screen.dart';
+import '../voice/voice_entry_screen.dart';
 import 'add_cash_screen.dart';
 import 'add_message_screen.dart';
 import '../reports/reports_screen.dart';
@@ -129,33 +130,32 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
             ),
           ),
-          if (ref.watch(manualOnlyProvider))
-            IconButton(
-              tooltip: 'Add transaction',
-              icon: const Icon(Icons.add),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AddCashScreen()),
+          PopupMenuButton<String>(
+            tooltip: ref.watch(manualOnlyProvider) ? 'Add transaction' : 'Add',
+            icon: const Icon(Icons.add),
+            onSelected: (v) => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => switch (v) {
+                  'cash' => const AddCashScreen(),
+                  'voice' => const VoiceEntryScreen(),
+                  _ => const AddMessageScreen(),
+                },
               ),
-            )
-          else
-            PopupMenuButton<String>(
-              tooltip: 'Add',
-              icon: const Icon(Icons.add),
-              onSelected: (v) => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => v == 'cash'
-                      ? const AddCashScreen()
-                      : const AddMessageScreen(),
-                ),
-              ),
-              itemBuilder: (_) => const [
-                PopupMenuItem(
-                  value: 'cash',
-                  child: Text('Add a transaction by hand'),
-                ),
-                PopupMenuItem(value: 'sms', child: Text('Add a bank SMS')),
-              ],
             ),
+            itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'cash',
+                child: Text('Add a transaction by hand'),
+              ),
+              const PopupMenuItem(value: 'voice', child: Text('Add by voice')),
+              // An iPad reads no SMS, so it has no bank SMS entry.
+              if (!ref.read(manualOnlyProvider))
+                const PopupMenuItem(
+                  value: 'sms',
+                  child: Text('Add a bank SMS'),
+                ),
+            ],
+          ),
         ],
       ),
       body: Column(

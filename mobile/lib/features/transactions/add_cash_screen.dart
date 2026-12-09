@@ -7,13 +7,21 @@ import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../budgets/providers.dart';
 import '../categories/providers.dart';
+import '../voice/voice_parser.dart';
 import 'providers.dart';
 import 'transaction_repository.dart' show bankNames;
 import 'rule_amount.dart';
 
 /// A transaction typed in by hand: cash by default, or paid through a bank the user picks.
 class AddCashScreen extends ConsumerStatefulWidget {
-  const AddCashScreen({super.key});
+  const AddCashScreen({super.key, this.voice, this.heard});
+
+  /// What a spoken sentence was understood as. The form starts filled in and says so; the user
+  /// checks it and taps Save.
+  final VoiceDraft? voice;
+
+  /// The words that were heard, shown so a mis-heard amount is easy to spot. Memory only.
+  final String? heard;
 
   @override
   ConsumerState<AddCashScreen> createState() => _AddCashScreenState();
@@ -34,6 +42,50 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
   late DateTime _date = _today();
   String? _error;
   bool _saving = false;
+
+  /// Fields filled from the user's voice and not yet changed by hand.
+  final Set<String> _heard = {};
+
+  @override
+  void initState() {
+    super.initState();
+    final v = widget.voice;
+    if (v == null) return;
+    _direction = v.direction;
+    final paise = v.amountPaise;
+    if (paise != null) {
+      _amount.text = _rupees(paise);
+      _heard.add('amount');
+    }
+    if (v.merchant != null) {
+      _merchant.text = v.merchant!;
+      _heard.add('merchant');
+    }
+    if (v.categoryName != null) {
+      _category = v.categoryName;
+      _heard.add('category');
+    }
+    if (v.date != null) {
+      _date = v.date!;
+      _heard.add('date');
+    }
+    if (v.bankCode != null) {
+      _bank = v.bankCode;
+      _kind = v.kind ?? AccountKind.savings;
+      _heard.add('bank');
+      if (v.last4 != null) _last4.text = v.last4!;
+    }
+  }
+
+  static String _rupees(int paise) {
+    final r = paise ~/ 100;
+    final p = paise % 100;
+    return p == 0 ? '$r' : '$r.${p.toString().padLeft(2, '0')}';
+  }
+
+  /// Marks the field as heard until the user touches it.
+  String? _hint(String field) =>
+      _heard.contains(field) ? 'Heard from your voice. Please check.' : null;
 
   DateTime _today() {
     final n = ref.read(clockProvider).now();
@@ -57,7 +109,12 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
       firstDate: DateTime(today.year - 5),
       lastDate: today,
     );
-    if (picked != null && mounted) setState(() => _date = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _date = picked;
+        _heard.remove('date');
+      });
+    }
   }
 
   Future<void> _save() async {
@@ -120,13 +177,17 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
+            if (widget.voice != null) _HeardBanner(widget.heard, widget.voice!),
             SegmentedButton<Direction>(
               segments: const [
                 ButtonSegment(value: Direction.debit, label: Text('Money out')),
                 ButtonSegment(value: Direction.credit, label: Text('Money in')),
               ],
               selected: {_direction},
-              onSelectionChanged: (s) => setState(() => _direction = s.first),
+              onSelectionChanged: (s) => setState(() {
+                _direction = s.first;
+                _heard.remove('direction');
+              }),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -135,15 +196,23 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
+              onChanged: (_) {
+                if (_heard.remove('amount')) setState(() {});
+              },
               decoration: InputDecoration(
                 labelText: 'Amount (₹)',
                 errorText: _error,
+                helperText: _hint('amount'),
               ),
             ),
             TextField(
               controller: _merchant,
               textCapitalization: TextCapitalization.words,
+              onChanged: (_) {
+                if (_heard.remove('merchant')) setState(() {});
+              },
               decoration: InputDecoration(
+                helperText: _hint('merchant'),
                 labelText: out
                     ? 'Paid to (optional)'
                     : 'Received from (optional)',
@@ -155,6 +224,7 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: out ? 'Paid from' : 'Received in',
+                helperText: _hint('bank'),
               ),
               items: [
                 const DropdownMenuItem<String?>(
@@ -167,7 +237,10 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
                     child: Text(e.value, overflow: TextOverflow.ellipsis),
                   ),
               ],
-              onChanged: (v) => setState(() => _bank = v),
+              onChanged: (v) => setState(() {
+                _bank = v;
+                _heard.remove('bank');
+              }),
             ),
             if (_bank != null) ...[
               const SizedBox(height: 8),
@@ -208,7 +281,10 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
             DropdownButtonFormField<String>(
               initialValue: _category,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Category'),
+              decoration: InputDecoration(
+                labelText: 'Category',
+                helperText: _hint('category'),
+              ),
               items: [
                 for (final c in names)
                   DropdownMenuItem(
@@ -216,13 +292,20 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
                     child: Text(c, overflow: TextOverflow.ellipsis),
                   ),
               ],
-              onChanged: (v) => setState(() => _category = v),
+              onChanged: (v) => setState(() {
+                _category = v;
+                _heard.remove('category');
+              }),
             ),
             const SizedBox(height: 8),
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Date'),
-              subtitle: Text(_formatDay(_date)),
+              subtitle: Text(
+                _heard.contains('date')
+                    ? '${_formatDay(_date)} (heard from your voice, please check)'
+                    : _formatDay(_date),
+              ),
               trailing: const Icon(Icons.calendar_today_outlined),
               onTap: _pickDate,
             ),
@@ -258,4 +341,49 @@ String _formatDay(DateTime d) {
     'Dec',
   ];
   return '${d.day} ${months[d.month - 1]} ${d.year}';
+}
+
+/// Shown above a form that was filled from a spoken sentence.
+class _HeardBanner extends StatelessWidget {
+  const _HeardBanner(this.heard, this.draft);
+  final String? heard;
+  final VoiceDraft draft;
+
+  @override
+  Widget build(BuildContext context) {
+    final missing = draft.amountPaise == null;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6EDFF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.mic_none, size: 20),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Filled in from what you said. Check each field, then Save.',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+          if (heard != null && heard!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text('You said: "$heard"'),
+          ],
+          if (missing) ...[
+            const SizedBox(height: 6),
+            const Text('No amount was heard. Type it below.'),
+          ],
+        ],
+      ),
+    );
+  }
 }
