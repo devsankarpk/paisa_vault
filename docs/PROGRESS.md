@@ -17,7 +17,7 @@ The app is built through Phase 4 and runs on the iPhone, the vivo and (manual en
 
 Checked 8 Dec 2026. Needs you, in this order:
 
-- [ ] **Two-phone household test** (iPhone and vivo, a normal confirmed transaction). Reconnect the vivo by cable and say "install vivo" first.
+- [x] Two-phone household test: pairing and sync worked (8 Dec). Still to see on the phones: duplicate SMS showing once, hidden never leaving the phone, no traffic outside the home Wi-Fi, the file fallback
 - [ ] **Real bank SMS** (20 or more per scored bank) through the anonymiser, then read `testdata/review.txt` before anything is committed
 - [ ] **Model download on the vivo**, the first-open intro on a fresh install, and the notification tap on a real phone
 - [ ] **Reinstall on the iPhone and iPad about every 7 days** (free Apple signing): next due about 14 Dec 2026, Xcode must stay signed in
@@ -260,7 +260,7 @@ Status values: Not started, In progress, Blocked, Done.
 
 **Exit gate**
 
-- [ ] Two phones pair and sync both ways
+- [x] Two phones pair and sync both ways (iPhone and vivo, 8 Dec 2026: sharing worked; shared rows now also show in the main list, checked on the iPhone 9 Dec)
 - [ ] Hidden never leaves the device
 - [ ] Duplicate SMS shows once
 - [ ] No traffic outside the LAN
@@ -405,3 +405,4 @@ Status values: Not started, In progress, Blocked, Done.
 | 6 Dec 2026 | App icon set from the owner's artwork (blue speech bubble with ₹ and a gold padlock). Master copy: `docs/design/app-icon-1024.png`. All iPhone/iPad sizes and the Android launcher icons were generated from it (no transparency, as Apple requires). Android uses the plain square icon, not the adaptive one. |
 | 7 Dec 2026 | Accessibility checks for the screens changed this week: the Correct transaction sheet, Add transaction with a bank picked, and the model download screen while downloading and after a failure (8 new tests, both text sizes). Found and fixed one real problem: the Category dropdown on Add transaction and the Correct sheet overflowed at the largest text size; it now wraps with an ellipsis. |
 | 8 Dec 2026 | Tidied this file: the header, Current focus, Blocked on you and the phase table were still from 11 Nov. Now they show the real state (built through Phase 4, open items are real phones and real data). Ticked the model engine and model download items (the real iPhone download ran), split out what is still open for the vivo, and ticked the hidden-exclusion exit gate. Nothing else was ticked without a test or a phone check. |
+| 9 Dec 2026 | From the first two-phone household test (sharing works): the partner's shared transactions now also show in the main Transactions list, in date order, with a purple edge, a tinted card and "Shared by <name>", so they are easy to tell from your own. They stay out of this phone's own totals, dashboard and personal budgets (only the Home budget counts them). Tapping one opens the Shared transactions list. Test added. Full suite 608 pass. |
