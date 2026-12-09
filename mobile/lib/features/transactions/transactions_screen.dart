@@ -14,6 +14,8 @@ import '../model/model_intro_screen.dart';
 import '../model/model_status.dart';
 import '../search/search_screen.dart';
 import '../vault/hidden_screen.dart';
+import '../household/providers.dart';
+import '../household/shared_screen.dart';
 import 'add_cash_screen.dart';
 import 'add_message_screen.dart';
 import '../reports/reports_screen.dart';
@@ -171,8 +173,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     );
   }
 
-  bool _inMonth(Transaction t, DateTime month) {
-    final d = t.occurredAt.toLocal();
+  bool _inMonth(Transaction t, DateTime month) =>
+      _inMonthAt(t.occurredAt, month);
+
+  bool _inMonthAt(DateTime at, DateTime month) {
+    final d = at.toLocal();
     return d.year == month.year && d.month == month.month;
   }
 
@@ -219,16 +224,42 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   }
 
   Widget _body(AsyncValue<List<Transaction>> list, DateTime month) {
+    // What the partner shared, newest first. Shown in the list with another colour; never
+    // counted in this phone's own totals or budgets.
+    final shared =
+        [
+          for (final e
+              in ref.watch(sharedEntriesProvider).asData?.value ??
+                  const <SharedEntry>[])
+            if (_inMonthAt(e.transaction.occurredAt, month)) e,
+        ]..sort(
+          (a, b) =>
+              b.transaction.occurredAt.compareTo(a.transaction.occurredAt),
+        );
     return list.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (_, _) => const Center(child: Text('Could not load transactions')),
       data: (all) {
-        if (all.isEmpty) return const _Empty();
-        final items = [
+        if (all.isEmpty && shared.isEmpty) return const _Empty();
+        final own = [
           for (final t in all)
             if (_inMonth(t, month)) t,
         ];
-        if (items.isEmpty) {
+        // Merge two lists that are each newest first; on a tie your own comes first.
+        final rows = <Widget>[];
+        var i = 0, j = 0;
+        while (i < own.length || j < shared.length) {
+          final takeOwn =
+              j >= shared.length ||
+              (i < own.length &&
+                  !own[i].occurredAt.isBefore(
+                    shared[j].transaction.occurredAt,
+                  ));
+          rows.add(
+            takeOwn ? TransactionTile(own[i++]) : SharedTile(shared[j++]),
+          );
+        }
+        if (rows.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
@@ -242,9 +273,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          itemCount: items.length,
+          itemCount: rows.length,
           separatorBuilder: (_, _) => const SizedBox(height: 10),
-          itemBuilder: (_, i) => TransactionTile(items[i]),
+          itemBuilder: (_, k) => rows[k],
         );
       },
     );
@@ -458,6 +489,84 @@ class TransactionTile extends StatelessWidget {
                           ),
                         ),
                       ),
+                  ],
+                ),
+              ),
+              Text(
+                signedAmount(t.amountPaise, t.direction),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: credit ? const Color(0xFF1E8E5A) : PvColors.ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A transaction your partner shared. A purple edge, a tinted card and "Shared by" tell it
+/// apart from your own. Tapping opens the shared list. It is not in this phone's totals.
+class SharedTile extends StatelessWidget {
+  const SharedTile(this.entry, {super.key});
+  final SharedEntry entry;
+
+  static const _tint = Color(0xFFF1ECFF);
+  static const _edge = Color(0xFF7A5AD6);
+  static const _label = Color(0xFF5B3FB5);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = entry.transaction;
+    final credit = t.direction == Direction.credit;
+    return Material(
+      color: _tint,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const SharedScreen())),
+        child: Container(
+          decoration: const BoxDecoration(
+            border: Border(left: BorderSide(color: _edge, width: 5)),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.merchant ?? 'Transaction',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${formatDate(t.occurredAt)} · ${t.categoryName ?? 'Uncategorised'}',
+                      style: const TextStyle(
+                        color: PvColors.muted,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Shared by ${entry.who}',
+                        style: const TextStyle(
+                          color: _label,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
