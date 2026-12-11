@@ -79,7 +79,9 @@ void main() {
     await t.pumpWidget(
       UncontrolledProviderScope(
         container: container!,
-        child: const MaterialApp(home: VoiceEntryScreen()),
+        child: const MaterialApp(
+          home: VoiceEntryScreen(sentenceGap: Duration(milliseconds: 150)),
+        ),
       ),
     );
   }
@@ -204,6 +206,26 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a pause mid-sentence does not start processing; it keeps listening',
+    (t) async {
+      final s = FakeSpeech(SpeechStatus.ready);
+      await pump(t, s);
+      await settle(t);
+      // The recogniser ends its turn at a breath, after only the first half.
+      s.controller!.add(const SpeechEvent('spent four fifty', isFinal: true));
+      await heard(t);
+      expect(find.byType(AddCashScreen), findsNothing);
+      expect(find.textContaining('Listening'), findsOneWidget);
+      // The user carries on in a new turn, before the gap has passed.
+      s.controller!.add(const SpeechEvent('on groceries', isFinal: true));
+      await settle(t);
+      expect(find.byType(AddCashScreen), findsOneWidget);
+      expect(find.textContaining('450'), findsWidgets);
+      await finish(t);
+    },
+  );
+
   testWidgets('a sentence with no amount still opens the form and says so', (
     t,
   ) async {
@@ -238,28 +260,30 @@ void main() {
     },
   );
 
-  testWidgets('Skip does not wait for a slow model', (t) async {
-    final s = FakeSpeech(SpeechStatus.ready);
-    final engine = FakeEngine('', hang: true);
-    await pump(
-      t,
-      s,
-      refiner: VoiceRefiner(
-        () async => engine,
-        timeout: const Duration(seconds: 2),
-      ),
-    );
-    await settle(t);
-    s.controller!.add(const SpeechEvent('paid 500 to Ramesh', isFinal: true));
-    await settle(t);
-    expect(find.textContaining('Working out the details'), findsOneWidget);
-    await t.tap(find.text('Skip'));
-    await settle(t);
-    expect(find.byType(AddCashScreen), findsOneWidget);
-    expect(find.text('Ramesh'), findsOneWidget);
-    expect(find.text('500'), findsOneWidget);
-    await finish(t);
-  });
+  testWidgets(
+    'Cancel stays on the voice page and does not wait for the model',
+    (t) async {
+      final s = FakeSpeech(SpeechStatus.ready);
+      final engine = FakeEngine('', hang: true);
+      await pump(
+        t,
+        s,
+        refiner: VoiceRefiner(
+          () async => engine,
+          timeout: const Duration(seconds: 2),
+        ),
+      );
+      await settle(t);
+      s.controller!.add(const SpeechEvent('paid 500 to Ramesh', isFinal: true));
+      await settle(t);
+      expect(find.textContaining('Working out the details'), findsOneWidget);
+      await t.tap(find.text('Cancel'));
+      await settle(t);
+      expect(find.byType(AddCashScreen), findsNothing);
+      expect(find.textContaining('Listening'), findsOneWidget);
+      await finish(t);
+    },
+  );
 
   testWidgets(
     'no offline recogniser: a clear message, never a cloud fallback',

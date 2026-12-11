@@ -226,7 +226,7 @@ _Run? _readRun(List<String> tokens, int i) {
     }
     if (_scales.containsKey(low)) {
       final scale = _scales[low]!;
-      if (!any) break;
+      any = true; // "thousand rupees" on its own means one thousand
       lastWasOnes = false;
       if (scale == 100) {
         if (digitsUsed) {
@@ -260,7 +260,7 @@ int? _findAmount(List<String> tokens, List<bool> used) {
   var i = 0;
   while (i < tokens.length) {
     final low = tokens[i].toLowerCase();
-    if (_isNumberToken(low) && !_scales.containsKey(low) || low == 'a') {
+    if (_isNumberToken(low) || low == 'a') {
       final run = _readRun(tokens, i);
       if (run != null && run.paise > 0) {
         runs.add(run);
@@ -545,6 +545,12 @@ _Bank _findBank(List<String> tokens, List<bool> used) {
     if ((w == 'credit' || w == 'debit') && next == 'card') {
       kind = w == 'credit' ? AccountKind.creditCard : AccountKind.debitCard;
       used[i] = used[i + 1] = true;
+    } else if (w == 'u' &&
+        next == 'p' &&
+        i + 2 < low.length &&
+        low[i + 2] == 'i') {
+      kind = AccountKind.upi; // spelled out: "U P I"
+      used[i] = used[i + 1] = used[i + 2] = true;
     } else if (w == 'upi' ||
         w == 'gpay' ||
         w == 'phonepe' ||

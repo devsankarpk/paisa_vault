@@ -202,6 +202,22 @@ void main() {
     expect(d.bankCode, isNull);
   });
 
+  test('a bare scale word means one of it', () {
+    expect(
+      p('Received thousand rupees from friend HDFC Bank').amountPaise,
+      100000,
+    );
+    expect(p('paid lakh rupees to Raju').amountPaise, 10000000);
+    expect(p('received a thousand rupees').amountPaise, 100000);
+  });
+
+  test('UPI said or spelled out is understood, with or without a bank', () {
+    expect(p('paid 500 to Raju by UPI').kind, AccountKind.upi);
+    expect(p('paid U P I 300 to Raju').kind, AccountKind.upi);
+    expect(p('paid 500 via UPI from HDFC').kind, AccountKind.upi);
+    expect(p('paid 500 via UPI from HDFC').bankCode, 'HDFC');
+  });
+
   test('empty and nonsense input do not throw', () {
     expect(p('').amountPaise, isNull);
     expect(p('   ').merchant, isNull);
