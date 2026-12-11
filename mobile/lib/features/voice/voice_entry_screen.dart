@@ -19,7 +19,14 @@ enum _Stage { checking, intro, preparing, listening, thinking, problem }
 /// Say a transaction; the Add form opens filled in. Nothing is saved here and nothing is
 /// stored: the words stay in memory until this screen closes (ADR 0006).
 class VoiceEntryScreen extends ConsumerStatefulWidget {
-  const VoiceEntryScreen({super.key});
+  const VoiceEntryScreen({
+    super.key,
+    this.sentenceGap = const Duration(milliseconds: 2500),
+  });
+
+  /// Silence, after the recogniser has paused, before the sentence counts as finished.
+  /// The phone's recogniser often ends a turn at a short breath, so we keep listening.
+  final Duration sentenceGap;
 
   @override
   ConsumerState<VoiceEntryScreen> createState() => _VoiceEntryScreenState();
@@ -32,7 +39,9 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   String? _error;
   StreamSubscription<SpeechEvent>? _sub;
   bool _finishing = false;
-  final Completer<void> _skip = Completer<void>();
+  String _committed = ''; // words from earlier turns of the same sentence
+  Timer? _gap;
+  Completer<void> _skip = Completer<void>();
   // Read once at the start: `ref` cannot be used inside dispose.
   late final SpeechService _speech;
 
@@ -46,6 +55,7 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   @override
   void dispose() {
     _sub?.cancel();
+    _gap?.cancel();
     // The recogniser is released, so the microphone is not left open.
     unawaited(_speech.cancel());
     super.dispose();
@@ -83,35 +93,66 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   }
 
   void _listen() {
-    _sub?.cancel();
+    _committed = '';
     setState(() {
       _stage = _Stage.listening;
       _words = '';
       _error = null;
       _finishing = false;
     });
+    _startTurn();
+  }
+
+  String _join(String heard) =>
+      [_committed, heard.trim()].where((x) => x.isNotEmpty).join(' ');
+
+  /// One recogniser turn. When the phone ends a turn at a pause, the words are kept and
+  /// listening restarts; the sentence is only finished after [VoiceEntryScreen.sentenceGap]
+  /// of real silence, or when the user taps the mic.
+  void _startTurn() {
+    _sub?.cancel();
+    var last = '';
+    void turnEnded() {
+      if (!mounted || _stage != _Stage.listening || _finishing) return;
+      if (last.trim().isNotEmpty) _committed = _join(last);
+      last = '';
+      _gap?.cancel();
+      if (_committed.isEmpty) return;
+      _gap = Timer(widget.sentenceGap, () {
+        if (mounted && _stage == _Stage.listening && !_finishing) {
+          unawaited(_finish());
+        }
+      });
+      _startTurn(); // keep the microphone open for the rest of the sentence
+    }
+
     _sub = _speech.listen().listen(
       (e) {
-        if (!mounted) return;
+        if (!mounted || _stage != _Stage.listening) return;
         if (e.error != null) {
+          if (_committed.isNotEmpty && _gap != null) {
+            return; // silence after a complete sentence is not a problem
+          }
+          _gap?.cancel();
           setState(() {
             _error = e.error;
             _finishing = false;
           });
           return;
         }
-        setState(() => _words = e.words);
-        if (e.isFinal) unawaited(_finish());
+        if (e.words.trim().isNotEmpty) _gap?.cancel(); // still talking
+        last = e.words;
+        setState(() => _words = _join(e.words));
+        if (e.isFinal) turnEnded();
       },
       onDone: () {
-        if (mounted && _stage == _Stage.listening && _words.trim().isNotEmpty) {
-          unawaited(_finish());
-        }
+        if (last.trim().isNotEmpty) turnEnded();
       },
     );
   }
 
   Future<void> _stopTapped() async {
+    _gap?.cancel();
     setState(() => _finishing = true);
     await _speech.stop();
     // The recogniser sends a final result after stop. If it does not, use what was heard.
@@ -129,6 +170,7 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
 
   Future<void> _finish() async {
     if (_stage != _Stage.listening || _words.trim().isEmpty) return;
+    _gap?.cancel();
     _stage = _Stage.preparing; // guards against a second final result
     final words = _words.trim();
     final categories = namesOrDefault(ref.read(categoryNamesProvider));
@@ -149,7 +191,14 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
         skip.then((_) => null),
       ]);
       if (!mounted) return;
-      if (first != null) draft = first;
+      if (first == null) {
+        // Cancelled: stay on this page, ready to listen again.
+        _skip = Completer<void>();
+        _stage = _Stage.listening;
+        _listen();
+        return;
+      }
+      draft = first;
     }
     if (!mounted) return;
     unawaited(
@@ -235,7 +284,7 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
         onPressed: () {
           if (!_skip.isCompleted) _skip.complete();
         },
-        child: const Text('Skip'),
+        child: const Text('Cancel'),
       ),
     ],
   );

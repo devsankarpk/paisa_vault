@@ -74,6 +74,10 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
       _kind = v.kind ?? AccountKind.savings;
       _heard.add('bank');
       if (v.last4 != null) _last4.text = v.last4!;
+    } else if (v.kind == AccountKind.upi) {
+      // UPI was said but no bank: keep it, and ask for the bank.
+      _kind = AccountKind.upi;
+      _heard.add('upi');
     }
   }
 
@@ -224,7 +228,11 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: out ? 'Paid from' : 'Received in',
-                helperText: _hint('bank'),
+                helperText:
+                    _hint('bank') ??
+                    (_heard.contains('upi') && _bank == null
+                        ? 'You said UPI. Choose the bank it went through.'
+                        : null),
               ),
               items: [
                 const DropdownMenuItem<String?>(
@@ -240,6 +248,7 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
               onChanged: (v) => setState(() {
                 _bank = v;
                 _heard.remove('bank');
+                _heard.remove('upi');
               }),
             ),
             if (_bank != null) ...[
@@ -247,7 +256,10 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
               DropdownButtonFormField<AccountKind>(
                 initialValue: _kind,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Through'),
+                decoration: InputDecoration(
+                  labelText: 'Through',
+                  helperText: _hint('bank'),
+                ),
                 items: const [
                   DropdownMenuItem(
                     value: AccountKind.savings,
