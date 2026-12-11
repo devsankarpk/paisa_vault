@@ -10,6 +10,7 @@ Paisa Vault works on your phone. It has no server and no account. We do not coll
 ## What the app reads
 - **Bank and UPI SMS** received after you install the app. The app uses them only to record your transactions. It ignores OTP and promotional messages. It does not read older messages.
 - **Card details you add**, such as the number and expiry. On Android you can tap your card (NFC). On iPhone you can scan it with the camera. The camera picture is not saved. The CVV is never stored. Saving a card PIN is optional and off by default.
+- **Voice entry (optional)**: if you choose to add a transaction by voice, the microphone is used while you speak. Your words are turned into text on the phone itself, shown to you to check, and never recorded, saved or sent anywhere.
 
 ## How it is used
 An AI model that is part of the app runs on your phone to read each message. Nothing is sent to any AI service.

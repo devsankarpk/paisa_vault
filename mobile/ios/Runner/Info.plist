@@ -4,6 +4,10 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera reads the front of your card, or the pairing code of your partner's phone. Photos are deleted right after and nothing leaves the phone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone hears you say a transaction, such as "spent 450 on groceries". Nothing is recorded or saved, and nothing leaves the phone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Speech is turned into text on this phone only, never sent to a server.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_paisavault._tcp</string>

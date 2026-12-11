@@ -71,6 +71,7 @@ These seven topics are not covered by [CLAUDE.md](../CLAUDE.md) but can change s
 - Prominent disclosure before the permission prompt (already designed as the onboarding screen).
 - Data Safety form. Data processed only on the device and not sent off it is generally declared as not collected. Household sync is device to device and end-to-end encrypted, to be declared accurately.
 - A privacy policy URL.
+- Voice entry (ADR 0006): declare the microphone. Audio is recognised on the phone only and never kept or sent; "not collected" holds only if on-device mode is enforced (check in airplane mode, task V7).
 
 **Apple**
 - App Privacy label ("data not collected" only if true for every feature), privacy policy URL, and review notes explaining the Shortcut route and that no SMS leaves the phone.

@@ -23,6 +23,7 @@ What Paisa Vault stores, where, how it is protected, how long it is kept, and wh
 | Self-transfer reviews | App and user | `main.db` | Database encryption | Until user deletes | No |
 | Household peer key, shared transactions received | Pairing and sync | `main.db` | Database encryption; sync is end-to-end encrypted | Until unpaired | Only to and from the paired phone |
 | Camera frames for card scan (iPhone) | Camera | Memory only | On-device text recognition | Not kept | No |
+| Voice entry: spoken words and their text (planned, ADR 0006) | Microphone | Memory only while the form is open | Recognised on the phone only; no audio file written | Not kept | No |
 | App PIN (hash), biometric settings | User | Keystore or Keychain | Hardware-backed | Until reset | No |
 | Encryption keys | App | Android Keystore, iOS Keychain and Secure Enclave | Hardware-backed | Life of the install | No |
 | Backup file | User action | A file the user chooses | Passphrase encryption | User controls | Only where the user sends it |
@@ -35,6 +36,7 @@ What Paisa Vault stores, where, how it is protected, how long it is kept, and wh
 | USE_BIOMETRIC | Both | App and vault unlock | 1 |
 | NFC | Android | Read card number and expiry | 2 |
 | Camera | iPhone | Scan card | 2 |
+| RECORD_AUDIO (Android), microphone and speech recognition (iPhone) | Both | Add a transaction by voice, recognised on the phone only | 5 (ADR 0006) |
 | INTERNET, multicast, local network | Android, iPhone | Household sync only | 4 |
 
 ## Excluded
