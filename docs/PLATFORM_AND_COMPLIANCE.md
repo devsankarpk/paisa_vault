@@ -126,7 +126,7 @@ These seven topics are not covered by [CLAUDE.md](../CLAUDE.md) but can change s
 
 **Plan**
 - Phase 0: test every card you own and record a matrix: bank, network, debit or credit, contactless, number read, expiry read, time. Compute the success rate.
-- Manual entry is first-class. The Add card screen leads with manual entry and camera scan (ML Kit works on Android too). "Tap card" is an optional shortcut.
+- Manual entry is first-class. The Add card screen leads with manual entry and, on iPhone and iPad only, camera scan (Apple Vision, since 12 Dec 2026; Google ML Kit was removed, ADR 0007, so Android types or uses NFC). "Tap card" is an optional shortcut.
 - Proposed gate: if NFC reads the number on fewer than half the tested cards, ship it as "try NFC" with an honest message, or drop it from version 1. That would be a deliberate change to CLAUDE.md decision 9, recorded in [DECISIONS.md](DECISIONS.md).
 
 **Security:** only the card's own number and expiry; CVV never read or stored; the number is encrypted field by field.

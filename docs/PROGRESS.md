@@ -11,7 +11,7 @@ The app is built through Phase 4 and runs on the iPhone, the vivo and (manual en
 1. **Phase 4 exit gate:** the two-phone household test (iPhone and vivo).
 2. **Real bank SMS** from the five banks, then the model accuracy check and ADR 0001 acceptance.
 3. **A week of real use** (dogfood), then a month of real data for the reports.
-4. **Phase 5 work** that does not need the above: store paperwork (after the ML Kit decision, which is on hold), accessibility walkthrough on phones, performance and battery on a mid-range Android.
+4. **Phase 5 work** that does not need the above: store paperwork (after ML Kit is removed, tasks M1 to M6), accessibility walkthrough on phones, performance and battery on a mid-range Android.
 
 ## Blocked on you
 
@@ -22,7 +22,7 @@ Checked 8 Dec 2026. Needs you, in this order:
 - [ ] **Model download on the vivo**, the first-open intro on a fresh install, and the notification tap on a real phone
 - [ ] **Reinstall on the iPhone and iPad about every 7 days** (free Apple signing): next due about 14 Dec 2026, Xcode must stay signed in
 - [ ] **Tell me what kind of message** sbi-003, other-027 and other-013 are
-- [ ] Decision: Google ML Kit (on hold), and the Google Play and Apple developer accounts
+- [ ] Decision: the Google Play and Apple developer accounts (Google ML Kit: decided 12 Dec, remove it, ADR 0007, tasks M1 to M6)
 
 Earlier setup items (done):
 
@@ -300,6 +300,19 @@ Status values: Not started, In progress, Blocked, Done.
 
 ---
 
+## Remove Google ML Kit (decided 12 Dec 2026, ADR 0007)
+
+Card scan and Android QR scan use ML Kit, which logs device and usage diagnostics. Owner chose to remove it.
+
+- [x] M1 ADR 0007 written (12 Dec)
+- [x] M2 iPhone and iPad card scan with Apple Vision (done 12 Dec: Swift `VisionText` channel `paisa_vault/vision` behind `TextScanner`, `services/vision_text_scanner.dart`; the Android scan button is hidden by `cardScanAvailableProvider` and the text says to type; `MlKitTextScanner` deleted; 2 tests; the Swift code compiles only in an iPhone build, so try it on the phone in M6; the ML Kit pods are still linked until M4)
+- [x] M3 QR reader on ZXing for both phones (done 12 Dec: `lightweight_barcode_scanner` 0.4.1 pinned; source read first: ZXing-C++ decoded inside CameraX/AVFoundation, no ML runtime, no Play services, no network code, only the CAMERA permission, empty Apple privacy manifest; it needs CMake 3.22.1 and the NDK, both installed here; `mobile_scanner` removed; pairing scan screen uses `BarcodeScannerView`; release APK builds (318 MB); QR scanning itself is untested on a phone until M6)
+- [x] M4 Remove `google_mlkit_*` and `mobile_scanner` (done 12 Dec: removed from pubspec; release APK 286 MB (was 318) has no `mlkit`, `firebase` or `datatransport` files or dex strings; iPhone build embeds only App, Flutter, llama, llamadart, objective_c and sqlite3mc frameworks and `Podfile.lock` has no Google pods; the Swift Vision code compiled in the iPhone release build; CI now fails if `pubspec.lock` has mlkit, firebase, analytics or crash-report packages; permissions unchanged)
+- [x] M5 Docs (done 12 Dec: SDK audit rows and a resolved status, data inventory, privacy policy draft, store forms checklist, platform notes, DECISIONS, and the package table in CLAUDE.md; "no analytics SDK" is now true in the code, the store forms stay unticked until the M6 phone check)
+- [ ] M6 Real phones: card scan on the iPhone, QR pairing on iPhone, iPad and vivo
+
+---
+
 ## Log
 
 | Date        | What changed                                                                                                                                                                               |
@@ -420,3 +433,7 @@ Status values: Not started, In progress, Blocked, Done.
 | 9 Dec 2026 | Voice entry V5 done: the downloaded model can name a merchant or category the rules missed ("Working out the details on this phone..." with a Skip button). It never changes amount, date, direction or bank and never overrides the rules. 77 voice tests pass. |
 | 9 Dec 2026 | Voice entry V6 done: 8 accessibility checks (4 screens at 1x and 2x). Found and fixed: the voice screen overflowed 790 px at 2x text; it now scrolls. Full suite 692 tests pass. Only V7, the real phone test, is left. |
 | 11 Dec 2026 | Voice fixes from the first phone test: the sentence now finishes only after about 2.5 seconds of silence (a breath no longer starts processing), a spoken UPI is kept even with no bank (the form asks for the bank), "U P I" spelled out is understood, a bare "thousand" or "lakh" means one of it, and Skip became Cancel and stays on the voice page. Tests added. |
+| 12 Dec 2026 | ML Kit removal M2 done: card scan on iPhone and iPad now uses Apple Vision through a small Swift channel (no Google code). Android no longer shows the camera scan button; it types or uses NFC. Full suite 698 pass. ML Kit packages are still in the project until M4; QR scan (M3) next. |
+| 12 Dec 2026 | ML Kit removal M3 done: the QR scan on the pairing screen now uses `lightweight_barcode_scanner` (ZXing, no Google code, no network code, CAMERA permission only) on both iPhone and Android, replacing `mobile_scanner`. Full suite 698 pass and the release APK builds. Not yet tried on a phone. |
+| 12 Dec 2026 | ML Kit removal M4 done: `google_mlkit_*` removed. Release APK 286 MB (was 318) and the iPhone build have no Google logging code (checked files, dex strings and embedded frameworks). New CI step blocks ML Kit, Firebase and analytics packages. Docs (M5) and phone tests (M6) next. |
+| 12 Dec 2026 | ML Kit removal M5 done: SDK audit marked resolved, privacy docs, store forms notes, DECISIONS, platform notes and the CLAUDE.md package table updated. Only M6, the real phone test, is left. |

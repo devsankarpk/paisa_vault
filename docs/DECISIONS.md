@@ -102,3 +102,7 @@ Still open: confirm the bundle ids with the owner before the first store account
 ## Voice entry (9 Dec 2026)
 
 Add a transaction by voice. Speech is recognised by the phone's built-in recogniser in on-device mode only (no cloud fallback), the result pre-fills the Add form and the user taps Save, English only, rules first with the downloaded model refining merchant and category when present. See [ADR 0006](adr/0006-voice-entry.md).
+
+## Remove Google ML Kit (12 Dec 2026)
+
+Owner chose option 1 of `docs/SDK_AUDIT.md`: remove ML Kit. iPhone and iPad card scan uses Apple Vision (Swift channel); Android has no camera card scan (it types, or uses NFC); QR scan on both phones uses `lightweight_barcode_scanner` (ZXing) in place of `mobile_scanner`. See ADR 0007 and tasks M1 to M6 in `docs/PROGRESS.md`. CI blocks ML Kit, Firebase and analytics packages.

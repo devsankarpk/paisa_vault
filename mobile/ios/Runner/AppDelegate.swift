@@ -3,6 +3,7 @@ import UIKit
 import UserNotifications
 import LocalAuthentication
 import Security
+import Vision
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -31,6 +32,9 @@ import Security
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultStorage") {
       StorageChannel.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultVision") {
+      VisionText.register(messenger: registrar.messenger())
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "PaisaVaultScreen") {
       ScreenGuard.register(messenger: registrar.messenger())
@@ -224,6 +228,37 @@ final class DisplayChannel {
         result(nil)
       } else {
         result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+/// Reads the text in a card photo with Apple's own Vision framework. It runs on the phone, uses
+/// no Google code and opens no network connection. The photo arrives as bytes and is never
+/// written to disk here. Language correction is off, because card numbers are not words.
+final class VisionText {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "paisa_vault/vision", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "recognise", let data = call.arguments as? FlutterStandardTypedData else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.global(qos: .userInitiated).async {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        request.recognitionLanguages = ["en-US"]
+        let handler = VNImageRequestHandler(data: data.data, options: [:])
+        do {
+          try handler.perform([request])
+          let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+          DispatchQueue.main.async { result(lines) }
+        } catch {
+          DispatchQueue.main.async {
+            result(FlutterError(code: "vision_failed", message: nil, details: nil))
+          }
+        }
       }
     }
   }

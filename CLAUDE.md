@@ -187,10 +187,10 @@ iOS Shortcuts Swift AppIntent in the Runner target, or flutter_app_intents
 Biometrics local_auth
 Secure keys flutter_secure_storage plus native Keystore/Keychain code for biometric-locked keys
 NFC (Android) flutter_nfc_kit or emv_nfc_reader
-Camera OCR (iPhone card scan) google_mlkit_text_recognition
+Camera OCR (iPhone card scan) Apple Vision through a small Swift channel (Google ML Kit removed, ADR 0007)
 Notifications flutter_local_notifications
 Background jobs (Android) workmanager
-QR codes mobile_scanner + qr_flutter
+QR codes lightweight_barcode_scanner (ZXing) + qr_flutter
 Local network dart:io HttpServer/WebSocket + mDNS (bonsoir/nsd)
 Encryption cryptography / cryptography_flutter
 All AI, NFC and SMS packages sit behind app-level interfaces, so they can be replaced without rewriting the app.

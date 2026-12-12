@@ -18,8 +18,6 @@ dependencies:
   timezone: ^0.11.0
   flutter_riverpod: ^3.5.0
   # Pinned: 1.x needs Swift Package Manager and crashed on iPhone in the Phase 0 spike.
-  google_mlkit_commons: 0.11.1
-  google_mlkit_text_recognition: 0.15.1
   image_picker: ^1.2.4
   flutter_secure_storage: ^11.2.0
   llamadart: 0.19.5
@@ -29,7 +27,7 @@ dependencies:
   path: ^1.9.1
   pdf: ^3.11.3
   qr_flutter: ^4.1.0
-  mobile_scanner: ^7.0.0
+  lightweight_barcode_scanner: 0.4.1
   nsd: ^5.0.1
   path_provider: ^2.1.6
   share_plus: ^13.3.1

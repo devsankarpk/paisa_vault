@@ -28,6 +28,10 @@ final textScannerProvider = Provider<TextScanner>(
   (_) => throw UnimplementedError(),
 );
 
+/// Camera card scan reads the photo with Apple Vision, so it exists on iPhone and iPad only.
+/// Android adds a card by NFC or by typing (ADR 0007).
+final cardScanAvailableProvider = Provider<bool>((_) => Platform.isIOS);
+
 final notifierProvider = Provider<AlertNotifier>(
   (_) => const SilentAlertNotifier(),
 );
