@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:cryptography/dart.dart';
 import 'package:drift/drift.dart' show Value;
 
 import '../../core/clock.dart';
@@ -57,7 +58,8 @@ class CardSecretStore {
 
   /// A separate key for card fields, derived from the vault key.
   Future<SecretKey> _fieldKey() =>
-      Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
+      // Pure Dart: Android's own HMAC throws "Empty key" for the empty salt used here.
+      DartHkdf(hmac: DartHmac.sha256(), outputLength: 32).deriveKey(
         secretKey: SecretKey(_session.key),
         nonce: const <int>[],
         info: utf8.encode('paisa-vault card field v1'),

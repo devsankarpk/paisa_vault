@@ -6,8 +6,8 @@ Rule from `docs/privacy/data-inventory.md`: no third-party SDK may send data off
 
 | Dependency | What it is | Network or telemetry | Verdict |
 |---|---|---|---|
-| google_mlkit_text_recognition (card scan) | Google ML Kit, models bundled in the app | The APK contains Google's transport and Firebase logging code (`com.google.android.datatransport`, `firelogEventType`, firebase components). Google's own page says ML Kit Android collects device information and hardware details for diagnostics and usage analytics, and uses Firebase Remote Config and Installations. The iPhone build pulls in GoogleDataTransport, GoogleUtilities and nanopb through MLKitCommon | **Fails or unproven** |
-| mobile_scanner (QR scan) | On Android uses ML Kit barcode scanning (the APK contains its factory); on iPhone uses Apple's own Vision (no Google pod in `Podfile.lock`) | Same ML Kit logging on Android | **Fails or unproven on Android** |
+| ~~google_mlkit_text_recognition~~ (card scan) | Removed 12 Dec 2026 (ADR 0007). Card scan on iPhone and iPad now uses Apple's Vision framework through a small Swift channel; Android has no camera scan | None. Release APK and iPhone build checked: no `mlkit`, `firebase` or `datatransport` files or code | **Pass (removed)** |
+| ~~mobile_scanner~~ replaced by lightweight_barcode_scanner 0.4.1 (QR scan) | ZXing-C++ decoding inside CameraX (Android) and AVFoundation (iPhone). Source read 12 Dec: no ML runtime, no Play services, no network code, only the CAMERA permission, empty Apple privacy manifest | None | **Pass** (pinned; re-read the source on every upgrade) |
 | llamadart and its runtime | llama.cpp, local | None | Pass |
 | drift, sqlite3 | Database | None | Pass |
 | cryptography, cryptography_flutter, crypto | Crypto | None | Pass |
@@ -19,6 +19,11 @@ Rule from `docs/privacy/data-inventory.md`: no third-party SDK may send data off
 | flutter_riverpod, path, logging | Pure Dart | None | Pass |
 
 The release APK permissions are: RECEIVE_SMS, USE_BIOMETRIC, USE_FINGERPRINT, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, VIBRATE, CAMERA, INTERNET, ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE. No analytics, ads or crash-report SDK is a direct dependency.
+
+## Status (12 Dec 2026): resolved, option 1 chosen
+Google ML Kit is removed from both apps (ADR 0007, tasks M1 to M4). A CI step fails if `pubspec.lock` gains an ML Kit, Firebase, analytics or crash-report package. A traffic capture on the real phones is still worth doing in M6 as a final proof.
+
+The notes below are the original finding, kept for the record.
 
 ## Why it matters
 - From Phase 4 the Android app has INTERNET (needed for the household server). Before that, ML Kit's logging could not send anything. Now nothing in the permissions stops it. A "no traffic outside the home network" claim and the Phase 4 exit gate check "no traffic outside the LAN" will fail if ML Kit uploads.

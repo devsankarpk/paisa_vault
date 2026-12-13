@@ -31,6 +31,11 @@ jobs:
           echo "found:    $found"
           echo "expected: $expected"
           [ "$found" = "$expected" ]
+      - name: No Google ML Kit, Firebase or analytics package (ADR 0007)
+        run: |
+          if grep -i -E 'mlkit|firebase|mobile_scanner|google_mlkit|crashlytics|sentry|analytics' pubspec.lock; then
+            echo "A banned package is in pubspec.lock"; exit 1
+          fi
 
   sms-tools:
     runs-on: ubuntu-latest

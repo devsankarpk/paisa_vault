@@ -619,4 +619,35 @@ void main() {
       expect(await received(b), isEmpty);
     });
   });
+
+  test('an alert that cannot be shown does not fail the sync', () async {
+    dir = Directory.systemTemp.createTempSync('pv_alert');
+    final db = AppDatabase(
+      openEncrypted(File('${dir.path}/x.db'), randomKey()),
+    );
+    addTearDown(db.close);
+    final sync = HouseholdSync(
+      db,
+      FakeClock(DateTime(2026, 12, 1, 10)),
+      onApplied: () async => throw Exception('notifications are off'),
+    );
+    final applied = await sync.apply(
+      1,
+      items: [
+        {
+          'id': 1,
+          'v': 'v1',
+          'f': {
+            'amount': 10000,
+            'dir': 'debit',
+            'at': DateTime(2026, 11, 20).toUtc().millisecondsSinceEpoch,
+            'cat': 'Food',
+            'fp': 'p1',
+          },
+        },
+      ],
+      gone: [],
+    );
+    expect(applied, 1);
+  });
 }

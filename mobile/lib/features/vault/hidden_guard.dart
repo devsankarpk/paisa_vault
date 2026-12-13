@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:cryptography/dart.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/clock.dart';
@@ -95,14 +96,17 @@ class HiddenGuard {
   }
 
   Future<SecretKey> _sub(String purpose) async =>
-      Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
+      // Pure Dart on purpose: with an empty salt the Android native HMAC throws "Empty key"
+      // (found 13 Dec 2026 on the vivo, where it broke every household sync). The result is
+      // the same standard HKDF, so existing hashes still match.
+      DartHkdf(hmac: DartHmac.sha256(), outputLength: 32).deriveKey(
         secretKey: SecretKey(await _root()),
         nonce: const <int>[],
         info: utf8.encode('paisa-vault hidden $purpose v1'),
       );
 
   Future<String> _mac(String kind, String value) async {
-    final m = await Hmac.sha256().calculateMac(
+    final m = await DartHmac.sha256().calculateMac(
       utf8.encode('$kind|$value'),
       secretKey: await _sub('hash'),
     );

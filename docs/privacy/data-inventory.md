@@ -22,7 +22,7 @@ What Paisa Vault stores, where, how it is protected, how long it is kept, and wh
 | Vault opening log | App | `vault.db` `vault_audit` | Vault key | Until user clears | No |
 | Self-transfer reviews | App and user | `main.db` | Database encryption | Until user deletes | No |
 | Household peer key, shared transactions received | Pairing and sync | `main.db` | Database encryption; sync is end-to-end encrypted | Until unpaired | Only to and from the paired phone |
-| Camera frames for card scan (iPhone) | Camera | Memory only | On-device text recognition | Not kept | No |
+| Camera frames for card scan (iPhone) | Camera | Memory only | On-device text recognition (Apple Vision) | Not kept | No |
 | Voice entry: spoken words and their text (planned, ADR 0006) | Microphone | Memory only while the form is open | Recognised on the phone only; no audio file written | Not kept | No |
 | App PIN (hash), biometric settings | User | Keystore or Keychain | Hardware-backed | Until reset | No |
 | Encryption keys | App | Android Keystore, iOS Keychain and Secure Enclave | Hardware-backed | Life of the install | No |
@@ -41,7 +41,7 @@ What Paisa Vault stores, where, how it is protected, how long it is kept, and wh
 
 ## Excluded
 - Phone cloud backups are switched off for the app databases.
-- No third-party SDK may send data off the phone. The Phase 5 SDK audit checks this.
+- No third-party SDK may send data off the phone. The Phase 5 SDK audit checks this. Google ML Kit, which could log diagnostics, was removed on 12 Dec 2026 (ADR 0007); CI blocks ML Kit, Firebase and analytics packages. The QR reader (ZXing) and card text reader (Apple Vision) run on the phone with no network code.
 - Old SMS are never imported.
 
 ## To confirm before release

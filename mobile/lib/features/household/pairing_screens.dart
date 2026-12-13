@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:lightweight_barcode_scanner/lightweight_barcode_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -243,10 +243,7 @@ class ScanPairingScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanPairingScreenState extends ConsumerState<ScanPairingScreen> {
-  final _camera = MobileScannerController(
-    formats: const [BarcodeFormat.qrCode],
-    detectionSpeed: DetectionSpeed.noDuplicates,
-  );
+  final _camera = BarcodeScannerController(formats: {BarcodeFormat.qrCode});
   JoinedPairing? _joined;
   _Stage _stage = _Stage.waiting;
   String _message = '';
@@ -255,17 +252,13 @@ class _ScanPairingScreenState extends ConsumerState<ScanPairingScreen> {
   @override
   void dispose() {
     _joined?.cancel();
-    unawaited(_camera.dispose());
+    _camera.dispose();
     super.dispose();
   }
 
-  Future<void> _onCode(BarcodeCapture capture) async {
+  Future<void> _onCode(BarcodeResult result) async {
     if (_busy || _stage != _Stage.waiting) return;
-    final text = capture.barcodes
-        .map((b) => b.rawValue)
-        .whereType<String>()
-        .firstOrNull;
-    if (text == null) return;
+    final text = result.value;
     final offer = PairingOffer.parse(text);
     if (offer == null) {
       setState(() => _message = 'That is not a Paisa Vault pairing code.');
@@ -339,7 +332,10 @@ class _ScanPairingScreenState extends ConsumerState<ScanPairingScreen> {
         _Stage.waiting => Column(
           children: [
             Expanded(
-              child: MobileScanner(controller: _camera, onDetect: _onCode),
+              child: BarcodeScannerView(
+                controller: _camera,
+                onDetected: _onCode,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(16),

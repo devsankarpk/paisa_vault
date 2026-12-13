@@ -198,13 +198,14 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text(
-              'Scan the front of the card or type the details. Only the last 4 digits and the '
+            Text(
+              '${ref.watch(cardScanAvailableProvider) ? 'Scan the front of the card or type the details' : 'Type the details'}. Only the last 4 digits and the '
               'expiry are kept here. The CVV is never asked for or stored.',
-              style: TextStyle(color: PvColors.muted, height: 1.4),
+              style: const TextStyle(color: PvColors.muted, height: 1.4),
             ),
             const SizedBox(height: 12),
-            if (widget.editing == null) ...[
+            if (widget.editing == null &&
+                ref.watch(cardScanAvailableProvider)) ...[
               OutlinedButton.icon(
                 onPressed: _scanning || _saving ? null : _scan,
                 icon: const Icon(Icons.photo_camera_outlined),

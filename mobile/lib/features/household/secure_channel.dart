@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:cryptography/dart.dart';
 
 import 'household_identity.dart';
 
@@ -57,9 +58,12 @@ class SecureSession {
   int _sent = 0;
   int _received = 0;
 
-  static final _x = X25519();
-  static final _aes = AesGcm.with256bits();
-  static final _hkdf = Hkdf(hmac: Hmac.sha256(), outputLength: 32);
+  // The pure Dart versions, on purpose: the phone's own crypto (used by cryptography_flutter)
+  // threw "CAUGHT_ERROR" while sealing a reply on the vivo (13 Dec 2026). These are the same
+  // standard algorithms, so the two phones still understand each other.
+  static final _x = DartX25519();
+  static final _aes = DartAesGcm.with256bits();
+  static final _hkdf = DartHkdf(hmac: DartHmac.sha256(), outputLength: 32);
 
   static List<int> _helloBytes(
     List<int> ephemeral,
