@@ -296,7 +296,14 @@ class HouseholdSync {
       }
     });
     await rematch();
-    if (applied > 0) await onApplied?.call();
+    if (applied > 0) {
+      try {
+        await onApplied?.call();
+      } catch (_) {
+        // An alert that cannot be shown (for example notifications turned off) must never
+        // fail a sync: the changes are already saved.
+      }
+    }
     return applied;
   }
 

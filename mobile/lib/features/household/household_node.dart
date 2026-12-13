@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show PlatformException;
+
 import '../../core/db/app_database.dart';
 import 'discovery.dart';
 import 'household_identity.dart';
@@ -125,9 +127,14 @@ class HouseholdNode {
         default:
           return await _reply(r.response, 404);
       }
-    } catch (_) {
+    } catch (e) {
       try {
-        await _reply(r.response, 500);
+        // Only the kind of error goes back, never its text, so no data can leak.
+        // A system error's short code and the first words of its text (crypto errors only).
+        final code = e is PlatformException
+            ? ' ${e.code} ${(e.message ?? '').split('\n').first}'
+            : '';
+        await _reply(r.response, 500, {'why': '${e.runtimeType}$code'});
       } catch (_) {}
     }
   }
@@ -258,7 +265,7 @@ class HouseholdNode {
         throw LinkException(
           reply.$1 == 403
               ? 'the other phone does not know this phone (pair again)'
-              : 'the other phone refused (${reply.$1})',
+              : 'the other phone refused (${reply.$1}${_why(reply.$2)})',
         );
       }
       final session = await pending.complete(
@@ -278,9 +285,13 @@ class HouseholdNode {
     } on LinkException {
       client.close(force: true);
       rethrow;
-    } catch (_) {
+    } catch (e) {
       client.close(force: true);
-      throw const LinkException('could not reach the other phone');
+      // The kind of failure and the system error number only: never an address or any text.
+      final os = e is SocketException ? e.osError?.errorCode : null;
+      throw LinkException(
+        'could not reach the other phone (${e.runtimeType}${os == null ? '' : ' $os'})',
+      );
     }
   }
 }
@@ -316,7 +327,9 @@ class PeerLink {
           'sid': _sid,
           'data': base64Encode(sealed),
         }, _timeout);
-        if (reply.$1 != 200) throw LinkException('refused (${reply.$1})');
+        if (reply.$1 != 200) {
+          throw LinkException('refused (${reply.$1}${_why(reply.$2)})');
+        }
         final plain = await _session.open(
           base64Decode(reply.$2['data']! as String),
         );
@@ -343,6 +356,11 @@ class PeerLink {
   }
 
   void close() => _client.close(force: true);
+}
+
+String _why(Map<String, Object?> body) {
+  final w = body['why'];
+  return w is String ? ' ${w.length <= 160 ? w : w.substring(0, 160)}' : '';
 }
 
 Future<(int, Map<String, Object?>)> _post(
