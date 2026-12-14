@@ -74,7 +74,7 @@ flutter_nfc_kit or emv_nfc_reader (per Phase 0), google_mlkit_text_recognition, 
 |---|---|
 | NFC reads few cards | Manual and camera entry are first-class; NFC marked optional (T7) |
 | Biometric key invalidated when the user changes fingerprints | Fall back to PIN re-entry and re-wrap the key |
-| iOS screenshot blocking is limited | Blur on app switch and hide sensitive views during screen recording |
+| iOS screenshot blocking is limited | Whole app hosted in a secure text field so screenshots are blank (ADR 0008, undocumented iOS behaviour, recheck after iOS updates); blur on app switch and during screen recording as a second layer |
 | Hidden hash leaks information | Keyed HMAC with a key stored only in the vault |
 
 ## 11. Demo
