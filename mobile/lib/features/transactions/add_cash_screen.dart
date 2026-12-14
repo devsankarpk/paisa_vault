@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +15,7 @@ import 'rule_amount.dart';
 
 /// A transaction typed in by hand: cash by default, or paid through a bank the user picks.
 class AddCashScreen extends ConsumerStatefulWidget {
-  const AddCashScreen({super.key, this.voice, this.heard});
+  const AddCashScreen({super.key, this.voice, this.heard, this.refining});
 
   /// What a spoken sentence was understood as. The form starts filled in and says so; the user
   /// checks it and taps Save.
@@ -22,6 +23,10 @@ class AddCashScreen extends ConsumerStatefulWidget {
 
   /// The words that were heard, shown so a mis-heard amount is easy to spot. Memory only.
   final String? heard;
+
+  /// The downloaded model's answer, still being worked out. The form is already open; when this
+  /// completes it fills the merchant and category, but only if the person has not set them.
+  final Future<VoiceDraft>? refining;
 
   @override
   ConsumerState<AddCashScreen> createState() => _AddCashScreenState();
@@ -46,11 +51,38 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
   /// Fields filled from the user's voice and not yet changed by hand.
   final Set<String> _heard = {};
 
+  /// True while the model is still looking for the merchant or category.
+  bool _refining = false;
+
   @override
   void initState() {
     super.initState();
     final v = widget.voice;
     if (v == null) return;
+    final pending = widget.refining;
+    if (pending != null) {
+      _refining = true;
+      unawaited(
+        pending
+            .then<void>((r) {
+              if (!mounted) return;
+              setState(() {
+                _refining = false;
+                if (_merchant.text.trim().isEmpty && r.merchant != null) {
+                  _merchant.text = r.merchant!;
+                  _heard.add('merchant');
+                }
+                if (_category == null && r.categoryName != null) {
+                  _category = r.categoryName;
+                  _heard.add('category');
+                }
+              });
+            })
+            .catchError((Object _) {
+              if (mounted) setState(() => _refining = false);
+            }),
+      );
+    }
     _direction = v.direction;
     final paise = v.amountPaise;
     if (paise != null) {
@@ -182,6 +214,14 @@ class _AddCashScreenState extends ConsumerState<AddCashScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             if (widget.voice != null) _HeardBanner(widget.heard, widget.voice!),
+            if (_refining)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Looking for the merchant and category on this phone. You can fill them in yourself.',
+                  style: TextStyle(color: PvColors.muted),
+                ),
+              ),
             SegmentedButton<Direction>(
               segments: const [
                 ButtonSegment(value: Direction.debit, label: Text('Money out')),

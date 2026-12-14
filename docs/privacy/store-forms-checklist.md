@@ -32,7 +32,7 @@ Created in Phase 0, finished in Phase 5. Tick items when done.
 - [ ] App size and download warning checked with the bundled model
 
 ## Both
-- [ ] SDK audit: no third-party SDK sends data off the phone (ML Kit removed 12 Dec 2026, ADR 0007; code and builds checked; a traffic capture on a real phone is still to do, M6)
+- [ ] SDK audit: no third-party SDK sends data off the phone (ML Kit removed 12 Dec 2026, ADR 0007; code and builds checked; phone checks M6 and V7 passed 14 Dec; a traffic capture on a real phone is still to do)
 - [ ] Open source licences screen (Qwen3 Apache 2.0, plus any Gemma notice if used)
 - [ ] Legal review of the policy
 - [ ] Bundle and package id confirmed before accounts are created (cannot change after publishing)

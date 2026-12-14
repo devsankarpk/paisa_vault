@@ -75,7 +75,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
   }
 
   /// Takes one photo of the front of the card, reads it on the phone and fills the last 4 digits,
-  /// expiry and network. The photo is deleted straight away and the full number is not kept.
+  /// expiry, network and bank. The photo is deleted straight away and the full number is not kept.
   Future<void> _scan() async {
     setState(() {
       _scanning = true;
@@ -98,7 +98,13 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       final lines = await ref.read(textScannerProvider).recognise(bytes);
       final scan = readCardScan(lines);
       if (scan == null) {
-        note = 'Could not read the card. Try again in good light, or type it.';
+        final f = parseCardText(lines);
+        final withDigits =
+            lines.where((l) => RegExp(r'\d').hasMatch(l)).length;
+        note =
+            'Could not read the card. Try again in good light, or type it. '
+            '(Read ${lines.length} lines, $withDigits with digits, '
+            '${f.candidates} number guesses, checksum ${f.luhn ? 'ok' : 'failed'})';
       } else {
         note = 'Read the card. Check the details below.';
         if (mounted) {
@@ -109,6 +115,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
                   '${scan.expiryMonth.toString().padLeft(2, '0')}/${scan.expiryYear! % 100}';
             }
             if (scan.network != null) _network = scan.network!;
+            if (scan.bankCode != null) _bank = scan.bankCode!;
           });
         }
       }

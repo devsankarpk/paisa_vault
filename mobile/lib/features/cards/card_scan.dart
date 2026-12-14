@@ -1,4 +1,5 @@
 import '../../core/db/app_database.dart';
+import '../transactions/transaction_repository.dart' show bankNames;
 
 // Pulls a card number and expiry out of the text the camera read. The result stays in memory.
 // Nothing here logs or stores a number; the add card screen keeps only the last 4 digits and
@@ -181,8 +182,12 @@ class CardScan {
     this.expiryMonth,
     this.expiryYear,
     this.network,
+    this.bankCode,
   });
   final String last4;
+
+  /// The bank printed on the card, when one from the bank list is found.
+  final String? bankCode;
   final int? expiryMonth;
   final int? expiryYear;
   final CardNetwork? network;
@@ -222,5 +227,26 @@ CardScan? readCardScan(List<String> lines) {
     expiryMonth: month,
     expiryYear: year,
     network: networkOf(f.first),
+    bankCode: bankOf(lines),
   );
+}
+
+/// The bank named on the card, from the bank list. Matches the full name ("HDFC Bank") or the
+/// short code followed by "Bank" ("RBL BANK"). Null when none or more than one is found.
+String? bankOf(List<String> lines) {
+  final text = lines.join(' ').toUpperCase().replaceAll(RegExp(r'\s+'), ' ');
+  final hits = <String>{};
+  for (final e in bankNames.entries) {
+    final full = e.value.toUpperCase();
+    if (text.contains(full) || text.contains('${e.key} BANK')) hits.add(e.key);
+  }
+  // "State Bank of India" also contains "Bank of India": the longer name wins.
+  hits.removeWhere(
+    (a) => hits.any(
+      (b) =>
+          a != b &&
+          bankNames[b]!.toUpperCase().contains(bankNames[a]!.toUpperCase()),
+    ),
+  );
+  return hits.length == 1 ? hits.first : null;
 }
