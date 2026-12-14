@@ -14,14 +14,14 @@ import 'voice_parser.dart';
 
 const _introSeenKey = 'pv_voice_intro_seen';
 
-enum _Stage { checking, intro, preparing, listening, thinking, problem }
+enum _Stage { checking, intro, preparing, listening, problem }
 
 /// Say a transaction; the Add form opens filled in. Nothing is saved here and nothing is
 /// stored: the words stay in memory until this screen closes (ADR 0006).
 class VoiceEntryScreen extends ConsumerStatefulWidget {
   const VoiceEntryScreen({
     super.key,
-    this.sentenceGap = const Duration(milliseconds: 2500),
+    this.sentenceGap = const Duration(milliseconds: 2000),
   });
 
   /// Silence, after the recogniser has paused, before the sentence counts as finished.
@@ -41,7 +41,6 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   bool _finishing = false;
   String _committed = ''; // words from earlier turns of the same sentence
   Timer? _gap;
-  Completer<void> _skip = Completer<void>();
   // Read once at the start: `ref` cannot be used inside dispose.
   late final SpeechService _speech;
 
@@ -180,31 +179,17 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
       categories: categories,
     );
     final refiner = ref.read(voiceRefinerProvider);
-    if (refiner.wouldHelp(draft)) {
-      // The downloaded model, if there is one, may name the merchant or category. Rules first;
-      // the person can skip the wait.
-      setState(() => _stage = _Stage.thinking);
-      final refined = refiner.refine(words, draft, categories);
-      final skip = _skip.future;
-      final first = await Future.any<VoiceDraft?>([
-        refined,
-        skip.then((_) => null),
-      ]);
-      if (!mounted) return;
-      if (first == null) {
-        // Cancelled: stay on this page, ready to listen again.
-        _skip = Completer<void>();
-        _stage = _Stage.listening;
-        _listen();
-        return;
-      }
-      draft = first;
-    }
+    // The form opens at once with what the rules read. If a downloaded model could add the
+    // merchant or category, it works in the background and fills them in when ready.
+    final Future<VoiceDraft>? refining = refiner.wouldHelp(draft)
+        ? refiner.refine(words, draft, categories)
+        : null;
     if (!mounted) return;
     unawaited(
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
-          builder: (_) => AddCashScreen(voice: draft, heard: words),
+          builder: (_) =>
+              AddCashScreen(voice: draft, heard: words, refining: refining),
         ),
       ),
     );
@@ -264,30 +249,9 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   Widget _body() => switch (_stage) {
     _Stage.checking ||
     _Stage.preparing => const Center(child: CircularProgressIndicator()),
-    _Stage.thinking => _thinking(),
     _Stage.problem => _problem(),
     _ => _listening(),
   };
-
-  Widget _thinking() => Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      const CircularProgressIndicator(),
-      const SizedBox(height: 20),
-      const Text(
-        'Working out the details on this phone...',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
-      const SizedBox(height: 16),
-      TextButton(
-        onPressed: () {
-          if (!_skip.isCompleted) _skip.complete();
-        },
-        child: const Text('Cancel'),
-      ),
-    ],
-  );
 
   Widget _problem() => Column(
     mainAxisAlignment: MainAxisAlignment.center,

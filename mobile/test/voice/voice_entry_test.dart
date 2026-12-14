@@ -261,7 +261,7 @@ void main() {
   );
 
   testWidgets(
-    'Cancel stays on the voice page and does not wait for the model',
+    'the form opens at once even when the model is slow, and says it is still looking',
     (t) async {
       final s = FakeSpeech(SpeechStatus.ready);
       final engine = FakeEngine('', hang: true);
@@ -276,11 +276,11 @@ void main() {
       await settle(t);
       s.controller!.add(const SpeechEvent('paid 500 to Ramesh', isFinal: true));
       await settle(t);
-      expect(find.textContaining('Working out the details'), findsOneWidget);
-      await t.tap(find.text('Cancel'));
-      await settle(t);
-      expect(find.byType(AddCashScreen), findsNothing);
-      expect(find.textContaining('Listening'), findsOneWidget);
+      expect(find.byType(AddCashScreen), findsOneWidget);
+      expect(find.textContaining('Looking for the merchant'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3));
+      await t.pump();
+      expect(find.textContaining('Looking for the merchant'), findsNothing);
       await finish(t);
     },
   );
