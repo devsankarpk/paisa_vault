@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Protects the screen while a sensitive page is open: on Android screenshots and screen
 /// recordings are blocked and the app switcher shows a blank card; on iPhone the app switcher
-/// shows a blurred cover. (Apple gives apps no way to block a screenshot.)
+/// shows a blurred cover. In release builds the native side also protects the whole app from the
+/// first screen (Android FLAG_SECURE, iPhone secure-field shield), so this wrapper is a second layer.
 abstract class ScreenGuard {
   Future<void> setProtected(bool on);
 }

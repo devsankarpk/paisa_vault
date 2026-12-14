@@ -1,7 +1,9 @@
 package com.paisavault.paisa_vault
 
 import android.Manifest
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Bundle
 import android.os.Build
 import android.speech.SpeechRecognizer
 import android.util.Base64
@@ -15,6 +17,20 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     private var pendingPermission: MethodChannel.Result? = null
     private var channel: MethodChannel? = null
+
+    /** Debug builds stay open so store screenshots can be taken; every release build is protected. */
+    private fun isDebuggable() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // The whole app: no screenshots, no screen recording, a blank card in the app switcher.
+        if (!isDebuggable()) {
+            window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE,
+            )
+        }
+        super.onCreate(savedInstanceState)
+    }
 
     private fun granted() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
@@ -113,14 +129,17 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("bio_key", e.javaClass.simpleName, null)
                 }
             }
-        // FLAG_SECURE blocks screenshots and recordings and blanks the app switcher card.
+        // FLAG_SECURE blocks screenshots and recordings and blanks the app switcher card. It is set for
+        // the whole app in onCreate; a page asking to turn it on is then a no-op.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "paisa_vault/screen")
             .setMethodCallHandler { call, result ->
                 if (call.method == "setProtected") {
                     val on = call.arguments as? Boolean ?: false
                     runOnUiThread {
                         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        // The whole app stays protected in release builds; only a debug build
+                        // lets a page open the screen again.
+                        else if (isDebuggable()) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
                     result.success(null)
                 } else {

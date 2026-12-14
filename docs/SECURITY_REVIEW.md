@@ -10,7 +10,7 @@ Checked against section 7 of the plan (CLAUDE.md). Read the code, ran the tests,
 | Vault database has its own key, needs PIN, fingerprint or Face ID every time | Met, with a known limit | `vault_key_service.dart`, ADR 0003. The biometric copy is guarded by the app's biometric check, not a hardware-bound key |
 | Card number and PIN encrypted field by field (AES-256-GCM) | Met | `card_secret_store.dart`; tests show ciphertext, binding to the card, no readable digits in the file |
 | App lock on open and after inactivity | Met | `lock_gate.dart`, `lock_controller.dart`; tests for idle timeout and leaving the app |
-| Screenshots blocked on sensitive screens, blurred in the app switcher | Met on Android; partly on iPhone | Android secure flag. iPhone: blur in the app switcher and now also while the screen is recorded or mirrored. iOS cannot block a screenshot |
+| Screenshots blocked in the whole app, blurred in the app switcher | Met on iPhone (owner checked 14 Dec); Android to check on the vivo | Android: secure flag for the whole app in release builds. iPhone and iPad: window hosted in a secure text field (not documented by Apple, ADR 0008) plus the blur cover. Check after each major iOS update |
 | Phone cloud backups excluded | Met after this review | Android `allowBackup=false`. iPhone: the app folder is now marked excluded from iCloud and iTunes backups (was missing, see F1) |
 | No network | Met | Release APK has no INTERNET and no READ_SMS (checked with aapt2, 29 Nov) |
 | CVV never stored | Met | No column anywhere; test scans the schema; no CVV field in any form |
@@ -35,7 +35,7 @@ Checked against section 7 of the plan (CLAUDE.md). Read the code, ran the tests,
 ## Not checked
 
 - No test against a rooted or jailbroken phone, a memory dump, or a malicious app with accessibility access.
-- Android screenshot block, iPhone app switcher blur and the new screen-recording cover are built but not seen on a phone yet.
+- iPhone whole-app screenshot block seen working on 14 Dec (blank screenshot). The Android block and the iPad are still to see on a phone.
 - Household sync (Phase 4) is not built; it needs its own review.
 
 ## Phone checks to run

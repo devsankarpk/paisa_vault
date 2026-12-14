@@ -30,7 +30,7 @@ Raw SMS text is deleted after [30 or 90] days. Everything else stays until you d
 You can deny SMS permission and add transactions by hand. You can delete any transaction, card or rule. You can turn off notifications.
 
 ## Security
-Encryption keys are held in the phone's secure hardware. The app locks with PIN or biometrics. Screenshots are blocked on card screens.
+Encryption keys are held in the phone's secure hardware. The app locks with PIN or biometrics. Screenshots and screen recordings of the app are blocked.
 
 ## Children
 The app is not meant for children under 18.
