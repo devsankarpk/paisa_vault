@@ -114,4 +114,17 @@ void main() {
     expect(networkOf('6521'), CardNetwork.rupay);
     expect(networkOf('9999'), isNull);
   });
+
+  test('finds the bank named on the card', () {
+    expect(bankOf(['HDFC Bank', '4111 1111 1111 1111']), 'HDFC');
+    expect(bankOf(['RBL BANK', 'CREDIT CARD']), 'RBL');
+    expect(bankOf(['State Bank of India']), 'SBI');
+    expect(bankOf(['Hello', '4111 1111 1111 1111']), isNull);
+    expect(bankOf(['HDFC Bank', 'Axis Bank']), isNull);
+  });
+
+  test('a scan carries the bank when one is printed', () {
+    final scan = readCardScan(['YES BANK', '4111 1111 1111 1111', '12/30']);
+    expect(scan!.bankCode, 'YES');
+  });
 }
