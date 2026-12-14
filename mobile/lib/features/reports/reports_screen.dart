@@ -18,6 +18,7 @@ import 'report.dart';
 import 'encrypted_export.dart';
 import 'report_export.dart';
 import 'report_gate.dart';
+import 'report_detail_screen.dart';
 import 'report_repository.dart';
 
 const _palette = [
@@ -275,6 +276,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         report: report.requireValue,
         unconfirmed: pending.length,
         onReview: () => setState(() => _skipped = false),
+        onOpen: (title, slice, {key, accountId}) => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ReportDetailScreen(
+              title: title,
+              period: rangeText(range),
+              query: ReportSliceKey(
+                range.start,
+                range.lastDay,
+                slice,
+                key: key,
+                accountId: accountId,
+              ),
+            ),
+          ),
+        ),
       );
     }
 
@@ -419,15 +435,27 @@ class _Box extends StatelessWidget {
   );
 }
 
+/// Asks to show the transactions behind a figure or line of the report.
+typedef OpenSlice = void Function(
+  String title,
+  ReportSlice slice, {
+  String? key,
+  int? accountId,
+});
+
 class ReportBody extends StatelessWidget {
   const ReportBody({
     super.key,
     required this.report,
     required this.unconfirmed,
     this.onReview,
+    this.onOpen,
   });
   final Report report;
   final int unconfirmed;
+
+  /// Null where there are no transactions to show (an opened export is only a copy).
+  final OpenSlice? onOpen;
 
   /// Null where the report cannot be re-asked (an opened export).
   final VoidCallback? onReview;
@@ -475,8 +503,22 @@ class ReportBody extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _Figure('Earning', r.earningPaise, PvColors.primary),
-                _Figure('Spend', r.spendPaise, const Color(0xFFB7791F)),
+                _Figure(
+                  'Earning',
+                  r.earningPaise,
+                  PvColors.primary,
+                  onTap: onOpen == null
+                      ? null
+                      : () => onOpen!('Earning', ReportSlice.earning),
+                ),
+                _Figure(
+                  'Spend',
+                  r.spendPaise,
+                  const Color(0xFFB7791F),
+                  onTap: onOpen == null
+                      ? null
+                      : () => onOpen!('Spend', ReportSlice.spend),
+                ),
                 _Figure(
                   'Savings',
                   r.savingsPaise,
@@ -512,6 +554,13 @@ class ReportBody extends StatelessWidget {
                       name: r.byCategory[i].name,
                       detail:
                           '${_money(r.byCategory[i].paise)}  ${r.percentOf(r.byCategory[i].paise)}%',
+                      onTap: onOpen == null
+                          ? null
+                          : () => onOpen!(
+                              r.byCategory[i].name,
+                              ReportSlice.category,
+                              key: r.byCategory[i].name,
+                            ),
                     ),
                 ],
               ),
@@ -526,6 +575,13 @@ class ReportBody extends StatelessWidget {
                       name: m.name,
                       detail:
                           '${_money(m.paise)}  ·  ${m.count} payment${m.count == 1 ? '' : 's'}',
+                      onTap: onOpen == null
+                          ? null
+                          : () => onOpen!(
+                              m.name,
+                              ReportSlice.merchant,
+                              key: m.name,
+                            ),
                     ),
                 ],
               ),
@@ -536,7 +592,17 @@ class ReportBody extends StatelessWidget {
               child: Column(
                 children: [
                   for (final c in r.byCard)
-                    _Line(name: c.label, detail: _money(c.paise)),
+                    _Line(
+                      name: c.label,
+                      detail: _money(c.paise),
+                      onTap: onOpen == null
+                          ? null
+                          : () => onOpen!(
+                              c.label,
+                              ReportSlice.card,
+                              accountId: c.accountId,
+                            ),
+                    ),
                 ],
               ),
             ),
@@ -557,15 +623,22 @@ class ReportBody extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.name, required this.detail, this.color});
+  const _Line({
+    required this.name,
+    required this.detail,
+    this.color,
+    this.onTap,
+  });
   final String name;
   final String detail;
   final Color? color;
 
+  /// Shows the transactions behind this line. Null: not tappable.
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
+  Widget build(BuildContext context) {
+    final row = Row(
       children: [
         if (color != null) ...[
           Container(
@@ -578,32 +651,80 @@ class _Line extends StatelessWidget {
         Expanded(child: Text(name)),
         const SizedBox(width: 8),
         Text(detail, style: const TextStyle(color: PvColors.muted)),
+        if (onTap != null)
+          const Icon(Icons.chevron_right, size: 20, color: PvColors.muted),
       ],
-    ),
-  );
+    );
+    if (onTap == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: row,
+      );
+    }
+    return Semantics(
+      button: true,
+      label: '$name, $detail. Show the transactions',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(alignment: Alignment.centerLeft, child: row),
+        ),
+      ),
+    );
+  }
 }
 
 class _Figure extends StatelessWidget {
-  const _Figure(this.label, this.paise, this.color);
+  const _Figure(this.label, this.paise, this.color, {this.onTap});
   final String label;
   final int paise;
   final Color color;
 
+  /// Shows the transactions behind this figure. Null: not tappable (Savings is a sum).
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Text(label, style: const TextStyle(color: PvColors.muted)),
-      const SizedBox(height: 4),
-      Text(
-        _money(paise),
-        style: TextStyle(
-          color: color,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      child: Column(
+        children: [
+          Text(label, style: const TextStyle(color: PvColors.muted)),
+          const SizedBox(height: 4),
+          Text(
+            _money(paise),
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (onTap != null)
+            const Text(
+              'See all',
+              style: TextStyle(color: PvColors.muted, fontSize: 12),
+            ),
+        ],
+      ),
+    );
+    if (onTap == null) return content;
+    return Semantics(
+      button: true,
+      label: '$label, ${_money(paise)}. Show the transactions',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: content,
         ),
       ),
-    ],
-  );
+    );
+  }
 }
 
 class _Donut extends CustomPainter {

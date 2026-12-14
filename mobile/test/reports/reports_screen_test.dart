@@ -11,6 +11,7 @@ import 'package:paisa_vault/core/providers.dart';
 import 'package:paisa_vault/core/secret_store.dart';
 import 'package:paisa_vault/features/reports/encrypted_export.dart';
 import 'package:paisa_vault/features/reports/report.dart';
+import 'package:paisa_vault/features/reports/report_detail_screen.dart';
 import 'package:paisa_vault/features/reports/reports_screen.dart';
 import 'package:paisa_vault/features/transactions/transaction_repository.dart';
 import 'package:paisa_vault/testing/fakes.dart';
@@ -199,6 +200,39 @@ void main() {
     },
   );
 
+  testWidgets('tapping Earning, Spend and a category lists its transactions', (
+    t,
+  ) async {
+    await start(t, withTransfer: false);
+    await work(t);
+    // The report page stays under the detail page, so look only inside the detail.
+    Finder inDetail(String text) => find.descendant(
+      of: find.byType(ReportDetailScreen),
+      matching: find.text(text),
+    );
+
+    await t.tap(find.text('Earning'));
+    await work(t);
+    expect(find.text('1 transaction, total ₹1,000.00'), findsOneWidget);
+    await t.pageBack();
+    await work(t);
+    await t.pump(const Duration(seconds: 1));
+
+    await t.tap(find.text('Spend'));
+    await work(t);
+    expect(find.text('1 transaction, total ₹300.00'), findsOneWidget);
+    expect(inDetail('Swiggy'), findsOneWidget);
+    await t.pageBack();
+    await work(t);
+    await t.pump(const Duration(seconds: 1));
+
+    await t.tap(find.text('Food'));
+    await work(t);
+    expect(find.text('1 transaction, total ₹300.00'), findsOneWidget);
+    expect(inDetail('Swiggy'), findsOneWidget);
+    await finish(t);
+  });
+
   testWidgets('an opened export shows the report read only', (t) async {
     final report = buildReport([
       Transaction(
@@ -233,6 +267,11 @@ void main() {
     expect(find.text('Encrypted export'), findsOneWidget);
     expect(find.textContaining('Made on 1 Dec 2026'), findsOneWidget);
     expect(find.text('Zorbaz Cafe'), findsOneWidget);
+    expect(
+      find.byIcon(Icons.chevron_right),
+      findsNothing,
+      reason: 'a copy has no transactions to open',
+    );
     expect(find.text('₹437.00'), findsWidgets);
     expect(
       find.textContaining('1 possible self transfer counted as spending'),

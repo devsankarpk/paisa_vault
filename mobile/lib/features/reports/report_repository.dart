@@ -42,6 +42,20 @@ class ReportRepository {
     );
   }
 
+  /// The transactions behind one figure or line of the report for [range].
+  Future<List<Transaction>> transactions(
+    ReportRange range,
+    ReportSlice slice, {
+    String? key,
+    int? accountId,
+  }) async => reportTransactions(
+    await _rows(range),
+    range,
+    slice,
+    key: key,
+    accountId: accountId,
+  );
+
   /// Every transaction in [range] as CSV text.
   Future<String> csv(ReportRange range) async => transactionsCsv(
     await _rows(range),

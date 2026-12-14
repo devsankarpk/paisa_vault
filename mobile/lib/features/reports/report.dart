@@ -248,3 +248,49 @@ Report buildReport(
     excludedTransferPaise: excludedPaise,
   );
 }
+
+/// Which part of a report was tapped, so its transactions can be listed.
+enum ReportSlice { spend, earning, category, merchant, card }
+
+/// The transactions behind one figure or line of a report, newest first.
+///
+/// The same rules as [buildReport] (same range, own-account transfers left out, hidden rows are
+/// not in main.db), so the list always adds up to the figure that was tapped. [key] is the
+/// category name for [ReportSlice.category] (the uncategorised label for none) and the merchant
+/// name for [ReportSlice.merchant]; [accountId] picks a card line (null: no account).
+List<Transaction> reportTransactions(
+  List<Transaction> rows,
+  ReportRange range,
+  ReportSlice slice, {
+  String? key,
+  int? accountId,
+  bool sharedOnly = false,
+}) {
+  final wantedMerchant = slice == ReportSlice.merchant && key != null
+      ? merchantKey(key)
+      : null;
+  final out = <Transaction>[];
+  for (final t in rows) {
+    if (!range.contains(t.occurredAt)) continue;
+    if (sharedOnly && !t.shared) continue;
+    if (_isTransfer(t)) continue;
+    final credit = t.direction == Direction.credit;
+    final keep = switch (slice) {
+      ReportSlice.earning => credit,
+      ReportSlice.spend => !credit,
+      ReportSlice.category =>
+        !credit && (t.categoryName ?? uncategorisedLabel) == key,
+      ReportSlice.merchant =>
+        !credit &&
+            wantedMerchant!.isNotEmpty &&
+            merchantKey(t.merchant) == wantedMerchant,
+      ReportSlice.card => !credit && t.accountId == accountId,
+    };
+    if (keep) out.add(t);
+  }
+  out.sort((a, b) {
+    final byDate = b.occurredAt.compareTo(a.occurredAt);
+    return byDate != 0 ? byDate : b.id.compareTo(a.id);
+  });
+  return out;
+}
