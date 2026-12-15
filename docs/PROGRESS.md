@@ -274,8 +274,8 @@ Status values: Not started, In progress, Blocked, Done.
 - [ ] Accessibility pass (automated part done for 22 screens 1 Dec, plus on 7 Dec the Correct transaction sheet, Add transaction with a bank, and the model download screen while downloading and after a failure, which found and fixed a category dropdown overflow: tap size, labels, contrast, 2x text; fixed vault title target, blue text contrast, Reports chips, SMS disclosure not scrolling at large text, "What was this" switch row ripple; still to do: pairing screens, hidden vault and revealed card screens, a TalkBack and VoiceOver walkthrough on phones)
 - [ ] Mid-range Android performance and battery
 - [ ] Privacy review and SDK audit (SDK audit written 30 Nov: docs/SDK_AUDIT.md; Google ML Kit (card scan, Android QR scan) may send device and usage diagnostics, now that Android has INTERNET; decision needed; privacy review of data inventory still to do)
-- [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing
-- [ ] Apple: privacy label, review notes, listing
+- [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing (drafts written 15 Dec in docs/store/: Data safety answers, SMS declaration and demo script; not submitted, waits on the airplane-mode proof and network capture)
+- [ ] Apple: privacy label, review notes, listing (drafts written 15 Dec in docs/store/apple-privacy.md; not submitted)
 - [ ] Model licence screen if required
 - [ ] Release candidates, closed testing, TestFlight
 - [ ] Fix blockers, freeze prompt, tag, rollback plan
