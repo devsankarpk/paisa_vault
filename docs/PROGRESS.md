@@ -298,6 +298,16 @@ Status values: Not started, In progress, Blocked, Done.
   - [x] V6 Accessibility checks for the new screens (1.0x and 2.0x) (done 9 Dec: explanation, listening, not available, and the Add form filled from voice; found the voice screen did not scroll at 2x text and fixed it; a screen reader walkthrough on a phone is still to do)
   - [x] V7 Device test on iPhone and vivo (done 14 Dec: voice works on the iPhone, iPad (rules only) and vivo; airplane mode on the iPhone still works, so recognition is on the phone; about 10 sentences said and almost every word came out right (the owner did not count exactly); screen reader checks passed; the form now opens at once on the vivo)
 
+
+## Report drill-down (asked 14 Dec 2026)
+
+Tap a figure or line on the Reports page to see the transactions behind it.
+
+- [x] R1 Pure `reportTransactions` with the same rules as the totals (14 Dec: `report.dart`; tests prove each list adds up to its figure for spend, earning, every category incl. uncategorised, merchant and card; transfers and other months left out; newest first)
+- [x] R2 Repository method, `reportRowsProvider` and `ReportDetailScreen` (14 Dec: count and total at the top, rows open the existing transaction detail, list refreshes after a correction)
+- [x] R3 Tap targets: Earning, Spend, category, merchant and card lines, also on the Dashboard for the month shown (14 Dec: Savings is a sum so not tappable; an opened encrypted export has no taps because it is only a copy; 2 screen tests)
+- [ ] R4 Accessibility checks done (14 Dec: detail screen at 1x and 2x text, full suite 711 pass); real-phone check on the iPhone and vivo still to do
+
 ---
 
 ## Remove Google ML Kit (decided 12 Dec 2026, ADR 0007)
@@ -439,5 +449,6 @@ Card scan and Android QR scan use ML Kit, which logs device and usage diagnostic
 | 12 Dec 2026 | ML Kit removal M5 done: SDK audit marked resolved, privacy docs, store forms notes, DECISIONS, platform notes and the CLAUDE.md package table updated. Only M6, the real phone test, is left. |
 | 14 Dec 2026 | ML Kit removal M6 done: card scan, QR pairing and household sync confirmed on the phones. Fixed on the way: Android crypto (empty HKDF salt) broke sync and card PIN saving; the card scan now reads the bank; voice opens the form at once on a slow phone. |
 | 14 Dec 2026 | Voice V7 done: airplane mode works, sentences read almost fully, screen reader checks pass on the owner's phones. Voice entry (V1 to V7) is complete. Still open for the store forms: a network traffic capture on a real phone. |
+| 14 Dec 2026 | Reports and Dashboard drill-down built (R1 to R3): tap Earning, Spend, a category, a merchant or a card to see its transactions; lists add up to the figure tapped. Phone check (R4) left. |
 | 13 Dec 2026 | Fixed household sync on Android (found on the vivo, which could not sync with the iPhone: `refused (500 PlatformException CAUGHT_ERROR ... Empty key)`). The hidden-transaction guard made a keyed hash with an empty salt through the plugin that uses Android's own crypto, which refuses an empty key; the iPhone's accepts it, so iPhone and iPad worked. It now uses the pure Dart crypto (same standard result); the secure session does too. Also: a failing budget alert can no longer fail a sync, the server's 500 now says the kind of error (never data), and the sync message says why a phone could not be reached. Full suite 699 pass. iPhone with vivo sync confirmed working by the owner. |
 | 13 Dec 2026 | Same Android bug found in the card secret store: saving a Card PIN, MPIN, UPI PIN or the full card number did nothing on the vivo (HKDF with an empty salt through Android's own crypto). Fixed with the pure Dart HKDF, and a test now fails if any HKDF in `lib` is not the Dart one. Owner confirmed on the vivo: PIN saves, full number and hiding a transaction work. Full suite 700 pass. |
