@@ -99,8 +99,7 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
       final scan = readCardScan(lines);
       if (scan == null) {
         final f = parseCardText(lines);
-        final withDigits =
-            lines.where((l) => RegExp(r'\d').hasMatch(l)).length;
+        final withDigits = lines.where((l) => RegExp(r'\d').hasMatch(l)).length;
         note =
             'Could not read the card. Try again in good light, or type it. '
             '(Read ${lines.length} lines, $withDigits with digits, '

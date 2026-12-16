@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../budgets/budgets_screen.dart';
+import '../household/providers.dart'
+    show ViewScope, householdViewProvider, viewScopeProvider;
+import '../household/scope_switch.dart';
 import '../reports/providers.dart' show ReportSliceKey;
 import '../reports/report.dart' show ReportRange, ReportSlice;
 import '../reports/report_detail_screen.dart';
@@ -68,7 +71,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final now = ref.watch(clockProvider).now();
     final thisMonth = DateTime(now.year, now.month);
     final month = _month ?? thisMonth;
-    final all = ref.watch(transactionsProvider).asData?.value ?? const [];
+    final household = ref.watch(viewScopeProvider) == ViewScope.household;
+    final all = household
+        ? ref.watch(householdViewProvider).asData?.value.rows ?? const []
+        : ref.watch(transactionsProvider).asData?.value ?? const [];
     final s = summariseMonth(all, month);
     return Scaffold(
       appBar: AppBar(
@@ -82,6 +88,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          const ScopeSwitch(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

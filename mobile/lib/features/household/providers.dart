@@ -10,6 +10,7 @@ import 'household_identity.dart';
 import 'household_node.dart';
 import 'home_budget.dart';
 import 'household_file.dart';
+import 'household_ledger.dart';
 import 'household_sync.dart';
 import 'peer_repository.dart';
 
@@ -197,4 +198,41 @@ final householdNodeProvider = FutureProvider.autoDispose<HouseholdNode?>((
   ref.onDispose(() => node.stop());
   await node.start(address);
   return node;
+});
+
+/// Whether Dashboard and Reports show only your own transactions or the household's.
+enum ViewScope { mine, household }
+
+class ViewScopeNotifier extends Notifier<ViewScope> {
+  @override
+  ViewScope build() => ViewScope.mine;
+
+  void set(ViewScope scope) => state = scope;
+}
+
+/// The choice made on the Mine / Household switch. It starts as Mine every time the app opens.
+final viewScopeProvider = NotifierProvider<ViewScopeNotifier, ViewScope>(
+  ViewScopeNotifier.new,
+);
+
+/// True once a partner is paired; the switch is shown only then.
+final hasPartnerProvider = StreamProvider.autoDispose<bool>((ref) async* {
+  final db = await ref.watch(appDatabaseProvider.future);
+  await for (final peers in db.select(db.householdPeers).watch()) {
+    yield peers.isNotEmpty;
+  }
+});
+
+/// The household's transactions (yours that are shared, plus your partner's), recomputed when
+/// yours change or something is received.
+final householdViewProvider = StreamProvider.autoDispose<HouseholdView>((
+  ref,
+) async* {
+  final db = await ref.watch(appDatabaseProvider.future);
+  final sync = await ref.watch(householdSyncProvider.future);
+  ref.watch(transactionsProvider);
+  final ledger = HouseholdLedger(db, sync);
+  await for (final _ in sync.watchReceived()) {
+    yield await ledger.view();
+  }
 });
