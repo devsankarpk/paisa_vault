@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_theme.dart';
 import '../transactions/format.dart';
 import '../transactions/transactions_screen.dart' show TransactionTile;
+import '../household/household_ledger.dart';
+import '../household/providers.dart' show householdViewProvider;
 import 'providers.dart';
 
 /// The transactions behind one figure or line of a report: Earning, Spend, a category, a
@@ -26,6 +28,8 @@ class ReportDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rows = ref.watch(reportRowsProvider(query));
+    final who =
+        ref.watch(householdViewProvider).asData?.value.partnerName ?? const {};
     return Scaffold(
       appBar: AppBar(
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -63,7 +67,12 @@ class ReportDetailScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               for (final t in list) ...[
-                TransactionTile(t),
+                TransactionTile(
+                  t,
+                  paidBy: HouseholdLedger.isPartner(t)
+                      ? who[t.id] ?? 'Partner'
+                      : null,
+                ),
                 const SizedBox(height: 8),
               ],
             ],

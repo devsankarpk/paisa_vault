@@ -15,6 +15,8 @@ import '../transfers/providers.dart';
 import '../transfers/self_transfers_screen.dart';
 import 'providers.dart';
 import 'report.dart';
+import '../household/providers.dart' show ViewScope, viewScopeProvider;
+import '../household/scope_switch.dart';
 import 'encrypted_export.dart';
 import 'report_export.dart';
 import 'report_gate.dart';
@@ -309,7 +311,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             onPressed: _openExport,
           ),
           // Only a finished report can be shared, never the question screen.
-          if (showingReport)
+          // Files hold your own transactions only, so there is nothing to share in Household.
+          if (showingReport && ref.watch(viewScopeProvider) == ViewScope.mine)
             PopupMenuButton<String>(
               tooltip: 'Share',
               icon: const Icon(Icons.ios_share),
@@ -330,6 +333,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       ),
       body: Column(
         children: [
+          const ScopeSwitch(),
           SizedBox(
             height: 64, // 48 for a full-size touch target plus the padding
             child: ListView(
