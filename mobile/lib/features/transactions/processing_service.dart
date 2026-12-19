@@ -93,7 +93,12 @@ class ProcessingService {
         log?.call('engine_factory_failed error=${e.runtimeType}');
         engine = null; // the model could not load: rules only, transactions say please confirm
       }
-      final pipeline = ExtractionPipeline(engine, categories: categories);
+      final pipeline = ExtractionPipeline(
+        engine,
+        categories: categories,
+        categoryKnown: (m, d) async =>
+            await _repo.categorise(m, d, null) != null,
+      );
       try {
         var made = 0;
         var skipped = 0;
@@ -244,7 +249,12 @@ class ProcessingService {
         engine = null;
       }
       if (engine == null) return null;
-      final pipeline = ExtractionPipeline(engine, categories: categories);
+      final pipeline = ExtractionPipeline(
+        engine,
+        categories: categories,
+        categoryKnown: (m, d) async =>
+            await _repo.categorise(m, d, null) != null,
+      );
       final all =
           await (_db.select(_db.transactions)
                 ..where(

@@ -226,6 +226,85 @@ void main() {
     },
   );
 
+  testWidgets('words heard, then the recogniser errors: the form still opens', (
+    t,
+  ) async {
+    final s = FakeSpeech(SpeechStatus.ready);
+    await pump(t, s);
+    await settle(t);
+    s.controller!.add(const SpeechEvent('spent 450 on groceries'));
+    await heard(t);
+    s.controller!.add(const SpeechEvent('', error: 'no_speech'));
+    await settle(t);
+    expect(find.byType(AddCashScreen), findsOneWidget);
+    expect(find.textContaining('450'), findsWidgets);
+    await finish(t);
+  });
+
+  testWidgets(
+    'words heard but no final result ever comes: it finishes anyway',
+    (t) async {
+      final s = FakeSpeech(SpeechStatus.ready);
+      await pump(t, s);
+      await settle(t);
+      s.controller!.add(const SpeechEvent('spent 450 on groceries'));
+      await heard(t);
+      await t.pump(const Duration(seconds: 4));
+      await settle(t);
+      expect(find.byType(AddCashScreen), findsOneWidget);
+      await finish(t);
+    },
+  );
+
+  testWidgets('the form opened by voice can be left without saving', (t) async {
+    final s = FakeSpeech(SpeechStatus.ready);
+    await t.runAsync(() => store.write('pv_voice_intro_seen', 'true'));
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWith((ref) async => db),
+        secretStoreProvider.overrideWithValue(store),
+        clockProvider.overrideWithValue(FakeClock(DateTime(2026, 12, 9, 15))),
+        speechServiceProvider.overrideWithValue(s),
+        voiceRefinerProvider.overrideWithValue(VoiceRefiner(null)),
+      ],
+    );
+    await t.pumpWidget(
+      UncontrolledProviderScope(
+        container: container!,
+        child: MaterialApp(
+          home: Builder(
+            builder: (c) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(c).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const VoiceEntryScreen(
+                      sentenceGap: Duration(milliseconds: 150),
+                    ),
+                  ),
+                ),
+                child: const Text('open voice'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('open voice'));
+    await t.pumpAndSettle();
+    await settle(t);
+    s.controller!.add(
+      const SpeechEvent('spent 450 on groceries', isFinal: true),
+    );
+    await settle(t);
+    await t.pumpAndSettle();
+    expect(find.byType(AddCashScreen), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.byType(AddCashScreen), findsNothing);
+    expect(find.text('open voice'), findsOneWidget);
+    await finish(t);
+  });
+
   testWidgets('a sentence with no amount still opens the form and says so', (
     t,
   ) async {
