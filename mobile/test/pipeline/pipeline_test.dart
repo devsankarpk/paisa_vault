@@ -155,5 +155,34 @@ void main() {
       );
       expect(llm.prompts.single.trimRight().endsWith(sms), true);
     });
+
+    const upi =
+        'Rs 250.00 debited from A/c XX1234 on 12-10-26 to VPA zomato@icici (UPI Ref 123456789012). -HDFC Bank';
+
+    test('the model is skipped when rules found merchant and channel and the '
+        'category is already known', () async {
+      final llm = FakeLlmEngine([good]);
+      final p = ExtractionPipeline(
+        llm,
+        categories: cats,
+        categoryKnown: (m, d) async => true,
+      );
+      final t = (await p.process(upi)).transaction!;
+      expect(llm.prompts, isEmpty);
+      expect(t.merchant, 'zomato');
+      expect(t.channel, 'UPI');
+      expect(t.status, TransactionStatus.confirmed);
+    });
+
+    test('the model still runs when the category is not known', () async {
+      final llm = FakeLlmEngine([good]);
+      final p = ExtractionPipeline(
+        llm,
+        categories: cats,
+        categoryKnown: (m, d) async => false,
+      );
+      await p.process(upi);
+      expect(llm.prompts.length, 1);
+    });
   });
 }

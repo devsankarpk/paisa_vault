@@ -63,7 +63,14 @@ class ExtractionPipeline {
     this._llm, {
     required this.categories,
     this.rules = const RuleExtractor(),
+    this.categoryKnown,
   });
+
+  /// Says whether a saved rule or an earlier answer already gives this merchant a category. When
+  /// the rules also found the merchant and the channel, the model has nothing left to add, so it
+  /// is not run (saves several seconds per SMS on a CPU-only phone).
+  final Future<bool> Function(String merchant, Direction direction)?
+  categoryKnown;
 
   /// Null while no model is available (before the model is installed). Rules still run, and the
   /// transaction is marked please confirm unless the rules found the merchant.
@@ -90,7 +97,19 @@ class ExtractionPipeline {
     ModelReply? reply;
     String? modelError;
     final llm = _llm;
-    for (var i = 0; llm != null && i < attempts && reply == null; i++) {
+    final known = categoryKnown;
+    final ruleMerchant = fields.merchant;
+    final skipModel =
+        llm != null &&
+        known != null &&
+        ruleMerchant != null &&
+        fields.channel != null &&
+        await known(ruleMerchant, fields.direction!);
+    for (
+      var i = 0;
+      llm != null && !skipModel && i < attempts && reply == null;
+      i++
+    ) {
       try {
         reply = parseModelReply(
           await llm.generate(buildPrompt(sms, categories)),
@@ -110,7 +129,9 @@ class ExtractionPipeline {
     final channel = fields.channel ?? reply?.channel;
     // Without a model the rules alone must have found the merchant; with one, a bad reply twice
     // means confirm.
-    final confirm = llm == null ? merchant == null : reply == null;
+    final confirm = llm == null
+        ? merchant == null
+        : (reply == null && !skipModel);
     if (llm == null && confirm) modelError = 'no_model';
 
     return ExtractionResult.transaction(
