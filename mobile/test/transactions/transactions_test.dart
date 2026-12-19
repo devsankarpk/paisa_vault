@@ -311,6 +311,33 @@ void main() {
       },
     );
 
+    test(
+      'a message the model keeps misreading does not reload it on every unlock',
+      () async {
+        await raw.save(sms(noMerchant, DateTime(2026, 11, 21, 10)));
+        await service().processNew(); // no model: no_model
+        var loads = 0;
+        final s = ProcessingService(
+          db,
+          repo,
+          categories: defaultCategories,
+          engineFactory: () async {
+            loads++;
+            return FakeLlmEngine(['not json', 'still not json']);
+          },
+        );
+        await s.processNew(); // tries once, bad reply
+        expect(
+          (await db.select(db.transactions).getSingle()).confirmReason,
+          'bad_reply',
+        );
+        expect(loads, 1);
+        await s.processNew(); // the next unlock must not load the model again
+        await s.processNew();
+        expect(loads, 1);
+      },
+    );
+
     test('a transaction the user corrected is never overwritten', () async {
       await raw.save(sms(noMerchant, DateTime(2026, 11, 21, 10)));
       await service().processNew();
