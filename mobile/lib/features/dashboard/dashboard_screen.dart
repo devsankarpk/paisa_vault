@@ -6,6 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../budgets/budgets_screen.dart';
+import '../household/providers.dart'
+    show ViewScope, householdViewProvider, viewScopeProvider;
+import '../household/scope_switch.dart';
+import '../reports/providers.dart' show ReportSliceKey;
+import '../reports/report.dart' show ReportRange, ReportSlice;
+import '../reports/report_detail_screen.dart';
+import '../reports/reports_screen.dart' show rangeText;
 import '../transactions/format.dart';
 import '../transactions/providers.dart';
 import 'month_summary.dart';
@@ -45,12 +52,29 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   DateTime? _month;
 
+  /// Shows the transactions behind a figure or category of [month].
+  void _open(DateTime month, String title, ReportSlice slice, {String? key}) {
+    final range = ReportRange.month(month);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReportDetailScreen(
+          title: title,
+          period: rangeText(range),
+          query: ReportSliceKey(range.start, range.lastDay, slice, key: key),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final now = ref.watch(clockProvider).now();
     final thisMonth = DateTime(now.year, now.month);
     final month = _month ?? thisMonth;
-    final all = ref.watch(transactionsProvider).asData?.value ?? const [];
+    final household = ref.watch(viewScopeProvider) == ViewScope.household;
+    final all = household
+        ? ref.watch(householdViewProvider).asData?.value.rows ?? const []
+        : ref.watch(transactionsProvider).asData?.value ?? const [];
     final s = summariseMonth(all, month);
     return Scaffold(
       appBar: AppBar(
@@ -64,6 +88,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
+          const ScopeSwitch(),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -126,11 +151,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _Figure('Earning', s.earningPaise, PvColors.primary),
+                          _Figure(
+                            'Earning',
+                            s.earningPaise,
+                            PvColors.primary,
+                            onTap: () =>
+                                _open(month, 'Earning', ReportSlice.earning),
+                          ),
                           _Figure(
                             'Spend',
                             s.spendPaise,
                             const Color(0xFFB7791F),
+                            onTap: () =>
+                                _open(month, 'Spend', ReportSlice.spend),
                           ),
                           _Figure(
                             'Savings',
@@ -141,25 +174,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                       const SizedBox(height: 16),
                       for (var i = 0; i < s.byCategory.length; i++)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 10,
-                                height: 10,
-                                decoration: BoxDecoration(
-                                  color: _palette[i % _palette.length],
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(child: Text(s.byCategory[i].name)),
-                              Text(
-                                '₹${formatRupees(s.byCategory[i].paise)}  ${s.percentOf(s.byCategory[i])}%',
-                                style: const TextStyle(color: PvColors.muted),
-                              ),
-                            ],
+                        _CategoryRow(
+                          color: _palette[i % _palette.length],
+                          name: s.byCategory[i].name,
+                          detail:
+                              '₹${formatRupees(s.byCategory[i].paise)}  ${s.percentOf(s.byCategory[i])}%',
+                          onTap: () => _open(
+                            month,
+                            s.byCategory[i].name,
+                            ReportSlice.category,
+                            key: s.byCategory[i].name,
                           ),
                         ),
                     ],
@@ -178,27 +202,97 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 }
 
+/// One category: a coloured dot, its name, the amount and share, and a chevron. Tap shows the
+/// transactions behind it.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({
+    required this.color,
+    required this.name,
+    required this.detail,
+    required this.onTap,
+  });
+  final Color color;
+  final String name;
+  final String detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '$name, $detail. Show the transactions',
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(name)),
+            Text(detail, style: const TextStyle(color: PvColors.muted)),
+            const Icon(Icons.chevron_right, size: 20, color: PvColors.muted),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _Figure extends StatelessWidget {
-  const _Figure(this.label, this.paise, this.color);
+  const _Figure(this.label, this.paise, this.color, {this.onTap});
   final String label;
   final int paise;
   final Color color;
 
+  /// Shows the transactions behind this figure. Null: not tappable (Savings is a sum).
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Text(label, style: const TextStyle(color: PvColors.muted)),
-      const SizedBox(height: 4),
-      Text(
-        '${paise < 0 ? '-' : ''}₹${formatRupees(paise.abs())}',
-        style: TextStyle(
-          color: color,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) {
+    final amount = '${paise < 0 ? '-' : ''}₹${formatRupees(paise.abs())}';
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+      child: Column(
+        children: [
+          Text(label, style: const TextStyle(color: PvColors.muted)),
+          const SizedBox(height: 4),
+          Text(
+            amount,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (onTap != null)
+            const Text(
+              'See all',
+              style: TextStyle(color: PvColors.muted, fontSize: 12),
+            ),
+        ],
+      ),
+    );
+    if (onTap == null) return content;
+    return Semantics(
+      button: true,
+      label: '$label, $amount. Show the transactions',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: content,
         ),
       ),
-    ],
-  );
+    );
+  }
 }
 
 class _Donut extends CustomPainter {

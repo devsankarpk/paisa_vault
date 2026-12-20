@@ -254,4 +254,115 @@ void main() {
       expect(r.earningPaise, s.earningPaise);
     }
   });
+
+  group('the transactions behind a figure', () {
+    final rows = [
+      tx(100000, Direction.credit, DateTime(2026, 11, 2), category: 'Income'),
+      tx(
+        20000,
+        Direction.debit,
+        DateTime(2026, 11, 3),
+        merchant: 'Swiggy',
+        category: 'Food',
+        account: 1,
+      ),
+      tx(
+        15000,
+        Direction.debit,
+        DateTime(2026, 11, 9),
+        merchant: 'SWIGGY',
+        category: 'Food',
+        account: 2,
+      ),
+      tx(9000, Direction.debit, DateTime(2026, 11, 5), merchant: 'Raju Stores'),
+      tx(
+        500000,
+        Direction.debit,
+        DateTime(2026, 11, 10),
+        category: 'Transfer',
+        account: 1,
+      ),
+      tx(70000, Direction.debit, DateTime(2026, 11, 11), selfTransfer: true),
+      tx(5000, Direction.debit, DateTime(2026, 10, 30), category: 'Food'),
+      tx(3000, Direction.credit, DateTime(2026, 12, 1), category: 'Income'),
+    ];
+    int sum(List<Transaction> l) => l.fold(0, (a, t) => a + t.amountPaise);
+    final r = buildReport(rows, nov);
+
+    test('spend and earning lists add up to the report totals', () {
+      final spend = reportTransactions(rows, nov, ReportSlice.spend);
+      final earning = reportTransactions(rows, nov, ReportSlice.earning);
+      expect(sum(spend), r.spendPaise);
+      expect(spend.length, r.spendCount);
+      expect(sum(earning), r.earningPaise);
+      expect(earning.length, r.earningCount);
+    });
+
+    test('transfers and other months are left out, newest first', () {
+      final spend = reportTransactions(rows, nov, ReportSlice.spend);
+      expect(spend.map((t) => t.amountPaise), [15000, 9000, 20000]);
+      expect(spend.every((t) => !t.selfTransfer), isTrue);
+    });
+
+    test('every category line matches its list, uncategorised included', () {
+      expect(r.byCategory.map((c) => c.name), containsAll(['Food']));
+      for (final c in r.byCategory) {
+        final l = reportTransactions(
+          rows,
+          nov,
+          ReportSlice.category,
+          key: c.name,
+        );
+        expect(sum(l), c.paise, reason: c.name);
+        expect(l.length, c.count, reason: c.name);
+      }
+      final none = reportTransactions(
+        rows,
+        nov,
+        ReportSlice.category,
+        key: uncategorisedLabel,
+      );
+      expect(none.single.merchant, 'Raju Stores');
+    });
+
+    test('a merchant line matches however the name is written', () {
+      for (final m in r.topMerchants) {
+        final l = reportTransactions(
+          rows,
+          nov,
+          ReportSlice.merchant,
+          key: m.name,
+        );
+        expect(sum(l), m.paise, reason: m.name);
+        expect(l.length, m.count, reason: m.name);
+      }
+    });
+
+    test('a card line matches its list, including no account', () {
+      for (final c in r.byCard) {
+        final l = reportTransactions(
+          rows,
+          nov,
+          ReportSlice.card,
+          accountId: c.accountId,
+        );
+        expect(sum(l), c.paise, reason: c.label);
+      }
+    });
+
+    test('the shared filter follows the report', () {
+      final shared = [
+        tx(100, Direction.debit, DateTime(2026, 11, 3), shared: true),
+        tx(200, Direction.debit, DateTime(2026, 11, 4)),
+      ];
+      final l = reportTransactions(
+        shared,
+        nov,
+        ReportSlice.spend,
+        sharedOnly: true,
+      );
+      expect(l.single.amountPaise, 100);
+      expect(buildReport(shared, nov, sharedOnly: true).spendPaise, 100);
+    });
+  });
 }

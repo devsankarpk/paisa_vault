@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_vault/core/db/app_database.dart';
 import 'package:paisa_vault/features/dashboard/month_summary.dart';
+import 'package:paisa_vault/features/reports/report.dart';
 
 Transaction tx(
   int rs,
@@ -47,5 +48,35 @@ void main() {
     final s = summariseMonth([], nov);
     expect(s.isEmpty, isTrue);
     expect(s.savingsPaise, 0);
+  });
+
+  test('the list behind each dashboard figure adds up to that figure', () {
+    final rows = [
+      tx(1000, Direction.credit, DateTime(2026, 11, 1), category: 'Income'),
+      tx(300, Direction.debit, DateTime(2026, 11, 3), category: 'Food'),
+      tx(150, Direction.debit, DateTime(2026, 11, 9), category: 'Food'),
+      tx(90, Direction.debit, DateTime(2026, 11, 5)),
+      tx(5000, Direction.debit, DateTime(2026, 11, 10), category: 'Transfer'),
+      tx(700, Direction.debit, DateTime(2026, 11, 11), selfTransfer: true),
+      tx(50, Direction.debit, DateTime(2026, 10, 30), category: 'Food'),
+    ];
+    final s = summariseMonth(rows, nov);
+    final range = ReportRange.month(nov);
+    int sum(List<Transaction> l) => l.fold(0, (a, t) => a + t.amountPaise);
+    expect(
+      sum(reportTransactions(rows, range, ReportSlice.earning)),
+      s.earningPaise,
+    );
+    expect(
+      sum(reportTransactions(rows, range, ReportSlice.spend)),
+      s.spendPaise,
+    );
+    for (final c in s.byCategory) {
+      expect(
+        sum(reportTransactions(rows, range, ReportSlice.category, key: c.name)),
+        c.paise,
+        reason: c.name,
+      );
+    }
   });
 }

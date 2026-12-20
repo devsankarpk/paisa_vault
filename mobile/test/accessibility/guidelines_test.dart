@@ -27,6 +27,9 @@ import 'package:paisa_vault/features/cards/cards_screen.dart';
 import 'package:paisa_vault/features/categories/categories_screen.dart';
 import 'package:paisa_vault/features/categorise/rules_screen.dart';
 import 'package:paisa_vault/features/dashboard/dashboard_screen.dart';
+import 'package:paisa_vault/features/reports/providers.dart';
+import 'package:paisa_vault/features/reports/report.dart';
+import 'package:paisa_vault/features/reports/report_detail_screen.dart';
 import 'package:paisa_vault/features/reports/reports_screen.dart';
 import 'package:paisa_vault/features/transfers/self_transfers_screen.dart';
 import 'package:paisa_vault/features/lock/biometrics.dart';
@@ -57,6 +60,16 @@ void main() {
     'Categories': const CategoriesScreen(),
     'Rules': const RulesScreen(),
     'Reports': const ReportsScreen(),
+    'Report detail': ReportDetailScreen(
+      title: 'Food',
+      period: '1 Nov 2026 to 30 Nov 2026',
+      query: ReportSliceKey(
+        DateTime(2026, 11),
+        DateTime(2026, 11, 30),
+        ReportSlice.category,
+        key: 'Food',
+      ),
+    ),
     'Self transfers': const SelfTransfersScreen(),
     'What was this': const AskScreen(),
     'Add a bank SMS': const AddMessageScreen(),

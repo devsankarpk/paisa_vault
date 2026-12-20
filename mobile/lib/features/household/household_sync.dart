@@ -358,6 +358,19 @@ class HouseholdSync {
   }
 
   /// Everything received from the paired phones, newest first.
+  /// The partner's received transactions that count towards the household, each payment once.
+  /// A copy of a payment already counted as mine ([ownSharedIds]), or one I hid, is left out.
+  /// If my own copy is not shared, the partner's copy is the only one the household sees.
+  Future<List<HouseholdTransaction>> countedReceived(
+    Set<int> ownSharedIds,
+  ) async => [
+    for (final r in await _db.select(_db.householdTransactions).get())
+      if (!(r.duplicateOfId != null &&
+          (r.duplicateOfId == hiddenMatch ||
+              ownSharedIds.contains(r.duplicateOfId))))
+        r,
+  ];
+
   Stream<List<HouseholdTransaction>> watchReceived() => (_db.select(
     _db.householdTransactions,
   )..orderBy([(t) => OrderingTerm.desc(t.occurredAt)])).watch();

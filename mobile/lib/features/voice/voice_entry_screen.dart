@@ -41,6 +41,8 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   bool _finishing = false;
   String _committed = ''; // words from earlier turns of the same sentence
   Timer? _gap;
+  Timer?
+  _quiet; // backstop: words heard, then nothing at all from the recogniser
   // Read once at the start: `ref` cannot be used inside dispose.
   late final SpeechService _speech;
 
@@ -55,6 +57,7 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   void dispose() {
     _sub?.cancel();
     _gap?.cancel();
+    _quiet?.cancel();
     // The recogniser is released, so the microphone is not left open.
     unawaited(_speech.cancel());
     super.dispose();
@@ -110,8 +113,10 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
   /// of real silence, or when the user taps the mic.
   void _startTurn() {
     _sub?.cancel();
+    _quiet?.cancel();
     var last = '';
     void turnEnded() {
+      _quiet?.cancel();
       if (!mounted || _stage != _Stage.listening || _finishing) return;
       if (last.trim().isNotEmpty) _committed = _join(last);
       last = '';
@@ -132,6 +137,12 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
           if (_committed.isNotEmpty && _gap != null) {
             return; // silence after a complete sentence is not a problem
           }
+          if (last.trim().isNotEmpty) {
+            // Words were heard and then the recogniser gave up (timeout, no match). Use them
+            // instead of throwing the sentence away.
+            turnEnded();
+            return;
+          }
           _gap?.cancel();
           setState(() {
             _error = e.error;
@@ -141,6 +152,14 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
         }
         if (e.words.trim().isNotEmpty) _gap?.cancel(); // still talking
         last = e.words;
+        _quiet?.cancel();
+        if (e.words.trim().isNotEmpty && !e.isFinal) {
+          // Some phones never send the final result. Silence this long means the sentence is done.
+          _quiet = Timer(
+            widget.sentenceGap + const Duration(seconds: 3),
+            turnEnded,
+          );
+        }
         setState(() => _words = _join(e.words));
         if (e.isFinal) turnEnded();
       },
@@ -185,14 +204,22 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
         ? refiner.refine(words, draft, categories)
         : null;
     if (!mounted) return;
-    unawaited(
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              AddCashScreen(voice: draft, heard: words, refining: refining),
-        ),
-      ),
+    _openForm(
+      (_) => AddCashScreen(voice: draft, heard: words, refining: refining),
     );
+  }
+
+  /// Swaps this screen for the form. It replaces this screen's own route, never whatever happens
+  /// to be on top, so the Transactions list always stays underneath and Back always works.
+  void _openForm(WidgetBuilder builder) {
+    final nav = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    final next = MaterialPageRoute<void>(builder: builder);
+    if (route != null && route.isActive) {
+      nav.replace(oldRoute: route, newRoute: next);
+    } else {
+      unawaited(nav.push(next));
+    }
   }
 
   String _problemText(SpeechStatus s) => switch (s) {
@@ -213,9 +240,7 @@ class _VoiceEntryScreenState extends ConsumerState<VoiceEntryScreen> {
     _ => 'Something went wrong. Tap the microphone and try again.',
   };
 
-  void _byHand() => Navigator.of(context).pushReplacement(
-    MaterialPageRoute<void>(builder: (_) => const AddCashScreen()),
-  );
+  void _byHand() => _openForm((_) => const AddCashScreen());
 
   @override
   Widget build(BuildContext context) {

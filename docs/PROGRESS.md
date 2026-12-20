@@ -274,8 +274,8 @@ Status values: Not started, In progress, Blocked, Done.
 - [ ] Accessibility pass (automated part done for 22 screens 1 Dec, plus on 7 Dec the Correct transaction sheet, Add transaction with a bank, and the model download screen while downloading and after a failure, which found and fixed a category dropdown overflow: tap size, labels, contrast, 2x text; fixed vault title target, blue text contrast, Reports chips, SMS disclosure not scrolling at large text, "What was this" switch row ripple; still to do: pairing screens, hidden vault and revealed card screens, a TalkBack and VoiceOver walkthrough on phones)
 - [ ] Mid-range Android performance and battery
 - [ ] Privacy review and SDK audit (SDK audit written 30 Nov: docs/SDK_AUDIT.md; Google ML Kit (card scan, Android QR scan) may send device and usage diagnostics, now that Android has INTERNET; decision needed; privacy review of data inventory still to do)
-- [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing
-- [ ] Apple: privacy label, review notes, listing
+- [ ] Google Play: SMS declaration, demo video, Data Safety, asset pack, listing (drafts written 15 Dec in docs/store/: Data safety answers, SMS declaration and demo script; not submitted, waits on the airplane-mode proof and network capture)
+- [ ] Apple: privacy label, review notes, listing (drafts written 15 Dec in docs/store/apple-privacy.md; not submitted)
 - [ ] Model licence screen if required
 - [ ] Release candidates, closed testing, TestFlight
 - [ ] Fix blockers, freeze prompt, tag, rollback plan
@@ -305,6 +305,15 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] S2 Android `FLAG_SECURE` for the whole app in release builds, debug builds left open (14 Dec: `MainActivity.onCreate`; guard test `test/core/whole_app_protection_test.dart`)
 - [x] S3 iPhone and iPad shield: window hosted in a secure text field, always-on blur cover (14 Dec; first version pushed the app to the bottom right, fixed by making the field fill the window plus a size check)
 - [ ] S4 Real phones: iPhone done 14 Dec (screenshot blank, app normal, taps and keyboard fine); still to see on the vivo and the iPad
+
+## Report drill-down (asked 14 Dec 2026)
+
+Tap a figure or line on the Reports page to see the transactions behind it.
+
+- [x] R1 Pure `reportTransactions` with the same rules as the totals (14 Dec: `report.dart`; tests prove each list adds up to its figure for spend, earning, every category incl. uncategorised, merchant and card; transfers and other months left out; newest first)
+- [x] R2 Repository method, `reportRowsProvider` and `ReportDetailScreen` (14 Dec: count and total at the top, rows open the existing transaction detail, list refreshes after a correction)
+- [x] R3 Tap targets: Earning, Spend, category, merchant and card lines, also on the Dashboard for the month shown (14 Dec: Savings is a sum so not tappable; an opened encrypted export has no taps because it is only a copy; 2 screen tests)
+- [ ] R4 Accessibility checks done (14 Dec: detail screen at 1x and 2x text, full suite 711 pass); real-phone check on the iPhone and vivo still to do
 
 ---
 
@@ -447,6 +456,9 @@ Card scan and Android QR scan use ML Kit, which logs device and usage diagnostic
 | 12 Dec 2026 | ML Kit removal M5 done: SDK audit marked resolved, privacy docs, store forms notes, DECISIONS, platform notes and the CLAUDE.md package table updated. Only M6, the real phone test, is left. |
 | 14 Dec 2026 | ML Kit removal M6 done: card scan, QR pairing and household sync confirmed on the phones. Fixed on the way: Android crypto (empty HKDF salt) broke sync and card PIN saving; the card scan now reads the bank; voice opens the form at once on a slow phone. |
 | 14 Dec 2026 | Voice V7 done: airplane mode works, sentences read almost fully, screen reader checks pass on the owner's phones. Voice entry (V1 to V7) is complete. Still open for the store forms: a network traffic capture on a real phone. |
+| 16 Dec 2026 | "Include household" toggle on Dashboard and Reports, off by default and always shown (with no partner paired it says how to pair). On adds what your partner shared with you to all your own transactions, each payment once, hidden never included; one shared rule with the Home budget (`HouseholdSync.countedReceived`). Partner rows show "Paid by <name>" and cannot be edited. Share and export stay off while it is on, so no partner data goes into a file. Full suite 722 pass. Phone check on iPhone and vivo left. |
+| 19 Dec 2026 | Faster SMS on the vivo: the model is skipped when the rules found the merchant and channel and a saved rule or earlier answer already gives the category (2 tests). Voice: words heard and then a recogniser error or silence now open the form instead of being dropped; the form replaces the voice screen's own route (test: back works). Freeze after Face ID fixed (found in the phone's run log: two misread transactions made every unlock reload the model, 10 to 40 s; now tried once per app run, 1 test). Phone check open: speed on the vivo, voice on the iPhone and vivo |
+| 14 Dec 2026 | Reports and Dashboard drill-down built (R1 to R3): tap Earning, Spend, a category, a merchant or a card to see its transactions; lists add up to the figure tapped. Phone check (R4) left. |
 | 14 Dec 2026 | Screenshots and screen recording blocked in the whole app (ADR 0008). Android: secure flag in release builds. iPhone and iPad: secure-text-field shield, seen working on the iPhone; the first version shifted the app and was fixed the same day. vivo and iPad still to check. |
 | 13 Dec 2026 | Fixed household sync on Android (found on the vivo, which could not sync with the iPhone: `refused (500 PlatformException CAUGHT_ERROR ... Empty key)`). The hidden-transaction guard made a keyed hash with an empty salt through the plugin that uses Android's own crypto, which refuses an empty key; the iPhone's accepts it, so iPhone and iPad worked. It now uses the pure Dart crypto (same standard result); the secure session does too. Also: a failing budget alert can no longer fail a sync, the server's 500 now says the kind of error (never data), and the sync message says why a phone could not be reached. Full suite 699 pass. iPhone with vivo sync confirmed working by the owner. |
 | 13 Dec 2026 | Same Android bug found in the card secret store: saving a Card PIN, MPIN, UPI PIN or the full card number did nothing on the vivo (HKDF with an empty salt through Android's own crypto). Fixed with the pure Dart HKDF, and a test now fails if any HKDF in `lib` is not the Dart one. Owner confirmed on the vivo: PIN saves, full number and hiding a transaction work. Full suite 700 pass. |

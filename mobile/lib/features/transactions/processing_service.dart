@@ -42,6 +42,11 @@ class ProcessingService {
   final void Function(String event)? log;
   bool _running = false;
 
+  /// Transactions the model already failed to read in this app run. Without this, every unlock
+  /// or return to the app loaded the model again (10 to 40 s of work that froze the screen) to
+  /// re-read the same two messages that kept getting a bad reply.
+  final Set<int> _triedThisRun = {};
+
   Future<ProcessingResult> processNew() async {
     if (_running) return const ProcessingResult(transactions: 0, skipped: 0);
     _running = true;
@@ -59,7 +64,7 @@ class ProcessingService {
       // Transactions made while no model was installed can be re-checked once one is.
       await _repo.refillRuleFields();
       await _repo.linkUnlinked();
-      final recheck =
+      final recheckAll =
           await (_db.select(_db.transactions)..where(
                 (t) =>
                     t.confirmReason.isIn(const [
@@ -71,6 +76,10 @@ class ProcessingService {
                     t.rawMessageId.isNotNull(),
               ))
               .get();
+      final recheck = [
+        for (final t in recheckAll)
+          if (t.confirmReason == 'no_model' || !_triedThisRun.contains(t.id)) t,
+      ];
       if (log != null) {
         final all = await _db.select(_db.transactions).get();
         final reasons = <String, int>{};
@@ -93,7 +102,12 @@ class ProcessingService {
         log?.call('engine_factory_failed error=${e.runtimeType}');
         engine = null; // the model could not load: rules only, transactions say please confirm
       }
-      final pipeline = ExtractionPipeline(engine, categories: categories);
+      final pipeline = ExtractionPipeline(
+        engine,
+        categories: categories,
+        categoryKnown: (m, d) async =>
+            await _repo.categorise(m, d, null) != null,
+      );
       try {
         var made = 0;
         var skipped = 0;
@@ -130,6 +144,7 @@ class ProcessingService {
         }
         if (engine != null) {
           for (final t in recheck) {
+            _triedThisRun.add(t.id);
             await _recheck(t, pipeline);
           }
         }
@@ -244,7 +259,12 @@ class ProcessingService {
         engine = null;
       }
       if (engine == null) return null;
-      final pipeline = ExtractionPipeline(engine, categories: categories);
+      final pipeline = ExtractionPipeline(
+        engine,
+        categories: categories,
+        categoryKnown: (m, d) async =>
+            await _repo.categorise(m, d, null) != null,
+      );
       final all =
           await (_db.select(_db.transactions)
                 ..where(

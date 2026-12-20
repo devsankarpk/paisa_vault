@@ -431,8 +431,12 @@ class _Empty extends StatelessWidget {
 }
 
 class TransactionTile extends StatelessWidget {
-  const TransactionTile(this.t, {super.key});
+  const TransactionTile(this.t, {super.key, this.paidBy});
   final Transaction t;
+
+  /// Set for a transaction from your partner (household view): shown in the line under the
+  /// merchant, and the tile does not open an editor because it is not yours to change.
+  final String? paidBy;
 
   @override
   Widget build(BuildContext context) {
@@ -442,6 +446,7 @@ class TransactionTile extends StatelessWidget {
       formatDate(t.occurredAt),
       if (t.bankCode != null) t.bankCode!,
       if (t.last4 != null) '••${t.last4}',
+      if (paidBy != null) 'Paid by $paidBy',
     ].join(' · ');
     final credit = t.direction == Direction.credit;
     return Material(
@@ -449,11 +454,13 @@ class TransactionTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => TransactionDetailScreen(id: t.id),
-          ),
-        ),
+        onTap: paidBy != null
+            ? null
+            : () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TransactionDetailScreen(id: t.id),
+                ),
+              ),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

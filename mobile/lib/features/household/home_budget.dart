@@ -99,17 +99,10 @@ class HomeBudget {
       mine[c] = (mine[c] ?? 0) + t.amountPaise;
     }
     final theirs = <String, int>{};
-    for (final r in await _db.select(_db.householdTransactions).get()) {
+    for (final r in await _sync.countedReceived(ownShared)) {
       final c = r.categoryName;
       if (c == null || r.direction != Direction.debit) continue;
       if (!_inMonth(r.occurredAt, month)) continue;
-      final dup = r.duplicateOfId;
-      // A copy of a payment already counted as mine, or one I hid, is not counted again.
-      // If my own copy is not shared, the partner's copy is the only one the household sees.
-      if (dup != null &&
-          (dup == HouseholdSync.hiddenMatch || ownShared.contains(dup))) {
-        continue;
-      }
       theirs[c] = (theirs[c] ?? 0) + r.amountPaise;
     }
     final all = {...categories, ...mine.keys, ...theirs.keys};
