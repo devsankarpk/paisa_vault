@@ -42,17 +42,30 @@ import Vision
   }
 }
 
-/// While a sensitive page is open, covers the app with a blur whenever it is not active, so the
-/// app switcher never shows card details. iOS offers no way to block screenshots.
+/// Keeps the whole app out of screenshots and screen recordings, and covers it with a blur
+/// whenever it is not active, so the app switcher never shows card details.
+///
+/// Apple has no official way to block a screenshot. The shield below uses the way a secure text
+/// field (a password box) is drawn: its content is left out of screenshots and recordings. The
+/// app's window is hosted inside such a field's layer, so the whole screen is left out. It is
+/// not documented by Apple and a later iOS could change it, so the blur cover stays as a
+/// second layer of protection. Debug builds are left open so store screenshots can be taken.
 final class ScreenGuard {
+  #if DEBUG
   private static var protected = false
+  #else
+  private static var protected = true
+  #endif
   private static var cover: UIView?
+  private static var shielded = false
 
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "paisa_vault/screen", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       if call.method == "setProtected" {
+        #if DEBUG
         protected = (call.arguments as? Bool) ?? false
+        #endif
         if !protected { hide() } else if UIScreen.main.isCaptured { show() }
         result(nil)
       } else {
@@ -64,6 +77,9 @@ final class ScreenGuard {
       if protected { show() }
     }
     nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+      #if !DEBUG
+      installShield()
+      #endif
       if !(protected && UIScreen.main.isCaptured) { hide() }
     }
     // A screen recording or mirroring started while a protected page is open: cover it.
@@ -71,6 +87,42 @@ final class ScreenGuard {
       if protected && UIScreen.main.isCaptured { show() }
       else if UIApplication.shared.applicationState == .active { hide() }
     }
+  }
+
+  /// Once, when the window exists: host the window in a secure text field's layer.
+  private static func installShield() {
+    guard !shielded, let window = keyWindow() else { return }
+    shielded = true
+    let field = UITextField()
+    field.isUserInteractionEnabled = false
+    field.isSecureTextEntry = true
+    field.translatesAutoresizingMaskIntoConstraints = false
+    window.addSubview(field)
+    // The field fills the whole window, so the window's layer keeps its own position when it
+    // moves inside the field (a small centred field pushed the app to the bottom right).
+    NSLayoutConstraint.activate([
+      field.leadingAnchor.constraint(equalTo: window.leadingAnchor),
+      field.trailingAnchor.constraint(equalTo: window.trailingAnchor),
+      field.topAnchor.constraint(equalTo: window.topAnchor),
+      field.bottomAnchor.constraint(equalTo: window.bottomAnchor),
+    ])
+    window.layoutIfNeeded()
+    window.layer.superlayer?.addSublayer(field.layer)
+    // The layer that draws the field's content: named "canvas" in the system's own type, found by
+    // name because its position among the sublayers differs between iOS versions.
+    let canvas = field.layer.sublayers?.first { layer in
+      guard let owner = layer.delegate else { return false }
+      return String(describing: type(of: owner)).lowercased().contains("canvas")
+    } ?? field.layer.sublayers?.last
+    // Safety check: if the hosting layer is not exactly the size of the window, do nothing
+    // rather than risk showing the app in the wrong place. The blur cover still protects it.
+    field.layoutIfNeeded()
+    guard let host = canvas, host.bounds.size == window.bounds.size, host.frame.origin == .zero else {
+      field.layer.removeFromSuperlayer()
+      field.removeFromSuperview()
+      return
+    }
+    host.addSublayer(window.layer)
   }
 
   private static func keyWindow() -> UIWindow? {

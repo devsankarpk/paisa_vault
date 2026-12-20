@@ -2,7 +2,7 @@
 
 The single place to see what is done and what is not. Tasks mirror the phase files; details live there. Update this file in the same commit as the work.
 
-**Last updated:** 8 Dec 2026
+**Last updated:** 14 Dec 2026
 
 ## Current focus
 
@@ -20,7 +20,7 @@ Checked 8 Dec 2026. Needs you, in this order:
 - [x] Two-phone household test: pairing and sync worked (8 Dec). Still to see on the phones: duplicate SMS showing once, hidden never leaving the phone, no traffic outside the home Wi-Fi, the file fallback
 - [ ] **Real bank SMS** (20 or more per scored bank) through the anonymiser, then read `testdata/review.txt` before anything is committed
 - [ ] **Model download on the vivo**, the first-open intro on a fresh install, and the notification tap on a real phone
-- [ ] **Reinstall on the iPhone and iPad about every 7 days** (free Apple signing): next due about 14 Dec 2026, Xcode must stay signed in
+- [ ] **Reinstall on the iPhone and iPad about every 7 days** (free Apple signing): both reinstalled 13 to 14 Dec, next due about 21 Dec 2026, Xcode must stay signed in
 - [ ] **Tell me what kind of message** sbi-003, other-027 and other-013 are
 - [ ] Decision: the Google Play and Apple developer accounts (Google ML Kit: decided 12 Dec, remove it, ADR 0007, tasks M1 to M6)
 
@@ -191,7 +191,7 @@ Status values: Not started, In progress, Blocked, Done.
 - [x] vault.db with its own key (done 28 Nov: separate encrypted file, random key wrapped under the PIN, biometric copy only if turned on, PIN attempt limit applies, closes and forgets the key whenever the app locks, audit log, erased by Erase everything; tables hidden_transactions, hidden_fingerprints, card_secrets (no CVV), vault_audit; 9 tests; design in docs/adr/0003-vault-key.md; no screens yet; the hardware-bound biometric key is left for the security review)
 - [x] Field-level encryption and timed reveal (done 28 Nov: card detail > Show full number asks for PIN, Face ID or fingerprint; first time it offers Add card number (digits, 12 to 19, Luhn check, CVV warning); number sealed with AES-256-GCM under a key derived from the vault key and tied to its card; shown 45 seconds, then hidden and the vault closes, also when the app goes to the background; 7 tests; not checked on a phone; removing a card does not yet delete its saved number, because the vault is closed then)
 - [x] Optional card PIN with warning (done 28 Nov: off by default; Save card PIN in the revealed card section shows the liability warning first, then takes 4 to 6 digits; encrypted like the number, tied to its card, shown only inside the 45 second reveal, can be deleted; 3 more tests; not checked on a phone)
-- [ ] Screenshot block and app-switcher blur (built 28 Nov, waiting for a phone check: all four card screens are wrapped; Android sets FLAG_SECURE, which blocks screenshots and recordings and blanks the app switcher card; iPhone covers the app with a blur when it is not active, but iOS cannot block screenshots; protection stays on until the last card screen closes; 1 test; both debug builds compile)
+- [x] Screenshot block and app-switcher blur (built 28 Nov for the card screens, extended to the whole app 14 Dec, see "Block screenshots" below and ADR 0008)
 - [x] Hide flow and unhide (done 28 Nov, not checked on a phone: detail screen > Hide this transaction asks for the PIN, copies it into vault.db, deletes it from main.db and blanks the saved SMS text (its hash stays); long-press the Transactions title opens the Private vault list, tap an item to unhide; it leaves lists, search, totals and budgets by construction; unhide never adds a second copy of one already visible; the vault closes when you leave or the app goes to the background; 7 tests; a temporary entry point, the final one is the next item; the answer screen's Hide option and the repeat-SMS hash are still to do)
 - [x] Repeat SMS stays hidden while vault locked (done 29 Nov, schema v7 adds hidden_queue; vault.db goes to v2 with an sms_hash column: hiding stores HMAC-SHA256 hashes of the fingerprint and of the SMS in main.db's hidden_hash, key in the Keystore or Keychain; a matching message is not shown, its fields are encrypted into a queue and move into vault.db at the next unlock, and its SMS text is blanked; the fingerprint only counts when the SMS has a bank reference, so two real same-amount payments are not swallowed; unhide forgets the hashes; erase removes the key; 6 tests; not checked on a phone)
 - [x] Non-obvious vault entry and true-budget view (done 29 Nov, not checked on a phone: long-press the Transactions title opens the PIN prompt and the Private vault, no icon, label or setting points to it; inside, a Hidden / True budget switch; True budget shows this month's earning, spend and savings with hidden items added back, how much of the spending is hidden, the category split, and every budget measured against the true spend; budget alerts and the normal dashboard still ignore hidden spending; 3 tests)
@@ -289,7 +289,7 @@ Status values: Not started, In progress, Blocked, Done.
 
 ## Ideas to discuss (not started)
 
-- [ ] Voice entry: planned 9 Dec 2026 (plan agreed with the owner, no code yet). Decisions: speech to text uses the phone's built-in recogniser forced on-device only (no audio leaves the phone; no offline pack means a clear message, never a cloud fallback); the result pre-fills the Add form and the user taps Save; English only in v1; rules first, and the downloaded model refines merchant and category when installed (iPad: rules only). Out of v1: Hindi, auto-save, spoken questions such as "how much did I spend on food", a downloaded Whisper model. Tasks:
+- [x] Voice entry: planned 9 Dec 2026, built 9 to 14 Dec, all seven tasks done and tested on the phones. Decisions: speech to text uses the phone's built-in recogniser forced on-device only (no audio leaves the phone; no offline pack means a clear message, never a cloud fallback); the result pre-fills the Add form and the user taps Save; English only in v1; rules first, and the downloaded model refines merchant and category when installed (iPad: rules only). Out of v1: Hindi, auto-save, spoken questions such as "how much did I spend on food", a downloaded Whisper model. Tasks:
   - [x] V1 ADR 0006, permissions (Android RECORD_AUDIO plus the CI allow-list, iOS microphone and speech strings) and privacy docs (data inventory, policy draft, store forms, SDK audit)
   - [x] V2 Spoken-text parser (amount incl. number words and lakh, direction, date, category, merchant, bank) with tests on invented sentences (done 9 Dec: 53 tests; "three days ago" in words is not understood, digits are)
   - [x] V3 Speech service interface plus speech_to_text implementation, offline check, microphone explainer screen (done 9 Dec: `speech_to_text` 7.5.0, `features/voice/speech_service.dart`, `voice_intro_screen.dart`; the plugin falls back to the normal recogniser on Android when no on-device one exists, so a native check `paisa_vault/speech` requires Android 12+ with an on-device recogniser; the only new merged permission is RECORD_AUDIO; iOS build and a real phone still to check in V7)
@@ -298,6 +298,13 @@ Status values: Not started, In progress, Blocked, Done.
   - [x] V6 Accessibility checks for the new screens (1.0x and 2.0x) (done 9 Dec: explanation, listening, not available, and the Add form filled from voice; found the voice screen did not scroll at 2x text and fixed it; a screen reader walkthrough on a phone is still to do)
   - [x] V7 Device test on iPhone and vivo (done 14 Dec: voice works on the iPhone, iPad (rules only) and vivo; airplane mode on the iPhone still works, so recognition is on the phone; about 10 sentences said and almost every word came out right (the owner did not count exactly); screen reader checks passed; the form now opens at once on the vivo)
 
+
+## Block screenshots in the whole app (decided 14 Dec 2026, ADR 0008)
+
+- [x] S1 ADR 0008 and doc updates (14 Dec)
+- [x] S2 Android `FLAG_SECURE` for the whole app in release builds, debug builds left open (14 Dec: `MainActivity.onCreate`; guard test `test/core/whole_app_protection_test.dart`)
+- [x] S3 iPhone and iPad shield: window hosted in a secure text field, always-on blur cover (14 Dec; first version pushed the app to the bottom right, fixed by making the field fill the window plus a size check)
+- [ ] S4 Real phones: iPhone done 14 Dec (screenshot blank, app normal, taps and keyboard fine); still to see on the vivo and the iPad
 
 ## Report drill-down (asked 14 Dec 2026)
 
@@ -452,5 +459,6 @@ Card scan and Android QR scan use ML Kit, which logs device and usage diagnostic
 | 16 Dec 2026 | "Include household" toggle on Dashboard and Reports, off by default and always shown (with no partner paired it says how to pair). On adds what your partner shared with you to all your own transactions, each payment once, hidden never included; one shared rule with the Home budget (`HouseholdSync.countedReceived`). Partner rows show "Paid by <name>" and cannot be edited. Share and export stay off while it is on, so no partner data goes into a file. Full suite 722 pass. Phone check on iPhone and vivo left. |
 | 19 Dec 2026 | Faster SMS on the vivo: the model is skipped when the rules found the merchant and channel and a saved rule or earlier answer already gives the category (2 tests). Voice: words heard and then a recogniser error or silence now open the form instead of being dropped; the form replaces the voice screen's own route (test: back works). Freeze after Face ID fixed (found in the phone's run log: two misread transactions made every unlock reload the model, 10 to 40 s; now tried once per app run, 1 test). Phone check open: speed on the vivo, voice on the iPhone and vivo |
 | 14 Dec 2026 | Reports and Dashboard drill-down built (R1 to R3): tap Earning, Spend, a category, a merchant or a card to see its transactions; lists add up to the figure tapped. Phone check (R4) left. |
+| 14 Dec 2026 | Screenshots and screen recording blocked in the whole app (ADR 0008). Android: secure flag in release builds. iPhone and iPad: secure-text-field shield, seen working on the iPhone; the first version shifted the app and was fixed the same day. vivo and iPad still to check. |
 | 13 Dec 2026 | Fixed household sync on Android (found on the vivo, which could not sync with the iPhone: `refused (500 PlatformException CAUGHT_ERROR ... Empty key)`). The hidden-transaction guard made a keyed hash with an empty salt through the plugin that uses Android's own crypto, which refuses an empty key; the iPhone's accepts it, so iPhone and iPad worked. It now uses the pure Dart crypto (same standard result); the secure session does too. Also: a failing budget alert can no longer fail a sync, the server's 500 now says the kind of error (never data), and the sync message says why a phone could not be reached. Full suite 699 pass. iPhone with vivo sync confirmed working by the owner. |
 | 13 Dec 2026 | Same Android bug found in the card secret store: saving a Card PIN, MPIN, UPI PIN or the full card number did nothing on the vivo (HKDF with an empty salt through Android's own crypto). Fixed with the pure Dart HKDF, and a test now fails if any HKDF in `lib` is not the Dart one. Owner confirmed on the vivo: PIN saves, full number and hiding a transaction work. Full suite 700 pass. |
