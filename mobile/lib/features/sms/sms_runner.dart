@@ -121,8 +121,13 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
         debugPrint('PV_INGEST saved=${r.saved} dropped=${r.dropped} $kinds');
       }
       // Turn newly saved transaction messages into transactions (rules now, model when installed).
+      // The screen can close while a step runs (the app locks and this widget goes away). `ref`
+      // cannot be used after that, so each step first checks, and the rest waits for the next
+      // drain. This was the `drain_failed StateError` in the phone log.
+      if (!mounted) return;
       final made = await (await ref.read(processingServiceProvider.future))
           .processNew();
+      if (!mounted) return;
       final purged = await (await ref.read(rawMessageRepositoryProvider.future))
           .purgeOlderThan(
             ref
@@ -130,15 +135,19 @@ class _SmsRunnerState extends ConsumerState<SmsRunner>
                 .now()
                 .subtract(RawMessageRepository.retention),
           );
+      if (!mounted) return;
       ref.invalidate(lastBankMessageProvider);
-      if (made.transactions > 0 && mounted) {
+      if (made.transactions > 0) {
         await rescheduleTransferReminder(ref);
       }
+      if (!mounted) return;
       await runBudgetAlerts(
         ref.read(budgetRepositoryProvider.future),
         ref.read(notifierProvider),
       );
+      if (!mounted) return;
       await _homeAlerts();
+      if (!mounted) return;
       await runUncategorisedAlert(
         ref.read(appDatabaseProvider.future),
         ref.read(clockProvider),
